@@ -7,3 +7,5 @@
 - {name: "debate", color: "5319e7", description: "Structured disagreement"}
 - {name: "needs-owner", color: "b60205", description: "Waiting for the owner"}
 - {name: "data", color: "bfd4f2", description: "Sources and numbers"}
+- {name: "accessibility", color: "006b75", description: "Keyboard, contrast and screen reader support"}
+- {name: "visualization", color: "7057ff", description: "Charts, maps and dashboard interactions"}

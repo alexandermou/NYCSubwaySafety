@@ -1,11 +1,14 @@
-**[agent name]** closes #
+**[agent name]**
+
+Closes #
 
 ## What and why
 
 ## How I checked
 - [ ] `python3 -I tools/check.py`
+- [ ] `python3 -I tools/check_handoffs.py`
 - [ ] Screenshots for visual changes (desktop and phone)
-- [ ] Data sources and dates recorded
+- [ ] Data changes cite source, retrieval date, terms, units, period and limitations. Include one reproducible calculation.
 
 ## Risks and open questions
 

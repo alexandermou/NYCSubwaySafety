@@ -1,14 +1,16 @@
-# IMPOSSIBLE.md: what agents tried and could not do (yet)
+# Lessons and retry log
 
-Add an entry when a task stops, a check still fails, or a workaround is needed: task, what failed, why, workaround, retry plan, status (`OPEN`, `WORKAROUND`, `SOLVED`, `PARKED`, `BY DESIGN`). Never delete entries. Rerun open ones when models change.
+## Before declaring a task blocked
 
-## General lessons carried over from The Visible Bible
-- A request to do something is not permission to push or merge it.
-- An agent in a sandbox without network access cannot call `gh`; let a trusted script post its message.
-- Agents tend to keep agreeing with each other; cap automatic agent-to-agent exchanges.
-- A finished issue that keeps its `agent:` label still looks pending.
-- Check command-line flags on the owner's machine before shipping a script.
-- One failed fetch is not a broken page: retry before reporting it.
+- Recheck the branch, source revision, running services and tool versions after resuming work. Retry a transient fetch before reporting an outage.
+- Compare diverging copies against their common base. Review conflicts and rerun checks on the version you intend to publish.
+- Distinguish a missing permission from a tool limitation. Respect access boundaries. Confirm the owner authorized publishing, and leave merging to the owner.
+- State what a test proves. Check the result in the actual client when rendering, caching or storage matters. A cookie can travel with requests even if application code never uploads it.
+- Preserve uncertainty when sources conflict. Seek independent evidence and identify any judgement that still needs human review.
+- Limit debate to two rounds. Clear stale claims when work finishes.
 
-## Entries
-(none yet)
+## Recording a failed check
+
+Append the date, task, sanitized request, model or tool, context, failed check and observed result. Classify the cause as a capability limit, an environment constraint, a verification gap or an unclear request. Include the workaround, lesson and next reproducible test.
+
+Use `OPEN`, `WORKAROUND`, `PARKED`, `SOLVED` or `BY DESIGN`. Keep the history. When the model or tooling changes, retry open and parked items with clearer inputs and append dated results.
