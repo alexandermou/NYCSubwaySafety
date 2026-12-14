@@ -67,3 +67,23 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual((meta["status"], meta["last_success_at"]), ("failed", "then"))
             for name in p.FILES:
                 self.assertEqual((folder / name).read_text(), "verified")
+
+    def test_prior_entry_cannot_disappear(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path(tmp)
+            new = old / "stage"
+            new.mkdir()
+            header = "month,complex_id,entries\n"
+            (old / "station_entries.csv").write_text(header + "2024-01,1,0\n")
+            (new / "station_entries.csv").write_text(header + "2024-01,2,1\n")
+            with self.assertRaises(ValueError):
+                p.check_history(old, new)
+
+    def test_transfer_stops(self):
+        row = dict(gtfs_stop_id="A", station_id="1", complex_id="2", borough="Q",
+                   stop_name="Main", daytime_routes="A C", gtfs_latitude="40.7",
+                   gtfs_longitude="-73.9")
+        index = p.station_index([row, dict(row, gtfs_stop_id="B")])
+        self.assertEqual(len(index["QUEENS", "MAIN"]), 1)
+        with self.assertRaises(ValueError):
+            p.station_index([row, row])

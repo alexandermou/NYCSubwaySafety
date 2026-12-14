@@ -49,6 +49,7 @@ def fetch(source, locations=None):
                        group=f"date_trunc_ym(rpt_dt),{fields}", where=where, limit=50000)
         if not groups or len(groups) >= 50000:
             raise ValueError("Empty or truncated NYPD location data")
+        print(f"::notice::{source} received {len(groups)} aggregate groups")
         locations.append((date.fromisoformat(last[:10]), groups))
     stamp = datetime.fromtimestamp(meta["rowsUpdatedAt"], timezone.utc)
     return date.fromisoformat(last[:10]), rows, stamp

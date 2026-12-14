@@ -1,4 +1,5 @@
 """Stage verified monthly data. Never persist NYPD location groups."""
+import calendar
 import csv
 import json
 import math
@@ -55,7 +56,10 @@ def station_index(rows):
 def match(index, row):
     if not row.get("latitude") or not row.get("longitude"):
         return None
-    y, x = point(row["latitude"], row["longitude"])
+    try:
+        y, x = point(row["latitude"], row["longitude"])
+    except ValueError:
+        return None  # invalid police coordinates cannot establish a match
     key = norm(row.get("boro_nm", "")), norm(row.get("station_name", ""))
     # Diagnostic only. Collapse multiple stops in a transfer complex.
     candidates = {cid for cid, (a, b) in index.get(key, ())
@@ -100,6 +104,10 @@ def mta(today):
         stamps[source] = datetime.fromtimestamp(meta["rowsUpdatedAt"], timezone.utc).isoformat()
         rows = query(MTA, source, fields, **params)
         print(f"::notice::{source} rows={len(rows)}", flush=True)
+        count = query(MTA, source, "count(*) as n",
+                      **{k: v for k, v in params.items() if k == "where"})
+        if int(count[0]["n"]) != len(rows):
+            raise ValueError(f"{source} row count mismatch")
         data.append(rows)
     return station_index(data[0]), ridership(data[1], today), stamps, data[0]
 
@@ -109,7 +117,7 @@ def coverage(locations, totals, index, entries):
     result = []
     for m, total in totals.items():
         last = datetime.fromisoformat(m + "-01").date()
-        last = last.replace(day=refresh.calendar.monthrange(last.year, last.month)[1])
+        last = last.replace(day=calendar.monthrange(last.year, last.month)[1])
         groups = next(rows for end, rows in locations if end >= last
                       and any(r["period"][:7] == m for r in rows))
         seen = set()
@@ -153,6 +161,7 @@ def build(stage, previous):
     with (stage / "monthly.csv").open() as f:
         totals = {r["month"]: int(r["major_complaints"]) for r in csv.DictReader(f)}
     rows = coverage(locations, totals, index, entries)
+    print(f"::notice::Audit across {len(rows)} months: {sum(r[1] for r in rows)} candidate matches of {sum(r[3] for r in rows)} complaints")
     write(stage / "matching_audit.csv", "month matched unmatched system_total with_entries", rows)
     write(stage / "station_entries.csv", "month complex_id entries",
           ((m, cid, n) for (m, cid), n in sorted(entries.items())))
@@ -165,6 +174,16 @@ def build(stage, previous):
 FILES = ("monthly.csv", "matching_audit.csv", "station_entries.csv", "mta_stops.csv")
 
 
+def check_history(folder, stage):
+    for name, keys in (("station_entries.csv", ("month", "complex_id")),
+                       ("mta_stops.csv", ("gtfs_stop_id",))):
+        def keys_in(path):
+            with path.open(encoding="utf-8") as f:
+                return {tuple(row[k] for k in keys) for row in csv.DictReader(f)}
+        if (folder / name).exists() and keys_in(folder / name) - keys_in(stage / name):
+            raise ValueError(f"Previously published keys disappeared from {name}")
+
+
 def run(folder):
     info = folder / "freshness.json"
     previous = json.loads(info.read_text()) if info.exists() else {}
@@ -175,6 +194,7 @@ def run(folder):
             staged.write_text(json.dumps(previous))
         try:
             extra = build(stage, previous)
+            check_history(folder, stage)
             meta = json.loads(staged.read_text())
             unchanged = (folder / "monthly.csv").exists() and (
                 (folder / "monthly.csv").read_bytes() == (stage / "monthly.csv").read_bytes())
