@@ -1,0 +1,21 @@
+{
+  "start": "2025-01-01",
+  "end": "2025-12-31",
+  "generated_at": "2026-12-14T23:13:00Z",
+  "missing_time": {
+    "major_felony": 0,
+    "robbery": 0,
+    "felony_assault": 0,
+    "grand_larceny": 0,
+    "theft_of_services": 0
+  },
+  "midnight_check": "ok",
+  "flagged_hours": {
+    "major_felony": [],
+    "robbery": [],
+    "felony_assault": [],
+    "grand_larceny": [],
+    "theft_of_services": []
+  },
+  "has_entries": false
+}

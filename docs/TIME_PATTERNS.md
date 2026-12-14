@@ -1,0 +1,37 @@
+# When reported incidents began
+
+The 2025 snapshot uses [NYPD Complaint Data Historic](https://data.cityofnewyork.us/d/qgea-i56i)
+under [NYC terms](https://www.nyc.gov/home/terms-of-use.page) and
+[MTA hourly subway ridership](https://data.ny.gov/d/5wq4-mkjj) under
+[Open NY terms](https://data.ny.gov/download/77gx-ii52/application%2Fpdf).
+Retrieved December 14, 2026. This is the latest full calendar year in the
+historic complaint extract. Reports filed later in the current-year file
+are outside this snapshot. Revisit when the historic file is revised.
+
+Count distinct NYPD complaint numbers for N.Y. TRANSIT POLICE jurisdiction
+by occurrence start date and time (cmplnt_fr_dt and cmplnt_fr_tm), local
+New York clock time. A start can be estimated, rounded, or the earliest
+possible time in an interval. No inference about discovery or reporting time.
+No complaint numbers, exact dates, individual timestamps or locations are
+exported. This series differs from official annual and report-month totals.
+The jurisdiction filter is a proxy for subway incidents.
+
+- time_patterns.csv has one row per offense, ISO weekday (Monday 1) and
+  hour (0 through 23). Count each report once. Unknown times are omitted
+  here but included in month_patterns.csv and counted in patterns_meta.json.
+- major_felony pools NYPD codes 101, 104, 105, 106, 107, 109 and 110.
+  Robbery, felony assault and grand larceny are overlapping subsets. Keep
+  theft of services (343) separate. Enforcement affects this measure.
+- Screen 00 and 12 for rounding by flagging an hour with at least ten
+  complaints and more than both neighboring hours combined. Passing this
+  heuristic cannot rule out rounding.
+- Sum both counts and entries over the same bins before dividing and
+  multiplying by one million. Omit rates below 20 complaints or when
+  matching entries are unavailable. Do not average rates. Entries measure
+  system usage, not time spent in transit or the number of potential victims.
+  Monthly counts also reflect month length. One year cannot establish
+  recurring seasonality. Use grids only for offenses with at least 500
+  complaints. Avoid ranking small differences as safety differences.
+
+Rebuild in an empty directory with `python3 -IB tools/time_refresh.py DIR`.
+Review the fixed-year files together before replacing the site snapshot.

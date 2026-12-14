@@ -6,6 +6,7 @@ import sys
 from collections import Counter
 from datetime import date, time, datetime, timezone, timedelta
 from pathlib import Path
+from decimal import Decimal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pipeline import query, MTA
@@ -81,11 +82,16 @@ def entries():
         end = (start + timedelta(days=32)).replace(day=1)
         return query(MTA, "5wq4-mkjj", "transit_timestamp,sum(ridership) as n",
                      where=f"transit_timestamp >= '{start}T00:00:00' AND "
-                           f"transit_timestamp < '{end}T00:00:00' AND transit_mode='subway'",
+                           f"transit_timestamp < '{end}T00:00:00' AND lower(transit_mode)='subway'",
                      group="transit_timestamp")
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         rows = [r for month in pool.map(month_rows, range(1, 13)) for r in month]
+    for row in rows:
+        value = Decimal(row["n"])
+        if value != int(value):
+            raise ValueError("Fractional entry total")
+        row["n"] = int(value)
     print("::notice::Hours", len(rows), "entries", sum(int(r["n"]) for r in rows))
     seen = set()
     for r in rows:
@@ -100,6 +106,7 @@ def entries():
     expected = {(date(YEAR, 1, 1) + timedelta(days=i), h) for i in range(365) for h in range(24)}
     # March 9 skipped 02:00 in New York. Fall 01:00 is one local label.
     if seen != expected - {(date(2025, 3, 9), 2)}:
+        print("::notice::hour gaps", sorted(expected - seen)[:10])
         raise ValueError("Incomplete MTA local hours")
     return counts
 
@@ -165,7 +172,7 @@ if __name__ == "__main__":
     try:
         data["entries"] = report("entries", entries())
     except Exception as exc:
-        print("::error::MTA query", type(exc).__name__, getattr(exc, "code", ""))
+        print("::error::MTA query", type(exc).__name__, getattr(exc, "code", ""), str(exc)[:100])
         raise
     print("::notice::SERIES entries", json.dumps(data["entries"], separators=(",", ":")))
     write_series(Path(sys.argv[1]), data, datetime.now(timezone.utc).isoformat())
