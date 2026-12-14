@@ -29,5 +29,8 @@ if site.is_dir():
                 errors.append("missing script %s in %s" % (src, page.relative_to(root)))
     if (site / "vendor").is_dir() and not (site / "vendor" / "LICENSE-d3.txt").is_file():
         errors.append("site/vendor is missing LICENSE-d3.txt")
+import subprocess
+subprocess.run([sys.executable, "-IB", "-m", "unittest", "discover", "-s",
+                str(root / "tools"), "-p", "test_stations.py"], check=True)
 print("\n".join(errors) or "checks OK")
 sys.exit(1 if errors else 0)
