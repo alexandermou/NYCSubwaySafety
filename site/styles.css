@@ -166,3 +166,5 @@ tr.selected td { background: var(--accent-bg); font-weight: 600; }
 .explorer table { max-width: none; }
 :root { --muted: #b9c3c9; }
 @media (prefers-color-scheme: dark) { :root { --muted: #4a535a; } }
+.stale { border-left: 4px solid var(--badge-fg); background: var(--badge-bg); color: var(--text-primary); padding: .6rem .9rem; border-radius: 6px; max-width: 44rem; font-size: .92rem; }
+.stale[hidden] { display: none; }
