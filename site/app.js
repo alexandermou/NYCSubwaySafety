@@ -256,25 +256,47 @@
     el("monthly-status").textContent = "The monthly update isn't available right now. The official annual figures above are not affected.";
   }
 
-  function renderFreshness(info, rows) {
-    var p = el("freshness");
-    var checked = info && info.checked_at ? new Date(info.checked_at) : null;
-    var updated = info && info.source_updated_at ? new Date(info.source_updated_at) : null;
-    if (!checked || isNaN(checked) || (updated && isNaN(updated))) {
-      p.textContent = rows ? "Latest complete month: " + fmtMonthLong(rows[rows.length - 1].date) + ". Update times are not available." : "";
-      return;
-    }
+  // freshness.json: latest_month, source_updated_at, and either checked_at (older files) or
+  // last_attempt_at + last_success_at + status ("ok" | "no_change" | "failed").
+  var STALE_CHECK_DAYS = 14;   // the refresh job runs weekly
+  var STALE_MONTHS = 6;        // NYPD current-year data is published with a lag
+  function validDate(v) { var d = v ? new Date(v) : null; return d && !isNaN(d) ? d : null; }
+  function renderFreshness(info, rows, now) {
+    now = now || new Date();
+    var p = el("freshness"), warn = el("stale-warning");
     var dateFmt = { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" };
+    var day = function (d) { return d.toLocaleDateString("en-US", dateFmt); };
+    info = info || {};
+    var success = validDate(info.last_success_at) || validDate(info.checked_at);
+    var attempt = validDate(info.last_attempt_at) || success;
+    var updated = validDate(info.source_updated_at);
+    var status = ["ok", "no_change", "failed"].indexOf(info.status) >= 0 ? info.status : (success ? "ok" : null);
+    var latest = (info.latest_month && parseMonth(info.latest_month)) || (rows && rows[rows.length - 1].date) || null;
+
     var parts = [];
-    var latest = info.latest_month && parseMonth(info.latest_month);
-    if (latest) parts.push("Latest complete month: " + fmtMonthLong(latest) + ".");
-    parts.push("Last checked " + checked.toLocaleDateString("en-US", dateFmt) + ".");
-    if (updated) parts.push("NYC Open Data last updated the source on " + updated.toLocaleDateString("en-US", dateFmt) + ".");
-    if (rows && latest && rows[rows.length - 1].month !== info.latest_month) {
+    if (latest) parts.push("Data covers report months through " + fmtMonthLong(latest) + ".");
+    if (success) parts.push("Last successful check: " + day(success) + (status === "no_change" && attempt && attempt.getTime() === success.getTime() ? ", with no new reports since the previous update." : "."));
+    if (updated) parts.push("NYC Open Data last updated the source on " + day(updated) + ".");
+    if (rows && info.latest_month && rows[rows.length - 1].month !== info.latest_month) {
       parts.push("The chart and the update record disagree about the latest month, so treat the newest values with care.");
     }
-    p.textContent = parts.join(" ");
+    if (!success) parts.push("Update times are not available.");
+    p.textContent = rows || latest ? parts.join(" ") : "";
+
+    var warnings = [];
+    if (status === "failed" && attempt) {
+      warnings.push("The most recent check, on " + day(attempt) + ", failed. The figures shown are from the last successful check" + (success ? " on " + day(success) : "") + ".");
+    }
+    if (success && (now - success) / 864e5 > STALE_CHECK_DAYS) {
+      warnings.push("These figures haven't been checked for " + Math.floor((now - success) / 864e5) + " days.");
+    }
+    if (latest && d3.utcMonth.count(latest, now) > STALE_MONTHS) {
+      warnings.push("The newest month shown is more than " + STALE_MONTHS + " months old. The city publishes complaint data with a delay, and newer months may not be out yet.");
+    }
+    warn.textContent = warnings.join(" ");
+    warn.hidden = !warnings.length;
   }
+  window.__renderFreshness = renderFreshness; // test hook
 
   // ---------- Load ----------
   d3.csv("annual.csv").then(parseAnnual).then(renderAnnual).catch(function (err) {
