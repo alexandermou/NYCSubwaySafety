@@ -43,7 +43,7 @@ def station_index(rows):
     index = defaultdict(set)
     ids = set()
     for r in rows:
-        sid, cid = r["station_id"], r["complex_id"]
+        sid, cid = r["gtfs_stop_id"], r["complex_id"]
         name = norm(r["stop_name"])
         if not name or not cid or not r["daytime_routes"].strip() or sid in ids:
             raise ValueError("Incomplete or duplicate station")
@@ -90,7 +90,7 @@ def mta(today):
     stamps = {}
     data = []
     for source, fields, params in [
-        (STOPS, "station_id,complex_id,stop_name,borough,daytime_routes,gtfs_latitude,gtfs_longitude", {}),
+        (STOPS, "gtfs_stop_id,station_id,complex_id,stop_name,borough,daytime_routes,gtfs_latitude,gtfs_longitude", {}),
         (RIDES, "month,station_complex_id,ridership",
          {"where": "month >= '2024-01-01T00:00:00'", "order": "month,station_complex_id"}),
     ]:
@@ -101,7 +101,6 @@ def mta(today):
         rows = query(MTA, source, fields, **params)
         print(f"::notice::{source} rows={len(rows)}", flush=True)
         data.append(rows)
-    print("::notice::Unique stations", len({r["station_id"] for r in data[0]}), "unique month-complex pairs", len({(r["month"],r["station_complex_id"]) for r in data[1]}))
     return station_index(data[0]), ridership(data[1], today), stamps, data[0]
 
 
@@ -157,9 +156,9 @@ def build(stage, previous):
     write(stage / "matching_audit.csv", "month matched unmatched system_total with_entries", rows)
     write(stage / "station_entries.csv", "month complex_id entries",
           ((m, cid, n) for (m, cid), n in sorted(entries.items())))
-    fields = "station_id complex_id stop_name borough daytime_routes gtfs_latitude gtfs_longitude"
+    fields = "gtfs_stop_id station_id complex_id stop_name borough daytime_routes gtfs_latitude gtfs_longitude"
     write(stage / "mta_stops.csv", fields,
-          ([r[k] for k in fields.split()] for r in sorted(stops, key=lambda r: r["station_id"])))
+          ([r[k] for k in fields.split()] for r in sorted(stops, key=lambda r: r["gtfs_stop_id"])))
     return dict(ridership_latest_month=latest, mta_updated_at=stamps)
 
 
