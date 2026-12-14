@@ -123,7 +123,7 @@ def canonical(name):
     return tuple(aliases.get(t, t) for t in re.findall("[A-Z0-9]+", name))
 
 
-def diagnose(index, row, stats, n):
+def diagnose(index, row, stats, n, pairs=None):
     """Count complaints, not groups. Never emit names or coordinates."""
     name = norm(row.get("station_name") or "")
     borough = norm(row.get("boro_nm") or "")
@@ -157,6 +157,9 @@ def diagnose(index, row, stats, n):
                     exact.add(cid)
                 if tokens and canonical(label) == tokens:
                     variants.add(cid)
+    if pairs is not None:
+        candidate = next(iter(variants)) if len(near) == len(variants) == 1 else None
+        pairs[borough, name][candidate] += n
     stats["one_near"] += n * (len(near) == 1)
     stats["multiple_near"] += n * (len(near) > 1)
     stats["normalized"] += n * (len(variants) == 1)
@@ -176,6 +179,7 @@ def diagnose(index, row, stats, n):
 
 def coverage(locations, totals, index, entries):
     stats = Counter()
+    pairs = defaultdict(Counter)
     result = []
     for m, total in totals.items():
         last = datetime.fromisoformat(m + "-01").date()
@@ -193,7 +197,7 @@ def coverage(locations, totals, index, entries):
                 raise ValueError("Duplicate or invalid location group")
             seen.add(key)
             counted += n
-            diagnose(index, row, stats, n)
+            diagnose(index, row, stats, n, pairs)
             cid = match(index, row)
             if cid:
                 matched += n
@@ -204,7 +208,14 @@ def coverage(locations, totals, index, entries):
         result.append((m, matched, total - matched, total, paired))
     if not sum(r[1] for r in result) or not sum(r[4] for r in result):
         raise ValueError("No station or ridership matches")
-    print("::notice::Station screen", json.dumps(stats, sort_keys=True))
+    consistent = [sum(group.values()) for group in pairs.values()
+                  if len(group) == 1 and None not in group]
+    stats.update(eligible_pairs=len(pairs), consistent_pairs=len(consistent),
+                 consistent_reports=sum(consistent))
+    if stats["strict"] != sum(r[1] for r in result):
+        raise ValueError("Station diagnostic disagrees with strict matches")
+    if __name__ == "__main__":
+        print("::notice::Station screen", json.dumps(stats, sort_keys=True))
     return result
 
 
