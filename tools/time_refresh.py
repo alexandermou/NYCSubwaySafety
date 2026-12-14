@@ -40,7 +40,8 @@ def aggregate(rows):
         code, n = int(row["ky_cd"]), int(row["n"])
         day = date.fromisoformat(row["cmplnt_fr_dt"][:10])
         try:
-            hour = time.fromisoformat(row.get("cmplnt_fr_tm") or "").hour
+            raw = row.get("cmplnt_fr_tm") or ""
+            hour = None if raw.startswith("24") else time.fromisoformat(raw).hour
         except ValueError:
             hour = None
         for group in [OFFENSE[code]] + (["major_felony"] if code != 343 else []):
