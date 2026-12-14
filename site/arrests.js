@@ -13,7 +13,7 @@
   var SEGMENTS = [
     { key: "felony", label: "Felony", cls: "seg-1" },
     { key: "lesser", label: "Misdemeanor, violation or other", cls: "seg-2" },
-    { key: "fare", label: "Fare evasion", cls: "seg-3" }
+    { key: "fare", label: "Theft of services (mostly fare evasion)", cls: "seg-3" }
   ];
 
   function el(id) { return document.getElementById(id); }
@@ -199,7 +199,7 @@
       var f = full[full.length - 1];
       var share = f.fare / (total(f, true) || 1);
       parts.push("In " + f.year + ", NYPD Transit Police made " + fmtInt(total(f, true)) + " arrests, " +
-        fmtInt(f.felony) + " of them for felonies. Fare evasion accounted for " + d3.format(".0%")(share) + " of all arrests" +
+        fmtInt(f.felony) + " of them for felonies. Theft of services, which is mostly fare evasion, accounted for " + d3.format(".0%")(share) + " of all arrests" +
         (withFare ? "." : " and is left out of the bars unless you include it."));
     }
     if (last.monthCount < 12) {
