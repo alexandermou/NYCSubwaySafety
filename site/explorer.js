@@ -1,0 +1,514 @@
+/* Station explorer: provisional complaints by station complex and line.
+   Data contract (issue #10): stations.csv, station_complaints.csv, station_entries.csv, station_coverage.csv (optional). */
+(function () {
+  "use strict";
+
+  var OFFENSES = {
+    all_major: "All major felonies", murder: "Murder", rape: "Rape", robbery: "Robbery",
+    felony_assault: "Felony assault", burglary: "Burglary", grand_larceny: "Grand larceny",
+    grand_larceny_auto: "Grand larceny of a motor vehicle"
+  };
+  var METRICS = {
+    count: { label: "Complaints", short: "complaints" },
+    rate: { label: "Complaints per million entries", short: "per million entries" },
+    change: { label: "Change in complaints from the same months a year earlier", short: "change" }
+  };
+  var UNSTABLE_ENTRIES = 1e6;   // rates on fewer entries than this are flagged
+  var TOP_N = 15;
+
+  var fmtInt = d3.format(",");
+  var fmtRate = d3.format(",.2f");
+  var fmtSigned = function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + fmtInt(Math.abs(v)); };
+  var parseMonth = d3.utcParse("%Y-%m");
+  var fmtMonth = d3.utcFormat("%B %Y");
+  var fmtMonthShort = d3.utcFormat("%b %Y");
+  var monthKey = d3.utcFormat("%Y-%m");
+
+  function el(id) { return document.getElementById(id); }
+  function shift(m, k) { return monthKey(d3.utcMonth.offset(parseMonth(m), k)); }
+  function blankOrInt(v, what) {
+    v = (v == null ? "" : String(v)).trim();
+    if (v === "") return null;
+    if (!/^\d+$/.test(v)) throw new Error("Bad " + what + ": " + v);
+    return +v;
+  }
+  function checkMonth(m) { if (!/^\d{4}-\d{2}$/.test(m)) throw new Error("Bad month: " + m); return m; }
+
+  // ---------- State ----------
+  var S = { lines: new Set(), station: null, metric: "count", offense: "all_major", period: 12, order: "desc" };
+  function readHash() {
+    var p = new URLSearchParams(location.hash.slice(1));
+    if (p.get("lines")) p.get("lines").split(",").forEach(function (l) { if (l) S.lines.add(l); });
+    if (p.get("station")) S.station = p.get("station");
+    if (METRICS[p.get("metric")]) S.metric = p.get("metric");
+    if (p.get("offense")) S.offense = p.get("offense");
+    if (["1", "3", "12"].indexOf(p.get("period")) >= 0) S.period = +p.get("period");
+    if (p.get("order") === "asc") S.order = "asc";
+  }
+  function writeHash() {
+    var p = new URLSearchParams();
+    if (S.lines.size) p.set("lines", Array.from(S.lines).join(","));
+    if (S.station) p.set("station", S.station);
+    if (S.metric !== "count") p.set("metric", S.metric);
+    if (S.offense !== "all_major") p.set("offense", S.offense);
+    if (S.period !== 12) p.set("period", S.period);
+    if (S.order !== "desc") p.set("order", S.order);
+    history.replaceState(null, "", p.toString() ? "#" + p.toString() : location.pathname + location.search);
+  }
+
+  // ---------- Data ----------
+  var D = {};
+  function parseAll(stRows, cpRows, enRows, cvRows) {
+    D.stations = new Map();
+    stRows.forEach(function (r) {
+      var id = String(r.complex_id || "").trim();
+      if (!id || D.stations.has(id)) throw new Error("Bad or duplicate complex_id: " + id);
+      var lat = +r.lat, lon = +r.lon;
+      D.stations.set(id, {
+        id: id, name: String(r.name || "").trim() || "Complex " + id, borough: String(r.borough || "").trim(),
+        lat: isFinite(lat) && r.lat !== "" ? lat : null, lon: isFinite(lon) && r.lon !== "" ? lon : null,
+        routes: String(r.routes || "").trim().split(/\s+/).filter(Boolean)
+      });
+    });
+    if (!D.stations.size) throw new Error("No stations");
+
+    D.complaints = new Map(); D.offenses = new Set(); var months = new Set();
+    cpRows.forEach(function (r) {
+      var m = checkMonth(String(r.month).trim()), id = String(r.complex_id).trim(), o = String(r.offense || "all_major").trim();
+      if (!D.stations.has(id)) return; // unknown complex: ignored, counted as unmatched upstream
+      D.offenses.add(o); months.add(m);
+      D.complaints.set(o + "|" + id + "|" + m, blankOrInt(r.complaints, "complaints"));
+    });
+    if (!D.offenses.has("all_major")) throw new Error("station_complaints.csv needs offense=all_major rows");
+
+    D.entries = new Map();
+    enRows.forEach(function (r) {
+      var m = checkMonth(String(r.month).trim()), id = String(r.complex_id).trim();
+      D.entries.set(id + "|" + m, blankOrInt(r.entries, "entries"));
+    });
+
+    D.coverage = new Map();
+    (cvRows || []).forEach(function (r) {
+      D.coverage.set(checkMonth(String(r.month).trim()), {
+        matched: blankOrInt(r.matched, "matched"), unmatched: blankOrInt(r.unmatched, "unmatched"), total: blankOrInt(r.system_total, "system_total")
+      });
+    });
+
+    D.months = Array.from(months).sort();
+    D.latest = D.months[D.months.length - 1];
+    D.routes = Array.from(new Set([].concat.apply([], Array.from(D.stations.values()).map(function (s) { return s.routes; }))))
+      .sort(function (a, b) { return (/^\d/.test(a) ? 0 : 1) - (/^\d/.test(b) ? 0 : 1) || d3.ascending(a, b); });
+  }
+
+  function periodMonths(n, offset) {
+    var out = [];
+    for (var k = n - 1; k >= 0; k--) out.push(shift(D.latest, -k - (offset || 0)));
+    return out;
+  }
+  function sumOver(get, months) {
+    var t = 0;
+    for (var i = 0; i < months.length; i++) {
+      var v = get(months[i]);
+      if (v == null) return null; // any unknown month makes the total unknown
+      t += v;
+    }
+    return t;
+  }
+
+  function stationStats(s) {
+    var cur = periodMonths(S.period, 0), prev = periodMonths(S.period, 12);
+    var c = function (m) { var v = D.complaints.get(S.offense + "|" + s.id + "|" + m); return v === undefined ? null : v; };
+    var e = function (m) { var v = D.entries.get(s.id + "|" + m); return v === undefined ? null : v; };
+    var count = sumOver(c, cur), entries = sumOver(e, cur), prevCount = sumOver(c, prev);
+    var rate = count != null && entries ? count * 1e6 / entries : null;
+    return {
+      s: s, count: count, entries: entries, prevCount: prevCount, rate: rate,
+      unstable: rate != null && entries < UNSTABLE_ENTRIES,
+      change: count != null && prevCount != null ? count - prevCount : null
+    };
+  }
+  function offensePhrase(cap) {
+    var t = S.offense === "all_major" ? "major felony complaints" : OFFENSES[S.offense].toLowerCase() + " complaints";
+    return cap ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+  }
+  function value(st) { return S.metric === "count" ? st.count : S.metric === "rate" ? st.rate : st.change; }
+  function fmtValue(v) { return v == null ? "Unknown" : S.metric === "rate" ? fmtRate(v) : S.metric === "change" ? fmtSigned(v) : fmtInt(v); }
+
+  function inSelection(s) {
+    if (!S.lines.size) return true;
+    return s.routes.some(function (r) { return S.lines.has(r); });
+  }
+
+  function rankList(items, key) {
+    var known = items.filter(function (d) { return key(d) != null; });
+    known.sort(function (a, b) {
+      var d = S.order === "desc" ? key(b) - key(a) : key(a) - key(b);
+      return d || d3.ascending(a.name || a.s.name, b.name || b.s.name);
+    });
+    var rank = 0, last;
+    known.forEach(function (d, i) { if (i === 0 || key(d) !== last) rank = i + 1; d.rank = rank; last = key(d); });
+    return { ranked: known, excluded: items.length - known.length };
+  }
+
+  function lineStats(route, all) {
+    var members = all.filter(function (st) { return st.s.routes.indexOf(route) >= 0; });
+    var known = members.every(function (st) { return st.count != null; });
+    var withRate = members.filter(function (st) { return st.count != null && st.entries; });
+    var ent = d3.sum(withRate, function (st) { return st.entries; });
+    var count = known ? d3.sum(members, function (st) { return st.count; }) : null;
+    var changeKnown = members.every(function (st) { return st.change != null; });
+    return {
+      name: route, members: members.length, count: count,
+      rate: withRate.length ? d3.sum(withRate, function (st) { return st.count; }) * 1e6 / ent : null,
+      rateCoverage: withRate.length, entries: ent, unstable: withRate.length > 0 && ent < UNSTABLE_ENTRIES,
+      change: changeKnown ? d3.sum(members, function (st) { return st.change; }) : null
+    };
+  }
+
+  // ---------- Tooltip ----------
+  var tip = el("tooltip");
+  function showTip(lines, x, y) {
+    tip.textContent = "";
+    lines.forEach(function (t, i) { var n = document.createElement(i ? "span" : "strong"); n.textContent = t; tip.appendChild(n); if (i) tip.appendChild(document.createElement("br")); });
+    tip.hidden = false;
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(Math.max(8, x + 12), innerWidth - w - 8) + "px";
+    tip.style.top = (y - h - 12 < 8 ? y + 16 : y - h - 12) + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+  function tipAtNode(node, lines) { var b = node.getBoundingClientRect(); showTip(lines, b.left + b.width / 2, b.top); }
+
+  // ---------- Controls ----------
+  function buildControls() {
+    var off = el("offense");
+    Object.keys(OFFENSES).forEach(function (k) {
+      if (!D.offenses.has(k)) return;
+      var o = document.createElement("option"); o.value = k; o.textContent = OFFENSES[k]; off.appendChild(o);
+    });
+    if (!D.offenses.has(S.offense)) S.offense = "all_major";
+    off.value = S.offense; el("metric").value = S.metric; el("period").value = String(S.period); el("order").value = S.order;
+    ["metric", "offense", "period", "order"].forEach(function (id) {
+      el(id).addEventListener("change", function () { S[id] = id === "period" ? +this.value : this.value; update(); });
+    });
+
+    var dl = el("station-names");
+    Array.from(D.stations.values()).sort(function (a, b) { return d3.ascending(a.name, b.name); }).forEach(function (s) {
+      var o = document.createElement("option"); o.value = s.name + (s.borough ? " (" + s.borough + ")" : ""); dl.appendChild(o);
+    });
+    el("search").addEventListener("change", function () {
+      var q = this.value.trim().toLowerCase(); if (!q) return;
+      var hit = Array.from(D.stations.values()).find(function (s) { return (s.name + (s.borough ? " (" + s.borough + ")" : "")).toLowerCase() === q; }) ||
+        Array.from(D.stations.values()).find(function (s) { return s.name.toLowerCase().indexOf(q) >= 0; });
+      if (hit) { S.station = hit.id; update(); el("station-h").scrollIntoView({ block: "nearest" }); }
+    });
+
+    var chips = el("line-chips");
+    D.routes.forEach(function (r) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = r;
+      b.setAttribute("aria-pressed", S.lines.has(r)); b.dataset.route = r;
+      b.setAttribute("aria-label", "Line " + r);
+      b.addEventListener("click", function () { toggleLine(r); });
+      chips.appendChild(b);
+    });
+    el("clear-lines").addEventListener("click", function () { S.lines.clear(); update(); });
+  }
+  function toggleLine(r) { if (S.lines.has(r)) S.lines.delete(r); else S.lines.add(r); update(); }
+
+  // ---------- Render ----------
+  var cache = {};
+  function update() {
+    writeHash(); hideTip();
+    document.querySelectorAll(".chip").forEach(function (b) { b.setAttribute("aria-pressed", S.lines.has(b.dataset.route)); });
+    el("clear-lines").hidden = !S.lines.size;
+
+    var all = Array.from(D.stations.values()).map(stationStats);
+    var sel = all.filter(function (st) { return inSelection(st.s); });
+    var R = rankList(sel, value);
+    var lines = D.routes.map(function (r) { return lineStats(r, all); });
+    var LR = rankList(lines, value);
+    cache = { all: all, sel: sel, R: R, LR: LR, lines: lines };
+
+    var cur = periodMonths(S.period, 0), prev = periodMonths(S.period, 12);
+    var periodTxt = S.period === 1 ? fmtMonth(parseMonth(cur[0])) : fmtMonthShort(parseMonth(cur[0])) + " to " + fmtMonthShort(parseMonth(cur[cur.length - 1]));
+    var prevTxt = S.period === 1 ? fmtMonth(parseMonth(prev[0])) : fmtMonthShort(parseMonth(prev[0])) + " to " + fmtMonthShort(parseMonth(prev[prev.length - 1]));
+    var prevAvailable = prev[0] >= D.months[0];
+    el("period-note").textContent = "Period: " + periodTxt + " (latest complete month: " + fmtMonth(parseMonth(D.latest)) + ")" +
+      (S.metric === "change" ? ", compared with " + prevTxt + (prevAvailable ? "." : ". The earlier period is not fully covered, so changes are unknown.") : ".");
+
+    var lineTxt = S.lines.size ? "stations served by line" + (S.lines.size > 1 ? "s " : " ") + Array.from(S.lines).join(", ") : "all matched station complexes";
+    var cov = coverageText(cur);
+    el("lead").textContent = offensePhrase(true) + " reported at " + lineTxt + ", " + periodTxt + ". " + cov.short;
+    el("coverage-text").textContent = cov.long;
+
+    renderMap(all);
+    renderStationRanking(R, sel.length);
+    renderLineRanking(LR);
+    renderStation(all);
+  }
+
+  function coverageText(months) {
+    var rows = months.map(function (m) { return D.coverage.get(m); });
+    if (!D.coverage.size || rows.some(function (r) { return !r || r.matched == null || r.total == null || !r.total; })) {
+      return { short: "", long: "Coverage figures for this period are not available, so we can't say what share of complaints is matched to stations." };
+    }
+    var matched = d3.sum(rows, function (r) { return r.matched; }), total = d3.sum(rows, function (r) { return r.total; });
+    var pct = Math.round(matched / total * 100);
+    return {
+      short: "Complaints matched to stations make up " + pct + "% of all Transit Police major felony complaints in this period. The rest could not be matched to a station.",
+      long: fmtInt(matched) + " of " + fmtInt(total) + " Transit Police major felony complaints in this period (" + pct + "%) were matched to a station complex. Unmatched complaints are not shown on this page, and they are not counted as zero."
+    };
+  }
+
+  // Map
+  function renderMap(all) {
+    var host = el("map"), width = Math.max(280, host.clientWidth), height = Math.round(width * 1.05);
+    var pts = all.filter(function (st) { return st.s.lat != null && st.s.lon != null; });
+    d3.select(host).selectAll("*").remove();
+    var noLoc = all.length - pts.length;
+    el("map-sub").textContent = (S.lines.size ? "Highlighted: stations served by the selected lines. " : "") +
+      "Dot size shows " + offensePhrase(false) + " in the period." + (noLoc ? " " + noLoc + " stations have no location and are not on the map." : "");
+    if (!pts.length) return;
+    var proj = d3.geoMercator().fitExtent([[12, 12], [width - 12, height - 12]], {
+      type: "MultiPoint", coordinates: pts.map(function (st) { return [st.s.lon, st.s.lat]; })
+    });
+    var maxC = d3.max(pts, function (st) { return st.count; }) || 1;
+    var r = d3.scaleSqrt().domain([0, maxC]).range([2, Math.max(9, width / 40)]);
+    var svg = d3.select(host).append("svg").attr("viewBox", [0, 0, width, height])
+      .attr("role", "img").attr("aria-label", "Map of " + pts.length + " station complexes. Use the station ranking table for exact values.");
+    var order = pts.slice().sort(function (a, b) { return (inSelection(a.s) - inSelection(b.s)) || ((b.count || 0) - (a.count || 0)); });
+    svg.append("g").selectAll("circle").data(order).join("circle")
+      .attr("class", function (st) { return "stop" + (inSelection(st.s) ? " on" : " off") + (st.count == null ? " unknown" : "") + (st.s.id === S.station ? " selected" : ""); })
+      .attr("cx", function (st) { return proj([st.s.lon, st.s.lat])[0]; })
+      .attr("cy", function (st) { return proj([st.s.lon, st.s.lat])[1]; })
+      .attr("r", function (st) { return st.count == null ? 3.5 : r(st.count); })
+      .on("pointerenter pointermove", function (ev, st) { showTip(stationTip(st), ev.clientX, ev.clientY); })
+      .on("pointerleave", hideTip)
+      .on("click", function (ev, st) { S.station = st.s.id; update(); });
+    var selSt = pts.find(function (st) { return st.s.id === S.station; });
+    if (selSt) {
+      var p = proj([selSt.s.lon, selSt.s.lat]);
+      svg.append("circle").attr("class", "ring").attr("cx", p[0]).attr("cy", p[1]).attr("r", (selSt.count == null ? 3.5 : r(selSt.count)) + 4);
+    }
+    host.onkeydown = function (e) {
+      var list = cache.R.ranked; if (!list.length) return;
+      var i = list.findIndex(function (st) { return st.s.id === S.station; });
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") i = Math.min(list.length - 1, i + 1);
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") i = Math.max(0, i - 1);
+      else return;
+      e.preventDefault(); S.station = list[i].s.id; update(); el("map").focus();
+    };
+  }
+  function stationTip(st) {
+    var t = [st.s.name + (st.s.borough ? ", " + st.s.borough : ""), "Lines: " + (st.s.routes.join(" ") || "unknown")];
+    t.push("Complaints: " + (st.count == null ? "unknown" : fmtInt(st.count)));
+    if (st.rate != null) t.push("Per million entries: " + fmtRate(st.rate) + (st.unstable ? " (few entries, unstable)" : ""));
+    else t.push("Per million entries: not available");
+    if (st.change != null) t.push("Change from a year earlier: " + fmtSigned(st.change));
+    if (st.rank) t.push("Rank " + st.rank + " of " + cache.R.ranked.length);
+    return t;
+  }
+
+  // Horizontal ranked bars (shared by stations and lines)
+  function bars(host, rows, opts) {
+    var width = Math.max(280, host.clientWidth), narrow = width < 520;
+    // On narrow screens the label sits above its bar so names stay readable.
+    var labelW = narrow ? width - 40 : Math.min(230, Math.round(width * 0.42)), valueW = 64, rowH = narrow ? 42 : 26, gap = 6;
+    var m = { top: 6, right: valueW, bottom: 6, left: narrow ? 34 : labelW };
+    var labelY = narrow ? 11 : rowH / 2, barY = narrow ? 20 : gap / 2 + 2, barH = narrow ? 16 : rowH - gap - 4, valY = narrow ? 28 : rowH / 2;
+    var height = m.top + m.bottom + rows.length * rowH;
+    d3.select(host).selectAll("*").remove();
+    if (!rows.length) { d3.select(host).append("p").attr("class", "fine").text("Nothing to rank for this selection."); return; }
+    var vals = rows.map(function (d) { return d.gapRow ? 0 : opts.value(d); });
+    var lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals));
+    if (lo === hi) hi = lo + 1;
+    var x = d3.scaleLinear().domain([lo, hi]).range([m.left, width - m.right]);
+    var svg = d3.select(host).append("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img").attr("aria-label", opts.aria);
+    var maxChars = Math.floor((labelW - 34) / 6.6);
+    var g = svg.selectAll("g.row").data(rows).join("g").attr("class", function (d) { return "row" + (d.gapRow ? " gap" : "") + (opts.isSelected(d) ? " selected" : "") + (opts.isDim && opts.isDim(d) ? " dim" : ""); })
+      .attr("transform", function (d, i) { return "translate(0," + (m.top + i * rowH) + ")"; });
+    g.filter(function (d) { return d.gapRow; }).append("text").attr("class", "rank-label").attr("x", 8).attr("y", rowH / 2).attr("dy", "0.35em").text("⋯");
+    var real = g.filter(function (d) { return !d.gapRow; });
+    real.append("rect").attr("class", "hit").attr("x", 0).attr("y", 0).attr("width", width).attr("height", rowH);
+    real.append("text").attr("class", "rank-num").attr("x", 4).attr("y", labelY).attr("dy", "0.35em").text(function (d) { return d.rank; });
+    real.append("text").attr("class", "rank-label").attr("x", 34).attr("y", labelY).attr("dy", "0.35em")
+      .text(function (d) { var n = opts.label(d); return n.length > maxChars ? n.slice(0, maxChars - 1) + "…" : n; })
+      .append("title").text(opts.label);
+    real.append("rect").attr("class", function (d) { return "bar" + (opts.unstable(d) ? " unstable" : ""); })
+      .attr("x", function (d) { return Math.min(x(0), x(opts.value(d))); }).attr("y", barY)
+      .attr("width", function (d) { return Math.max(1, Math.abs(x(opts.value(d)) - x(0))); }).attr("height", barH).attr("rx", 3);
+    if (lo < 0) real.append("line").attr("class", "zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", barY - 2).attr("y2", barY + barH + 2);
+    real.append("text").attr("class", "bar-value").attr("x", function (d) { return Math.max(x(0), x(opts.value(d))) + 6; }).attr("y", valY).attr("dy", "0.35em")
+      .text(function (d) { return fmtValue(opts.value(d)) + (opts.unstable(d) ? "†" : ""); });
+    real.on("pointerenter pointermove", function (ev, d) { showTip(opts.tip(d), ev.clientX, ev.clientY); })
+      .on("pointerleave", hideTip)
+      .on("click", function (ev, d) { opts.onClick(d); })
+      .attr("tabindex", 0).attr("role", "button")
+      .attr("aria-label", function (d) { return "Rank " + d.rank + ", " + opts.label(d) + ", " + fmtValue(opts.value(d)); })
+      .on("keydown", function (ev, d) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); opts.onClick(d); } })
+      .on("focus", function (ev, d) { tipAtNode(this, opts.tip(d)); }).on("blur", hideTip);
+  }
+
+  function renderStationRanking(R, eligible) {
+    var list = R.ranked, rows = list.slice(0, TOP_N);
+    var selIdx = list.findIndex(function (st) { return st.s.id === S.station; });
+    if (selIdx >= TOP_N) rows = rows.concat([{ gapRow: true }], [list[selIdx]]);
+    var orderTxt = S.order === "desc" ? "highest" : "lowest";
+    el("rank-st-sub").textContent = METRICS[S.metric].label + ", " + orderTxt + " first. Showing " + Math.min(TOP_N, list.length) + " of " + list.length + " ranked stations" + (selIdx >= TOP_N ? ", plus the selected station" : "") + ".";
+    bars(el("rank-stations"), rows, {
+      value: value, label: function (st) { return st.s.name + (st.s.routes.length ? " · " + st.s.routes.join(" ") : ""); },
+      unstable: function (st) { return S.metric === "rate" && st.unstable; },
+      isSelected: function (st) { return st.s && st.s.id === S.station; },
+      tip: stationTip, onClick: function (st) { S.station = st.s.id; update(); },
+      aria: "Bar chart ranking stations by " + METRICS[S.metric].short + ". The table below lists every station."
+    });
+    var shared = list.filter(function (st) { return st.s.routes.length > 1; }).length;
+    el("rank-st-foot").textContent = [
+      R.excluded ? R.excluded + " of " + eligible + " stations are not ranked because a figure is unknown." : "",
+      "Tied values share a rank.",
+      shared ? shared + " ranked stations are served by more than one line." : "",
+      S.metric === "rate" ? "† Fewer than 1 million entries in the period, so the rate can swing a lot from a few complaints." : ""
+    ].filter(Boolean).join(" ");
+    var tb = d3.select("#table-stations tbody"); tb.selectAll("tr").remove();
+    var tr = tb.selectAll("tr").data(list.concat(cache.sel.filter(function (st) { return value(st) == null; }))).join("tr")
+      .classed("selected", function (st) { return st.s.id === S.station; });
+    tr.append("td").text(function (st) { return value(st) == null ? "–" : st.rank; });
+    tr.append("td").text(function (st) { return st.s.name; });
+    tr.append("td").text(function (st) { return st.s.routes.join(" "); });
+    tr.append("td").attr("class", "num").text(function (st) { return st.count == null ? "Unknown" : fmtInt(st.count); });
+    tr.append("td").attr("class", "num").text(function (st) { return st.entries == null ? "Unknown" : fmtInt(st.entries); });
+    tr.append("td").attr("class", "num").text(function (st) { return st.rate == null ? "–" : fmtRate(st.rate) + (st.unstable ? "†" : ""); });
+    tr.append("td").attr("class", "num").text(function (st) { return st.change == null ? "–" : fmtSigned(st.change); });
+  }
+
+  function renderLineRanking(LR) {
+    el("rank-ln-sub").textContent = METRICS[S.metric].label + " at stations each line serves, " + (S.order === "desc" ? "highest" : "lowest") + " first. Select a bar to filter by that line.";
+    bars(el("rank-lines"), LR.ranked, {
+      value: value, label: function (l) { return "Line " + l.name; },
+      unstable: function (l) { return S.metric === "rate" && l.unstable; },
+      isSelected: function (l) { return S.lines.has(l.name); },
+      isDim: function (l) { return S.lines.size > 0 && !S.lines.has(l.name); },
+      tip: function (l) {
+        var t = ["Line " + l.name, l.members + " stations served", "Complaints: " + (l.count == null ? "unknown" : fmtInt(l.count))];
+        t.push("Per million entries: " + (l.rate == null ? "not available" : fmtRate(l.rate) + " (" + l.rateCoverage + " of " + l.members + " stations have ridership)"));
+        if (l.change != null) t.push("Change from a year earlier: " + fmtSigned(l.change));
+        return t;
+      },
+      onClick: function (l) { toggleLine(l.name); },
+      aria: "Bar chart ranking lines by " + METRICS[S.metric].short + " at the stations they serve. The table below lists every line."
+    });
+    var overlap = "";
+    if (S.lines.size > 1) {
+      var both = cache.sel.filter(function (st) { return st.s.routes.filter(function (r) { return S.lines.has(r); }).length > 1; }).length;
+      overlap = !both ? "None of the selected stations is served by more than one selected line." : both + " of the " + cache.sel.length + " selected stations are served by more than one selected line. They are counted once in the station view, but appear under each line here.";
+    }
+    el("rank-ln-foot").textContent = [
+      LR.excluded ? LR.excluded + " lines are not ranked because a station they serve has an unknown figure." : "",
+      "Lines share stations, so line totals overlap and should not be added together.", overlap,
+      S.metric === "rate" ? "† Fewer than 1 million entries in the period." : ""
+    ].filter(Boolean).join(" ");
+    var tb = d3.select("#table-lines tbody"); tb.selectAll("tr").remove();
+    var tr = tb.selectAll("tr").data(LR.ranked.concat(cache.lines.filter(function (l) { return value(l) == null; }))).join("tr");
+    tr.append("td").text(function (l) { return value(l) == null ? "–" : l.rank; });
+    tr.append("td").text(function (l) { return l.name; });
+    tr.append("td").attr("class", "num").text(function (l) { return l.members; });
+    tr.append("td").attr("class", "num").text(function (l) { return l.count == null ? "Unknown" : fmtInt(l.count); });
+    tr.append("td").attr("class", "num").text(function (l) { return l.rate == null ? "–" : fmtRate(l.rate) + (l.unstable ? "†" : ""); });
+    tr.append("td").attr("class", "num").text(function (l) { return l.change == null ? "–" : fmtSigned(l.change); });
+  }
+
+  // Selected station
+  function renderStation(all) {
+    var st = all.find(function (x) { return x.s.id === S.station; });
+    el("station-empty").hidden = !!st; el("station-detail").hidden = !st;
+    if (!st) return;
+    el("st-name").textContent = st.s.name + (st.s.borough ? ", " + st.s.borough : "");
+    el("st-routes").textContent = (st.s.routes.length > 1 ? "Shared station, served by lines " : "Served by line ") + (st.s.routes.join(", ") || "unknown") +
+      (inSelection(st.s) ? "" : ". Not served by the selected lines, so it isn't ranked in the current view.");
+    var inRank = cache.R.ranked.indexOf(st) >= 0;
+    var tiles = [
+      ["Complaints", st.count == null ? "Unknown" : fmtInt(st.count)],
+      ["Entries", st.entries == null ? "Unknown" : fmtInt(st.entries)],
+      ["Per million entries", st.rate == null ? "Not available" : fmtRate(st.rate) + (st.unstable ? "†" : "")],
+      ["Change from a year earlier", st.change == null ? "Unknown" : fmtSigned(st.change)],
+      ["Rank by " + METRICS[S.metric].short, inRank ? st.rank + " of " + cache.R.ranked.length : "Not ranked"]
+    ];
+    var box = el("st-tiles"); box.textContent = "";
+    tiles.forEach(function (t) {
+      var d = document.createElement("div"); d.className = "mini";
+      var a = document.createElement("span"); a.textContent = t[0]; var b = document.createElement("strong"); b.textContent = t[1];
+      d.appendChild(a); d.appendChild(b); box.appendChild(d);
+    });
+    renderTrend(st);
+  }
+
+  function renderTrend(st) {
+    var n = Math.max(12, S.period), cur = periodMonths(n, 0), prev = periodMonths(n, 12);
+    var get = function (m) { var v = D.complaints.get(S.offense + "|" + st.s.id + "|" + m); return v === undefined ? null : v; };
+    var a = cur.map(function (m, i) { return { i: i, m: m, v: get(m) }; });
+    var b = prev.map(function (m, i) { return { i: i, m: m, v: get(m) }; });
+    var host = el("st-trend"), width = Math.max(260, host.clientWidth), height = 190;
+    var mg = { top: 14, right: 76, bottom: 24, left: 34 };
+    d3.select(host).selectAll("*").remove();
+    var all = a.concat(b).filter(function (d) { return d.v != null; });
+    var missing = a.filter(function (d) { return d.v == null; }).length;
+    el("st-trend-cap").textContent = offensePhrase(true) + " per month, " + fmtMonthShort(parseMonth(cur[0])) + " to " + fmtMonthShort(parseMonth(cur[cur.length - 1])) +
+      ", with the same months a year earlier in gray." + (missing ? " Gaps are months with unknown figures, not zeros." : "");
+    if (!all.length) { d3.select(host).append("p").attr("class", "fine").text("No known monthly figures for this station."); return; }
+    var x = d3.scaleLinear().domain([0, n - 1]).range([mg.left, width - mg.right]);
+    var y = d3.scaleLinear().domain([0, Math.max(4, d3.max(all, function (d) { return d.v; }))]).nice(4).range([height - mg.bottom, mg.top]);
+    var yt = y.ticks(4).filter(Number.isInteger);
+    var svg = d3.select(host).append("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
+      .attr("aria-label", "Monthly complaints at " + st.s.name + ". Latest " + n + " months: " + a.map(function (d) { return d.v == null ? "unknown" : d.v; }).join(", ") + ".");
+    svg.append("g").attr("class", "grid").attr("transform", "translate(" + mg.left + ",0)").call(d3.axisLeft(y).tickValues(yt).tickSize(-(width - mg.left - mg.right)).tickFormat(""));
+    svg.append("g").attr("class", "axis").attr("transform", "translate(" + mg.left + ",0)").call(d3.axisLeft(y).tickValues(yt).tickSize(0).tickPadding(6).tickFormat(d3.format("d"))).call(function (g) { g.select(".domain").remove(); });
+    var step = width < 420 ? 3 : 2;
+    svg.append("g").attr("class", "axis").attr("transform", "translate(0," + (height - mg.bottom) + ")")
+      .call(d3.axisBottom(x).tickValues(d3.range(0, n, step)).tickSizeOuter(0).tickFormat(function (i) { return d3.utcFormat("%b")(parseMonth(cur[i])); }));
+    var line = d3.line().defined(function (d) { return d.v != null; }).x(function (d) { return x(d.i); }).y(function (d) { return y(d.v); });
+    svg.append("path").datum(b).attr("class", "line prior").attr("d", line);
+    svg.append("path").datum(a).attr("class", "line").attr("d", line);
+    svg.selectAll("circle.solo").data(a.filter(function (d, i) { return d.v != null && (i === 0 || a[i - 1].v == null) && (i === a.length - 1 || a[i + 1].v == null); }))
+      .join("circle").attr("class", "dot").attr("r", 3).attr("cx", function (d) { return x(d.i); }).attr("cy", function (d) { return y(d.v); });
+    function endLabel(series, cls, text) {
+      var last = series.filter(function (d) { return d.v != null; }).pop(); if (!last) return null;
+      return { x: x(last.i) + 6, y: y(last.v), cls: cls, text: text };
+    }
+    var labs = [endLabel(a, "end-label", "Latest"), endLabel(b, "end-label prior-label", "Year earlier")].filter(Boolean);
+    if (labs.length === 2 && Math.abs(labs[0].y - labs[1].y) < 13) { var up = labs[0].y <= labs[1].y ? 0 : 1; labs[up].y -= 7; labs[1 - up].y += 7; }
+    svg.selectAll("text.lab").data(labs).join("text").attr("class", function (d) { return d.cls; })
+      .attr("x", function (d) { return d.x; }).attr("y", function (d) { return d.y; }).attr("dy", "0.35em").text(function (d) { return d.text; });
+    var cross = svg.append("line").attr("class", "crosshair").attr("y1", mg.top).attr("y2", height - mg.bottom).style("display", "none");
+    svg.append("rect").attr("x", mg.left).attr("width", width - mg.left - mg.right).attr("height", height).attr("fill", "transparent")
+      .on("pointermove pointerdown", function (ev) {
+        var i = Math.max(0, Math.min(n - 1, Math.round(x.invert(d3.pointer(ev, svg.node())[0]))));
+        cross.attr("x1", x(i)).attr("x2", x(i)).style("display", null);
+        showTip([fmtMonth(parseMonth(cur[i])) + ": " + (a[i].v == null ? "unknown" : fmtInt(a[i].v)),
+          fmtMonth(parseMonth(prev[i])) + ": " + (b[i].v == null ? "unknown" : fmtInt(b[i].v))], ev.clientX, ev.clientY);
+      })
+      .on("pointerleave", function () { cross.style("display", "none"); hideTip(); });
+  }
+
+  // ---------- Load ----------
+  function unavailable(msg) {
+    el("app").hidden = true;
+    var u = el("unavailable"); u.hidden = false; u.textContent = msg;
+    el("lead").textContent = "Station-level data isn't available yet.";
+  }
+
+  readHash();
+  Promise.all([d3.csv("stations.csv"), d3.csv("station_complaints.csv"), d3.csv("station_entries.csv"),
+    d3.csv("station_coverage.csv").catch(function () { return []; })])
+    .then(function (r) {
+      parseAll(r[0], r[1], r[2], r[3]);
+      if (S.station && !D.stations.has(S.station)) S.station = null;
+      Array.from(S.lines).forEach(function (l) { if (D.routes.indexOf(l) < 0) S.lines.delete(l); });
+      el("app").hidden = false;
+      buildControls(); update();
+      var pending;
+      addEventListener("resize", function () { cancelAnimationFrame(pending); pending = requestAnimationFrame(update); });
+    })
+    .catch(function (err) {
+      console.error(err);
+      unavailable("Station-level figures aren't available right now. Station matching is still being checked, and this page will fill in once verified data is published. The system-wide figures on the home page are not affected.");
+    });
+})();

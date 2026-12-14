@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station explorer · NYC Subway Safety</title>
+<meta name="description" content="Provisional NYPD Transit Police complaints at subway station complexes, by line, with ridership-adjusted rates where matched.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="explorer">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="eyebrow"><a href="./">NYC Subway Safety</a> · Station explorer <span class="badge">Provisional</span></p>
+  <h1>Complaints by station and line</h1>
+  <p class="lead" id="lead" aria-live="polite">Loading station data…</p>
+</header>
+
+<main id="main">
+  <div id="unavailable" class="status" role="status" hidden></div>
+
+  <div id="app" hidden>
+    <form class="controls" id="controls" aria-label="Explorer filters" onsubmit="return false">
+      <label>Measure
+        <select id="metric">
+          <option value="count">Complaints</option>
+          <option value="rate">Per million entries</option>
+          <option value="change">Change from a year earlier</option>
+        </select>
+      </label>
+      <label>Offense
+        <select id="offense"></select>
+      </label>
+      <label>Period
+        <select id="period">
+          <option value="12">Latest 12 months</option>
+          <option value="3">Latest 3 months</option>
+          <option value="1">Latest month</option>
+        </select>
+      </label>
+      <label>Order
+        <select id="order">
+          <option value="desc">Highest first</option>
+          <option value="asc">Lowest first</option>
+        </select>
+      </label>
+      <label class="search">Find a station
+        <input id="search" type="search" list="station-names" autocomplete="off" placeholder="Type a station name">
+        <datalist id="station-names"></datalist>
+      </label>
+    </form>
+
+    <fieldset class="lines" id="lines">
+      <legend>Lines <span class="hint">Select one or more. Stations served by several lines count once.</span></legend>
+      <div id="line-chips" class="chips"></div>
+      <button type="button" class="link-btn" id="clear-lines">Show all lines</button>
+    </fieldset>
+
+    <p class="period-note" id="period-note"></p>
+
+    <div class="grid-2">
+      <section aria-labelledby="map-h" class="panel">
+        <h2 id="map-h">Where</h2>
+        <p class="sub" id="map-sub"></p>
+        <div class="plot" id="map" tabindex="0" aria-describedby="map-help"></div>
+        <p class="fine" id="map-help">Larger dots mean more complaints in the period. Tap or click a dot to select its station, or use the station search.</p>
+      </section>
+
+      <section aria-labelledby="station-h" class="panel" id="station-panel">
+        <h2 id="station-h">Selected station</h2>
+        <div id="station-empty" class="fine">Select a station on the map, in the ranking, or with the search box.</div>
+        <div id="station-detail" hidden>
+          <p class="station-name" id="st-name"></p>
+          <p class="fine" id="st-routes"></p>
+          <div class="mini-tiles" id="st-tiles"></div>
+          <div class="plot" id="st-trend"></div>
+          <p class="fine" id="st-trend-cap"></p>
+        </div>
+      </section>
+    </div>
+
+    <section aria-labelledby="rank-st-h" class="panel">
+      <h2 id="rank-st-h">Station ranking</h2>
+      <p class="sub" id="rank-st-sub"></p>
+      <div class="plot" id="rank-stations"></div>
+      <p class="fine" id="rank-st-foot"></p>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table-wrap"><table id="table-stations"><thead><tr><th scope="col">Rank</th><th scope="col">Station</th><th scope="col">Lines</th><th scope="col" class="num">Complaints</th><th scope="col" class="num">Entries</th><th scope="col" class="num">Per million</th><th scope="col" class="num">Change</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+
+    <section aria-labelledby="rank-ln-h" class="panel">
+      <h2 id="rank-ln-h">Line ranking</h2>
+      <p class="sub" id="rank-ln-sub"></p>
+      <div class="plot" id="rank-lines"></div>
+      <p class="fine" id="rank-ln-foot"></p>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table-wrap"><table id="table-lines"><thead><tr><th scope="col">Rank</th><th scope="col">Line</th><th scope="col" class="num">Stations</th><th scope="col" class="num">Complaints</th><th scope="col" class="num">Per million</th><th scope="col" class="num">Change</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+
+    <section aria-labelledby="about-h" class="limits">
+      <h2 id="about-h">What this page can and can't tell you</h2>
+      <dl>
+        <dt>What is counted</dt>
+        <dd>Major felony complaints taken by NYPD Transit Police and matched to an MTA station complex, by the month they were reported. These are provisional and can change. They are not the official annual totals on the <a href="./">home page</a>.</dd>
+        <dt>Lines</dt>
+        <dd>A line's figures are complaints reported at stations the line serves. They do not show that anything happened on that line's trains. A station served by several lines appears under each of them, but only once in any combined selection.</dd>
+        <dt>Rates</dt>
+        <dd>Complaints divided by MTA station entries for the same months, times one million. Entries count people entering a station, not people passing through it, so stations where many riders transfer can look higher than the risk riders actually face there.</dd>
+        <dt>Missing data</dt>
+        <dd>A blank means the figure is unknown or not matched. It is never treated as zero, and those stations are left out of rankings and counted below each chart.</dd>
+        <dt>Coverage</dt>
+        <dd id="coverage-text">Some complaints cannot be matched to a station complex.</dd>
+      </dl>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <p>Independent project, not affiliated with the NYPD or MTA. No personal information is published. <a href="methodology.html">Sources and methods</a> · <a href="https://github.com/alexandermou/NYCSubwaySafety/issues/new/choose">Report a correction</a>, but please leave out personal details.</p>
+</footer>
+
+<div class="tooltip" id="tooltip" role="presentation" hidden></div>
+<script src="vendor/d3.v7.9.2.min.js"></script>
+<script src="explorer.js"></script>
+</body>
+</html>
