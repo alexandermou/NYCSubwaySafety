@@ -96,13 +96,20 @@
 
     D.months = Array.from(months).sort();
     D.latest = D.months[D.months.length - 1];
+    // Ridership often lags complaints. Rates use the latest month, no later than the latest complaint month,
+    // in which at least half of the complexes have entries. Trailing blank rows don't count.
+    var withEntries = d3.rollup(Array.from(D.entries).filter(function (kv) { return kv[1] != null; }),
+      function (v) { return v.length; }, function (kv) { return kv[0].split("|")[1]; });
+    D.rateLatest = Array.from(withEntries).filter(function (kv) { return kv[0] <= D.latest && kv[1] >= D.stations.size / 2; })
+      .map(function (kv) { return kv[0]; }).sort().pop() || null;
     D.routes = Array.from(new Set([].concat.apply([], Array.from(D.stations.values()).map(function (s) { return s.routes; }))))
       .sort(function (a, b) { return (/^\d/.test(a) ? 0 : 1) - (/^\d/.test(b) ? 0 : 1) || d3.ascending(a, b); });
   }
 
+  function anchor() { return S.metric === "rate" && D.rateLatest ? D.rateLatest : D.latest; }
   function periodMonths(n, offset) {
-    var out = [];
-    for (var k = n - 1; k >= 0; k--) out.push(shift(D.latest, -k - (offset || 0)));
+    var out = [], end = anchor();
+    for (var k = n - 1; k >= 0; k--) out.push(shift(end, -k - (offset || 0)));
     return out;
   }
   function sumOver(get, months) {
@@ -232,7 +239,11 @@
     var periodTxt = S.period === 1 ? fmtMonth(parseMonth(cur[0])) : fmtMonthShort(parseMonth(cur[0])) + " to " + fmtMonthShort(parseMonth(cur[cur.length - 1]));
     var prevTxt = S.period === 1 ? fmtMonth(parseMonth(prev[0])) : fmtMonthShort(parseMonth(prev[0])) + " to " + fmtMonthShort(parseMonth(prev[prev.length - 1]));
     var prevAvailable = prev[0] >= D.months[0];
-    el("period-note").textContent = "Period: " + periodTxt + " (latest complete month: " + fmtMonth(parseMonth(D.latest)) + ")" +
+    var lag = S.metric === "rate" && anchor() !== D.latest;
+    var noRides = S.metric === "rate" && !D.rateLatest;
+    el("period-note").textContent = "Period: " + periodTxt + " (latest complete month of complaints: " + fmtMonth(parseMonth(D.latest)) + ")" +
+      (lag ? ". Ridership figures currently run only through " + fmtMonth(parseMonth(D.rateLatest)) + ", so rates use the latest months with both" : "") +
+      (noRides ? ". Ridership figures aren't available, so rates can't be calculated" : "") +
       (S.metric === "change" ? ", compared with " + prevTxt + (prevAvailable ? "." : ". The earlier period is not fully covered, so changes are unknown.") : ".");
 
     var lineTxt = S.lines.size ? "stations served by line" + (S.lines.size > 1 ? "s " : " ") + Array.from(S.lines).join(", ") : "all matched station complexes";

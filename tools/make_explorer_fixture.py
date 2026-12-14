@@ -1,13 +1,15 @@
 """Write SYNTHETIC station data for testing site/explorer.html locally.
 
-Usage: python3 -I tools/make_explorer_fixture.py OUT_DIR
+Usage: python3 -I tools/make_explorer_fixture.py OUT_DIR [--entries-lag N]
 The output is made-up test data. Never publish it or copy it into site/.
+--entries-lag N leaves ridership blank for the last N months, to test lagging MTA data.
 It covers ties, shared stations, unknown months (complex 105) and missing ridership (110, 111).
 """
 import csv, random, sys
 from pathlib import Path
 
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+lag = int(sys.argv[sys.argv.index("--entries-lag") + 1]) if "--entries-lag" in sys.argv else 0
 random.seed(7)
 pool = "1 2 3 4 5 6 7 A C E B D F M G J Z L N Q R W".split()
 stations = []
@@ -36,7 +38,8 @@ with open(out / "station_complaints.csv", "w", newline="") as f, open(out / "sta
             w.writerow([m, s["complex_id"], "all_major", "" if unknown else sum(parts)])
             for o, n in zip(offenses, parts):
                 w.writerow([m, s["complex_id"], o, "" if unknown else n])
-            e.writerow([m, s["complex_id"], "" if s["complex_id"] in ("110", "111") else int(ent * random.uniform(.9, 1.1))])
+            r = int(ent * random.uniform(.9, 1.1))
+            e.writerow([m, s["complex_id"], "" if s["complex_id"] in ("110", "111") or m in months[len(months) - lag:] else r])
 with open(out / "station_coverage.csv", "w", newline="") as f:
     w = csv.writer(f, lineterminator="\n"); w.writerow(["month", "matched", "unmatched", "system_total"])
     for m in months:
