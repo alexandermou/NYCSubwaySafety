@@ -205,3 +205,4 @@ tr.selected td { background: var(--accent-bg); font-weight: 600; }
 .table-wrap.wide table { max-width: none; }
 .grid-2 > section { min-width: 0; }
 @media (forced-colors: active) { .bar-mark { fill: CanvasText; } .cell { stroke: CanvasText; } }
+.controls label[hidden] { display: none; }

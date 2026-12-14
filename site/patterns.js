@@ -396,7 +396,7 @@
     el("measure-label").hidden = !D.entries;
     el("measure").value = state.measure;
     sel.onchange = function () { state.offense = sel.value; render(); };
-    el("measure").onchange = function () { state.measure = el("measure").value; render(); };
+    el("measure").onchange = function () { state.measure = D.entries ? el("measure").value : "count"; el("measure").value = state.measure; render(); };
     el("app").hidden = false;
     render();
     var pending;
