@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - run: python3 -IB -m unittest discover -s tools -v
       - if: github.event_name == 'pull_request'
-        run: python3 -IB tools/time_refresh.py
+        run: python3 -IB tools/time_refresh.py site
       - name: Check feeds without publishing
         if: github.event_name == 'pull_request'
         run: python3 -IB tools/pipeline.py site
