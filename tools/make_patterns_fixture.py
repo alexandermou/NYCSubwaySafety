@@ -1,6 +1,6 @@
 """Write SYNTHETIC pattern files for local testing of site/patterns.html. Not real data.
 
-Usage: python3 -I tools/make_patterns_fixture.py OUT_DIR [--no-entries]
+Usage: python3 -I tools/make_patterns_fixture.py OUT_DIR [--no-entries] [--one-year]
 Contract (issue #24): time_patterns.csv offense,weekday(1=Mon..7),hour,complaints;
 month_patterns.csv offense,year,month,complaints; patterns_meta.json;
 optional entries_patterns.csv weekday,hour,entries (total over the period).
@@ -12,6 +12,8 @@ if not args:
     sys.exit(__doc__)
 out = pathlib.Path(args[0]); out.mkdir(parents=True, exist_ok=True)
 rnd = random.Random(24)
+years = [2025] if "--one-year" in args else [2023, 2024, 2025]
+scale = len(years) / 3
 totals = {"robbery": 1250, "felony_assault": 1500, "grand_larceny": 3400, "rape": 40,
           "murder": 20, "burglary": 30, "grand_larceny_auto": 10, "theft_of_services": 26000}
 def shape(o, d, h):
@@ -24,8 +26,8 @@ for o, t in totals.items():
     w = [shape(o, d, h) for d in range(1, 8) for h in range(24)]
     s = sum(w)
     for i, x in enumerate(w):
-        rows.append([o, i // 24 + 1, i % 24, max(0, round(t * x / s * rnd.uniform(.8, 1.2)))])
-    for y in (2023, 2024, 2025):
+        rows.append([o, i // 24 + 1, i % 24, max(0, round(t * scale * x / s * rnd.uniform(.8, 1.2)))])
+    for y in years:
         for m in range(1, 13):
             months.append([o, y, m, max(0, round(t / 36 * (1 + .15 * math.sin(m / 2)) * rnd.uniform(.85, 1.15)))])
 mf = {}
@@ -46,8 +48,10 @@ write("month_patterns.csv", ["offense", "year", "month", "complaints"], months)
 if "--no-entries" not in args:
     ent = [[d, h, round(156 * 1e6 * (0.05 + shape("x", d, h)) * (0.6 if d >= 6 else 1) / 3)] for d in range(1, 8) for h in range(24)]
     write("entries_patterns.csv", ["weekday", "hour", "entries"], ent)
+    write("month_entries.csv", ["year", "month", "entries"], [[y, m, round(1.2e9 / 12 * rnd.uniform(.9, 1.1))] for y in years for m in range(1, 13)])
 else:
     (out / "entries_patterns.csv").unlink(missing_ok=True)
-json.dump({"start": "2023-01-01", "end": "2025-12-31", "missing_time": {o: rnd.randint(0, 9) for o in list(totals) + ["major_felony"]},
+    (out / "month_entries.csv").unlink(missing_ok=True)
+json.dump({"start": f"{years[0]}-01-01", "end": "2025-12-31", "missing_time": {o: rnd.randint(0, 9) for o in list(totals) + ["major_felony"]},
            "midnight_check": "ok", "synthetic": True}, open(out / "patterns_meta.json", "w"), indent=2)
 print("wrote synthetic pattern files to", out)

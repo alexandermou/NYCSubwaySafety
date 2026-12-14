@@ -1,7 +1,8 @@
 /* NYC Subway Safety: complaints by hour, weekday and calendar month (issue #24).
    Aggregate files from the data job: time_patterns.csv (offense,weekday,hour,complaints),
    month_patterns.csv (offense,year,month,complaints), patterns_meta.json, and optional
-   entries_patterns.csv (weekday,hour,entries = total entries in that slot over the period). */
+   entries_patterns.csv (weekday,hour,entries = SUM of entries in that slot over the period) and
+   month_entries.csv (year,month,entries). Without ridership files the page shows counts only. */
 (function () {
   "use strict";
 
@@ -77,6 +78,16 @@
     });
     for (var k = 0; k < 168; k++) if (!e[k]) throw new Error("Missing entries slot");
     return e;
+  }
+
+  function parseMonthEntries(rows) {
+    var by = {};
+    rows.forEach(function (r) {
+      var y = int(r.year, "year"), m = int(r.month, "month");
+      if (m < 1 || m > 12) throw new Error("Bad month " + m);
+      (by[y] || (by[y] = []))[m - 1] = int(r.entries, "entries");
+    });
+    return by;
   }
 
   // ---------- Measures ----------
@@ -257,19 +268,19 @@
       });
     });
   }
-  function fillMonthTable(byYear, years, avg) {
+  function fillMonthTable(byYear, years, avg, multi) {
     var t = d3.select("#month-table");
     t.select("thead").html("");
     var hr = t.select("thead").append("tr");
     hr.append("th").attr("scope", "col").text("Month");
     years.forEach(function (y) { hr.append("th").attr("scope", "col").attr("class", "num").text(y); });
-    hr.append("th").attr("scope", "col").attr("class", "num").text("Average");
+    if (multi) hr.append("th").attr("scope", "col").attr("class", "num").text("Average");
     var tb = t.select("tbody"); tb.selectAll("tr").remove();
     d3.range(12).forEach(function (m) {
       var tr = tb.append("tr");
       tr.append("th").attr("scope", "row").text(MONTHS[m]);
       years.forEach(function (y) { var v = byYear[y][m]; tr.append("td").attr("class", "num").text(v == null ? "—" : fmtInt(v)); });
-      tr.append("td").attr("class", "num").text(d3.format(",.1f")(avg[m].n));
+      if (multi) tr.append("td").attr("class", "num").text(d3.format(",.1f")(avg[m].n));
     });
   }
 
@@ -282,7 +293,7 @@
     var name = OFFENSES[state.offense];
     var hours = rollup(list, "hour"), days = rollup(list, "day");
     var period = D.meta.start && D.meta.end ? fmtSpan(D.meta.start, D.meta.end) : "the period shown";
-    var unit = state.measure === "rate" ? "per million entries" : "complaints";
+    var unit = state.measure === "rate" ? "complaints per million entries" : "complaints";
     d3.selectAll("[data-measure]").text(state.measure === "rate" ? "Per million entries" : "Complaints");
 
     // Lead: describes when complaints were reported, never a personal risk.
@@ -297,12 +308,13 @@
         " highest hour was " + hourRange(peakH.i) + " and the lowest was " + hourRange(lowH.i) +
         ". The highest day was " + DAYS[peakD.i] + ".";
     }
-    el("period-note").textContent = "Full years " + period + ", combined. Times are the earliest possible start recorded by NYPD.";
+    var pooled = period.indexOf("–") > 0;
+    el("period-note").textContent = (pooled ? "Full years " + period + ", combined." : "Full year " + period + ".") + " Times are the earliest possible start recorded by NYPD.";
 
     var small = total < GRID_MIN;
     el("grid-figure").hidden = small;
     el("grid-small").hidden = !small;
-    el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week, " + period + " combined. Darker means more " + unit + ".";
+    el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week" + (pooled ? ", " + period + " combined" : ", " + period) + ". Darker means more " + unit + ".";
     if (small) {
       el("grid-small").textContent = "There are too few " + name.toLowerCase() + " complaints (" + fmtInt(total) +
         ") to split across 168 hour-and-day squares without showing noise. See the hour and day charts below.";
@@ -323,16 +335,33 @@
 
     var byYear = D.month[state.offense] || {};
     var years = Object.keys(byYear).map(Number).sort();
+    var multi = years.length > 1;
+    var monthRate = state.measure === "rate" && D.monthEntries;
     var avg = d3.range(12).map(function (m) {
-      var v = years.map(function (y) { return byYear[y][m]; }).filter(function (x) { return x != null; });
-      return { i: m, n: v.length ? d3.mean(v) : 0, rate: null, years: v.length };
+      var ys = years.filter(function (y) { return byYear[y][m] != null; });
+      var n = ys.length ? d3.mean(ys, function (y) { return byYear[y][m]; }) : 0;
+      var sumN = d3.sum(ys, function (y) { return byYear[y][m]; });
+      var ent = monthRate ? d3.sum(ys, function (y) { return (D.monthEntries[y] || [])[m] || 0; }) : 0;
+      var rate = monthRate && ent && sumN >= RATE_MIN ? sumN / ent * 1e6 : null;
+      return { i: m, n: n, rate: rate, years: ys.length };
     });
-    var keep = state.measure; state.measure = "count"; // ridership by month is not in the contract yet
-    avg.forEach(function (a) { a.label = d3.format(",.1f")(a.n) + " complaints a year on average (" + a.years + " years)"; });
+    var keep = state.measure; if (!monthRate) state.measure = "count";
+    var fmtAvg = multi ? d3.format(",.1f") : fmtInt;
+    avg.forEach(function (a) {
+      a.label = state.measure === "rate" ? fmtValue(a)
+        : fmtAvg(a.n) + (multi ? " complaints a year on average (" + a.years + " years)" : " complaints");
+    });
     drawBars("month-plot", avg, function (i, s) { return s ? MONTHS[i].slice(0, 3) : MONTHS[i]; }, function (r) { return MONTHS[r.i]; });
-    fillMonthTable(byYear, years, avg);
-    var pm = avg.reduce(function (a, r) { return r.n > a.n ? r : a; }), lm = avg.reduce(function (a, r) { return r.n < a.n ? r : a; });
-    el("month-caption").textContent = years.length ? "Highest average: " + MONTHS[pm.i] + " (" + d3.format(",.1f")(pm.n) + "). Lowest: " + MONTHS[lm.i] + " (" + d3.format(",.1f")(lm.n) + "). Shown as complaint counts in every measure." : "No monthly data for this offense.";
+    fillMonthTable(byYear, years, avg, multi);
+    var pm = avg.reduce(function (a, r) { return (value(r) || 0) > (value(a) || 0) ? r : a; });
+    var lm = avg.reduce(function (a, r) { return value(r) != null && value(r) < (value(a) == null ? Infinity : value(a)) ? r : a; });
+    var fmtM = function (r) { return state.measure === "rate" ? fmtRate(r.rate) + " per million entries" : fmtAvg(r.n); };
+    el("month-caption").textContent = !years.length ? "No monthly data for this offense."
+      : value(pm) == null ? "Too few complaints in each month for a rate."
+      : (multi ? "Highest average: " : "Highest: ") + MONTHS[pm.i] + " (" + fmtM(pm) + "). Lowest: " + MONTHS[lm.i] + " (" + fmtM(lm) + ")." +
+        (keep === "rate" && !monthRate ? " Shown as complaint counts because monthly ridership isn't published yet." : "");
+    el("month-sub").textContent = (multi ? "Average complaints per calendar month across the full years shown." : "Complaints in each calendar month of " + years[0] + ".") +
+      " Months differ in length, and ridership changes with summer and holidays.";
     state.measure = keep;
 
     var miss = D.meta.missing_time && D.meta.missing_time[state.offense];
@@ -379,7 +408,8 @@
     d3.csv("time_patterns.csv").then(parseTime),
     d3.csv("month_patterns.csv").then(parseMonth),
     d3.json("patterns_meta.json"),
-    d3.csv("entries_patterns.csv").then(parseEntries)
+    d3.csv("entries_patterns.csv").then(parseEntries),
+    d3.csv("month_entries.csv").then(parseMonthEntries)
   ]).then(function (r) {
     if (r[0].status !== "fulfilled" || r[1].status !== "fulfilled") {
       var err = r[0].reason || r[1].reason; if (err && !/^404\b/.test(err.message)) console.error(err);
@@ -390,6 +420,7 @@
       return;
     }
     start({ time: r[0].value, month: r[1].value, meta: r[2].status === "fulfilled" && r[2].value ? r[2].value : {},
-            entries: r[3].status === "fulfilled" ? r[3].value : null });
+            entries: r[3].status === "fulfilled" ? r[3].value : null,
+            monthEntries: r[4].status === "fulfilled" ? r[4].value : null });
   });
 })();
