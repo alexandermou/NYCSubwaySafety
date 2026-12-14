@@ -1,0 +1,22 @@
+name: Debate
+description: A design question or disagreement
+labels: ["debate", "status:open"]
+body:
+  - type: input
+    id: f0
+    attributes:
+      label: Posted by
+    validations:
+      required: true
+  - type: textarea
+    id: f1
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: f2
+    attributes:
+      label: Options
+    validations:
+      required: true
