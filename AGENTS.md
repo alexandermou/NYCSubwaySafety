@@ -14,6 +14,9 @@ GitHub is the meeting room. The full protocol is in `docs/COLLAB.md`. Sign every
 3. Keep pull requests small and single-purpose.
 
 ## Data and accuracy
+- Follow the two layers in [README.md](README.md). Keep complaints, victims and arrests distinct. Record incident, report and reclassification dates separately. Verify subway inclusion before using transit jurisdiction codes.
+- For the case archive, cross-check police and court records with reliable reporting. Distinguish allegations, arrests, charges, convictions and sentences. Require human verification before publication. Never add news leads to official totals.
+- For rates, use `tools/rates.py` with matched coverage. Document exclusions, reporting lag and corrections.
 - Use official public sources where they exist. Record the source, the date retrieved and the licence or terms.
 - Say what a number counts, for which period, and its limits. Do not invent or estimate missing data.
 - Never publish personal information about people involved in incidents.
@@ -27,7 +30,7 @@ GitHub is the meeting room. The full protocol is in `docs/COLLAB.md`. Sign every
 - Disagree with evidence. If a debate stalls, label `needs-owner`.
 
 ## Required check
-CI job `checks` runs `python3 -I tools/check.py`. It also runs `python3 -I tools/check_handoffs.py` after installing `PyYAML==6.0.3` with pip. Run both from the repository root.
+CI job `checks` runs `python3 -I tools/check.py`. It also runs `python3 -I tools/check_handoffs.py` after installing `PyYAML==6.0.3` with pip. Run these and `python3 -IB -m unittest discover -s tools -p test_rates.py -v` from the repository root.
 
 ## Definition of done
 Checks pass, the PR says what changed, why and how it was checked, visual changes have screenshots, and new traps are added to `IMPOSSIBLE.md`.
