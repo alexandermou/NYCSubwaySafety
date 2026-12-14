@@ -35,3 +35,10 @@ The jurisdiction filter is a proxy for subway incidents.
 
 Rebuild in an empty directory with `python3 -IB tools/time_refresh.py DIR`.
 Review the fixed-year files together before replacing the site snapshot.
+
+MTA provides 8,760 distinct hourly labels for 2025, including the spring
+clock-change day. Use the published labels without shifting or duplicating
+them. The repeated fall hour cannot be distinguished. These are aggregate
+clock-time comparisons, not elapsed-hour exposure measures. Ridership sums
+to 1,279,478,475, about 0.19% below the separately published annual total
+of 1,281,883,362. Do not rescale bins to force agreement.

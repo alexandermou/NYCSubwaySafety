@@ -104,8 +104,8 @@ def entries():
         for key in bins(day, hour):
             counts[key] += int(r["n"])
     expected = {(date(YEAR, 1, 1) + timedelta(days=i), h) for i in range(365) for h in range(24)}
-    # March 9 skipped 02:00 in New York. Fall 01:00 is one local label.
-    if seen != expected - {(date(2025, 3, 9), 2)}:
+    # MTA publishes 24 clock labels per day, even across DST changes.
+    if seen != expected:
         print("::notice::hour gaps", sorted(expected - seen)[:10])
         raise ValueError("Incomplete MTA local hours")
     return counts
