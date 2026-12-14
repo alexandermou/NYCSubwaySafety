@@ -30,7 +30,7 @@ GitHub is the meeting room. The full protocol is in `docs/COLLAB.md`. Sign every
 - Disagree with evidence. If a debate stalls, label `needs-owner`.
 
 ## Required check
-CI job `checks` runs `python3 -I tools/check.py`. It also runs `python3 -I tools/check_handoffs.py` after installing `PyYAML==6.0.3` with pip. Run these and `python3 -IB -m unittest discover -s tools -p test_rates.py -v` from the repository root.
+CI job `checks` runs `python3 -I tools/check.py`. It also runs `python3 -I tools/check_handoffs.py` after installing `PyYAML==6.0.3` with pip. Run these and `python3 -IB -m unittest discover -s tools -p "test_*.py" -v` from the repository root.
 
 ## Definition of done
 Checks pass, the PR says what changed, why and how it was checked, visual changes have screenshots, and new traps are added to `IMPOSSIBLE.md`.

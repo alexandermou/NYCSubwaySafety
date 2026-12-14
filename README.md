@@ -7,7 +7,7 @@
 1. **Official statistics.** Start with annual complaint counts from 2006 onward, reconcile totals, then compare equivalent periods. Add ridership-adjusted rates where coverage matches. Planned views include homicide and felony assault trends, a station map and filters for time, borough and offense.
 2. **Verified cases.** Document selected homicides and serious assaults, including what happened and the subsequent court history. Keep news leads separate until a human verifies them. The archive is selective and never contributes to official counts.
 
-This repository currently contains collaboration tools and a tested rate calculation. Data ingestion, the public interface and publication are future work.
+The [public site](https://alexandermou.github.io/NYCSubwaySafety/) serves annual data and methods. The weekly refresh checks for new monthly reports. See [the project mission](docs/MISSION.md) for public accountability goals. Visualizations use D3 only.
 
 ## Source candidates
 
