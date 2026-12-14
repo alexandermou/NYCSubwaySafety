@@ -1,0 +1,52 @@
+name: Subway data
+on:
+  schedule:
+    - cron: '17 12 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/*refresh.py'
+      - '.github/workflows/refresh.yml'
+      - 'site/annual.csv'
+permissions:
+  contents: read
+concurrency: refresh-${{ github.ref }}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -IB -m unittest discover -s tools -p test_refresh.py -v
+      - name: Check public feed without publishing
+        if: github.event_name == 'pull_request'
+        run: python3 -I tools/refresh.py site
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: public
+      - run: python3 -I tools/refresh.py public
+      - working-directory: public
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- monthly.csv freshness.json
+          git commit -m 'Refresh monthly subway complaints'
+          git push origin HEAD:gh-pages
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
