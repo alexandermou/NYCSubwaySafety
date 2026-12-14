@@ -309,7 +309,8 @@
         ". The highest day was " + DAYS[peakD.i] + ".";
     }
     var pooled = period.indexOf("–") > 0;
-    el("period-note").textContent = (pooled ? "Full years " + period + ", combined." : "Full year " + period + ".") + " Times are the earliest possible start recorded by NYPD.";
+    el("period-note").textContent = (pooled ? "Full years " + period + ", combined." : "Full year " + period + ".") + " Times are the earliest possible start recorded by NYPD." +
+      (state.measure === "rate" ? " Overnight rates run high because riders who entered earlier aren't counted in that hour's entries. See \u201cRates late at night\u201d below." : "");
 
     var small = total < GRID_MIN;
     el("grid-figure").hidden = small;
