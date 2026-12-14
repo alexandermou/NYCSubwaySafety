@@ -29,7 +29,7 @@ def read(url):
             time.sleep(3 * 2 ** attempt)
 
 
-def fetch(source):
+def fetch(source, locations=None):
     meta = read(f"{HOST}/api/views/{source}.json")
     types = {c["fieldName"]: c["dataTypeName"] for c in meta["columns"]}
     codes = ",".join(str(n) if types["ky_cd"] == "number" else f"'{n}'" for n in CODES)
@@ -39,10 +39,17 @@ def fetch(source):
                     urlencode({"$" + k: v for k, v in params.items()}))
 
     last = query(select="max(rpt_dt) as last")[0]["last"]
+    where = ("rpt_dt >= '2024-01-01T00:00:00' AND "
+             f"juris_desc='N.Y. TRANSIT POLICE' AND ky_cd IN ({codes})")
     rows = query(select="date_trunc_ym(rpt_dt) as period, count(distinct cmplnt_num) as n",
-                 where="rpt_dt >= '2024-01-01T00:00:00' AND "
-                       f"juris_desc='N.Y. TRANSIT POLICE' AND ky_cd IN ({codes})",
-                 group="date_trunc_ym(rpt_dt)", order="period")
+                 where=where, group="date_trunc_ym(rpt_dt)", order="period")
+    if locations is not None:
+        fields = "station_name,boro_nm,latitude,longitude"
+        groups = query(select=f"date_trunc_ym(rpt_dt) as period,{fields},count(distinct cmplnt_num) as n",
+                       group=f"date_trunc_ym(rpt_dt),{fields}", where=where, limit=50000)
+        if not groups or len(groups) >= 50000:
+            raise ValueError("Empty or truncated NYPD location data")
+        locations.append((date.fromisoformat(last[:10]), groups))
     stamp = datetime.fromtimestamp(meta["rowsUpdatedAt"], timezone.utc)
     return date.fromisoformat(last[:10]), rows, stamp
 
@@ -73,11 +80,11 @@ def combine(snapshots, today, previous=""):
     return [(m, totals[m]) for m in months]
 
 
-def refresh(folder):
+def refresh(folder, locations=None):
     now = datetime.now(timezone.utc)
     info = folder / "freshness.json"
     previous = json.loads(info.read_text())["latest_month"] if info.exists() else ""
-    snapshots = [fetch(source) for source in SOURCES]
+    snapshots = [fetch(source, locations) for source in SOURCES]
     series = combine(snapshots, now.date(), previous)
     with (folder / "monthly.csv").open("w", newline="") as out:
         writer = csv.writer(out, lineterminator="\n")

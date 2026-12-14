@@ -21,11 +21,9 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -IB -m unittest discover -s tools -p test_refresh.py -v
-      - name: Check public feed without publishing
+      - name: Check feeds without publishing
         if: github.event_name == 'pull_request'
-        run: python3 -I tools/refresh.py site
-      - if: always() && github.event_name == 'pull_request'
-        run: python3 -IB tools/pipeline.py
+        run: python3 -IB tools/pipeline.py site
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: validate

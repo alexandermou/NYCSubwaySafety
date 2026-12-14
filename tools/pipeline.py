@@ -5,6 +5,7 @@ import math
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlencode
@@ -68,7 +69,10 @@ def ridership(rows, today):
     for r in rows:
         m = r["month"][:7]
         key = m, r["station_complex_id"]
-        n = int(r["ridership"])
+        value = Decimal(r["ridership"])
+        n = int(value)
+        if n != value:
+            raise ValueError("Fractional ridership")
         if key in entries or n < 0 or not key[1]:
             raise ValueError("Invalid or duplicate station entries")
         if m < today.isoformat()[:7]:
@@ -95,10 +99,99 @@ def mta(today):
             raise ValueError(f"{source} schema changed")
         stamps[source] = datetime.fromtimestamp(meta["rowsUpdatedAt"], timezone.utc).isoformat()
         rows = query(MTA, source, fields, **params)
-        print(f"::notice::{source} rows={len(rows)} sample={rows[0]}", flush=True)
+        print(f"::notice::{source} rows={len(rows)}", flush=True)
         data.append(rows)
-    return station_index(data[0]), ridership(data[1], today), stamps
+    return station_index(data[0]), ridership(data[1], today), stamps, data[0]
+
+
+
+def coverage(locations, totals, index, entries):
+    result = []
+    for m, total in totals.items():
+        last = datetime.fromisoformat(m + "-01").date()
+        last = last.replace(day=refresh.calendar.monthrange(last.year, last.month)[1])
+        groups = next(rows for end, rows in locations if end >= last
+                      and any(r["period"][:7] == m for r in rows))
+        seen = set()
+        counted = matched = paired = 0
+        for row in groups:
+            if row["period"][:7] != m:
+                continue
+            key = tuple(row.get(k) for k in ("station_name", "boro_nm", "latitude", "longitude"))
+            n = int(row["n"])
+            if key in seen or n <= 0:
+                raise ValueError("Duplicate or invalid location group")
+            seen.add(key)
+            counted += n
+            cid = match(index, row)
+            if cid:
+                matched += n
+                if entries.get((m, cid), 0) > 0:
+                    paired += n
+        if counted != total:
+            raise ValueError(f"Location counts disagree for {m}")
+        result.append((m, matched, total - matched, total, paired))
+    if not sum(r[1] for r in result) or not sum(r[4] for r in result):
+        raise ValueError("No station or ridership matches")
+    return result
+
+
+def write(path, fields, rows):
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(fields.split())
+        writer.writerows(rows)
+
+
+def build(stage, previous):
+    index, entries, stamps, stops = mta(datetime.now(timezone.utc).date())
+    latest = max(m for m, cid in entries)
+    if latest < previous.get("ridership_latest_month", ""):
+        raise ValueError("Regressing ridership")
+    locations = []
+    refresh.refresh(stage, locations)
+    with (stage / "monthly.csv").open() as f:
+        totals = {r["month"]: int(r["major_complaints"]) for r in csv.DictReader(f)}
+    rows = coverage(locations, totals, index, entries)
+    write(stage / "matching_audit.csv", "month matched unmatched system_total with_entries", rows)
+    write(stage / "station_entries.csv", "month complex_id entries",
+          ((m, cid, n) for (m, cid), n in sorted(entries.items())))
+    fields = "station_id complex_id stop_name borough daytime_routes gtfs_latitude gtfs_longitude"
+    write(stage / "mta_stops.csv", fields,
+          ([r[k] for k in fields.split()] for r in sorted(stops, key=lambda r: r["station_id"])))
+    return dict(ridership_latest_month=latest, mta_updated_at=stamps)
+
+
+FILES = ("monthly.csv", "matching_audit.csv", "station_entries.csv", "mta_stops.csv")
+
+
+def run(folder):
+    info = folder / "freshness.json"
+    previous = json.loads(info.read_text()) if info.exists() else {}
+    with TemporaryDirectory() as tmp:
+        stage = Path(tmp)
+        staged = stage / info.name
+        if previous:
+            staged.write_text(json.dumps(previous))
+        try:
+            extra = build(stage, previous)
+            meta = json.loads(staged.read_text())
+            unchanged = (folder / "monthly.csv").exists() and (
+                (folder / "monthly.csv").read_bytes() == (stage / "monthly.csv").read_bytes())
+            meta.update(extra, last_success_at=meta["checked_at"], last_attempt_at=meta["checked_at"],
+                        status="no_change" if unchanged else "ok")
+        except Exception as exc:
+            if previous:
+                previous.update(status="failed", last_attempt_at=datetime.now(timezone.utc).isoformat(),
+                                last_success_at=previous["checked_at"])
+                info.write_text(json.dumps(previous, indent=2) + "\n")
+            print(f"::error::Snapshot rejected at {exc.__traceback__.tb_lineno} ({type(exc).__name__})")
+            raise
+        for name in FILES:
+            (folder / name).write_bytes((stage / name).read_bytes())
+        info.write_text(json.dumps(meta, indent=2) + "\n")
+        print(f"::notice::Verified through {meta['latest_month']}, entries through {meta['ridership_latest_month']}")
 
 
 if __name__ == "__main__":
-    mta(datetime.now(timezone.utc).date())
+    run(Path(sys.argv[1]))
