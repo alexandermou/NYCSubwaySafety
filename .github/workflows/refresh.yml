@@ -24,7 +24,7 @@ jobs:
       - name: Check public feed without publishing
         if: github.event_name == 'pull_request'
         run: python3 -I tools/refresh.py site
-      - if: github.event_name == 'pull_request'
+      - if: always() && github.event_name == 'pull_request'
         run: python3 -IB tools/pipeline.py
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

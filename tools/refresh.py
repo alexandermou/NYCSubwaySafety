@@ -3,6 +3,9 @@ import calendar
 import csv
 import json
 import sys
+import time
+from http.client import IncompleteRead
+from urllib.error import HTTPError, URLError
 from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
@@ -14,8 +17,16 @@ CODES = (101, 104, 105, 106, 107, 109, 110)
 
 
 def read(url):
-    with urlopen(url, timeout=90) as response:
-        return json.load(response)
+    for attempt in range(3):
+        try:
+            with urlopen(url, timeout=90) as response:
+                return json.load(response)
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead, json.JSONDecodeError) as exc:
+            if isinstance(exc, HTTPError) and exc.code not in {408, 429, 500, 502, 503, 504}:
+                raise
+            if attempt == 2:
+                raise
+            time.sleep(3 * 2 ** attempt)
 
 
 def fetch(source):
