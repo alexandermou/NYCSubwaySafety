@@ -101,6 +101,7 @@ def mta(today):
         rows = query(MTA, source, fields, **params)
         print(f"::notice::{source} rows={len(rows)}", flush=True)
         data.append(rows)
+    print("::notice::Unique stations", len({r["station_id"] for r in data[0]}), "unique month-complex pairs", len({(r["month"],r["station_complex_id"]) for r in data[1]}))
     return station_index(data[0]), ridership(data[1], today), stamps, data[0]
 
 
@@ -185,7 +186,10 @@ def run(folder):
                 previous.update(status="failed", last_attempt_at=datetime.now(timezone.utc).isoformat(),
                                 last_success_at=previous["checked_at"])
                 info.write_text(json.dumps(previous, indent=2) + "\n")
-            print(f"::error::Snapshot rejected at {exc.__traceback__.tb_lineno} ({type(exc).__name__})")
+            trace = exc.__traceback__
+            while trace.tb_next:
+                trace = trace.tb_next
+            print(f"::error::Check failed in {trace.tb_frame.f_code.co_name} line {trace.tb_lineno} ({type(exc).__name__})")
             raise
         for name in FILES:
             (folder / name).write_bytes((stage / name).read_bytes())

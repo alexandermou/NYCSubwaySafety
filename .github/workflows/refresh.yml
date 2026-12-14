@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: python3 -IB -m unittest discover -s tools -p test_refresh.py -v
+      - run: python3 -IB -m unittest discover -s tools -v
       - name: Check feeds without publishing
         if: github.event_name == 'pull_request'
         run: python3 -IB tools/pipeline.py site
@@ -33,21 +33,51 @@ jobs:
       contents: write
       pages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: gh-pages
           path: public
-      - run: python3 -I tools/refresh.py public
+      - id: snapshot
+        continue-on-error: true
+        run: python3 -IB tools/pipeline.py public
       - working-directory: public
+        name: Commit verified data or only the failed check status
         env:
+          SNAPSHOT: ${{ steps.snapshot.outcome }}
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- monthly.csv freshness.json
-          git commit -m 'Refresh monthly subway complaints'
+          git add -- freshness.json
+          if [ "$SNAPSHOT" = success ]; then
+            git add -- monthly.csv station_entries.csv mta_stops.csv matching_audit.csv
+          fi
+          git commit -m "Subway data check $SNAPSHOT"
           git push origin HEAD:gh-pages
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          test "$SNAPSHOT" = success
+  monitor:
+    needs: [validate, publish]
+    if: failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - name: Report persistent failures in one tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title='Subway data refresh failed'
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          body=$(printf '**[Codex]**\n[Refresh run](%s) failed. Check validation, source availability and Pages publication. Verify recovery before closing.' "$url")
+          id=$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title == "Subway data refresh failed") | .number' | head -1)
+          if [ -n "$id" ]; then
+            gh issue comment "$id" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
