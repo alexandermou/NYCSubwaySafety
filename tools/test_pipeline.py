@@ -87,3 +87,21 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(len(index["QUEENS", "MAIN"]), 1)
         with self.assertRaises(ValueError):
             p.station_index([row, row])
+
+    def test_fields_are_separate_from_matches(self):
+        stats = p.Counter()
+        row = dict(station_name="86th Street", boro_nm="Queens",
+                   latitude="40.7", longitude="-73.9")
+        index = {("QUEENS", "86 ST"): {("1", p.point(40.7, -73.9))}}
+        p.diagnose(index, row, stats, 5)
+        p.diagnose(index, dict(row, station_name="(null)"), stats, 3)
+        p.diagnose(index, dict(row, longitude=None), stats, 2)
+        self.assertEqual((stats["total"], stats["named"], stats["point"], stats["both"]),
+                         (10, 7, 8, 5))
+        self.assertEqual(stats["different_name_nearby"], 5)
+        self.assertEqual(stats["normalized"], 5)
+        self.assertEqual(stats["strict"], 0)
+        index["QUEENS", "86 ST"].add(("2", p.point(40.7, -73.9)))
+        p.diagnose(index, row, stats, 1)
+        self.assertEqual(stats["multiple_near"], 1)
+        self.assertEqual(stats["normalized"], 5)

@@ -3,6 +3,7 @@ import calendar
 import csv
 import json
 import math
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -113,7 +114,72 @@ def mta(today):
 
 
 
+def canonical(name):
+    """Expand common spelling variants for screening only."""
+    aliases = {"STREET": "ST", "AVENUE": "AV", "AVE": "AV", "BOULEVARD": "BLVD",
+               "ROAD": "RD", "PARKWAY": "PKWY", "SQUARE": "SQ", "PLACE": "PL",
+               "EAST": "E", "WEST": "W", "NORTH": "N", "SOUTH": "S"}
+    name = re.sub(r"\b(\d+)(ST|ND|RD|TH)\b", r"\1", norm(name))
+    return tuple(aliases.get(t, t) for t in re.findall("[A-Z0-9]+", name))
+
+
+def diagnose(index, row, stats, n, pairs=None):
+    """Count complaints, not groups. Never emit names or coordinates."""
+    name = norm(row.get("station_name") or "")
+    borough = norm(row.get("boro_nm") or "")
+    named = name not in {"", "(NULL)", "NULL", "UNKNOWN", "N/A", "NONE", "(NONE)"}
+    stats["total"] += n
+    stats["nonblank"] += n * bool(name)
+    stats["named"] += n * named
+    stats["borough"] += n * (borough in BORO.values())
+    try:
+        y, x = point(row.get("latitude"), row.get("longitude"))
+    except (TypeError, ValueError):
+        stats["invalid_point"] += n
+        return
+    stats["point"] += n
+    stats["both"] += n * named
+    if not named:
+        stats["no_name"] += n
+        return
+    if borough not in BORO.values():
+        stats["no_borough"] += n
+        return
+    near, exact, variants = set(), set(), set()
+    tokens = canonical(name)
+    for (b, label), stops in index.items():
+        if b != borough:
+            continue
+        for cid, (a, z) in stops:
+            if 6371000 * math.hypot(y-a, (x-z)*math.cos((a+y)/2)) <= 100:
+                near.add(cid)
+                if label == name:
+                    exact.add(cid)
+                if tokens and canonical(label) == tokens:
+                    variants.add(cid)
+    if pairs is not None:
+        candidate = next(iter(variants)) if len(near) == len(variants) == 1 else None
+        pairs[borough, name][candidate] += n
+    stats["one_near"] += n * (len(near) == 1)
+    stats["multiple_near"] += n * (len(near) > 1)
+    stats["normalized"] += n * (len(variants) == 1)
+    stats["unique_near_and_normalized"] += n * (len(near) == len(variants) == 1)
+    if len(exact) == 1:
+        reason = "strict"
+    elif exact:
+        reason = "ambiguous"
+    elif (borough, name) in index:
+        reason = "exact_too_far"
+    elif near:
+        reason = "different_name_nearby"
+    else:
+        reason = "different_name_no_nearby"
+    stats[reason] += n
+
+
 def coverage(locations, totals, index, entries):
+    stats = Counter()
+    pairs = defaultdict(Counter)
     result = []
     for m, total in totals.items():
         last = datetime.fromisoformat(m + "-01").date()
@@ -131,6 +197,7 @@ def coverage(locations, totals, index, entries):
                 raise ValueError("Duplicate or invalid location group")
             seen.add(key)
             counted += n
+            diagnose(index, row, stats, n, pairs)
             cid = match(index, row)
             if cid:
                 matched += n
@@ -141,6 +208,14 @@ def coverage(locations, totals, index, entries):
         result.append((m, matched, total - matched, total, paired))
     if not sum(r[1] for r in result) or not sum(r[4] for r in result):
         raise ValueError("No station or ridership matches")
+    consistent = [sum(group.values()) for group in pairs.values()
+                  if len(group) == 1 and None not in group]
+    stats.update(eligible_pairs=len(pairs), consistent_pairs=len(consistent),
+                 consistent_reports=sum(consistent))
+    if stats["strict"] != sum(r[1] for r in result):
+        raise ValueError("Station diagnostic disagrees with strict matches")
+    if __name__ == "__main__":
+        print("::notice::Station screen", json.dumps(stats, sort_keys=True))
     return result
 
 

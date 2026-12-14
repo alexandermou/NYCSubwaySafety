@@ -42,3 +42,25 @@ Checked 2026-12-14. Each run records its own retrieval time in freshness.json.
 - MTA [stations](https://data.ny.gov/d/39hk-dx4f) and
   [monthly ridership](https://data.ny.gov/d/ak4z-sape),
   [Open NY terms](https://data.ny.gov/download/77gx-ii52/application%2Fpdf).
+
+## Station matching diagnostic
+
+The Actions notice “Station screen” counts complaints across the reconciled
+months, weighted by group size. Nonblank fields may contain placeholders.
+Named excludes empty, (null), null, unknown, N/A, none and (none), ignoring
+case. Point means numeric coordinates inside the broad bounding box used by
+the pipeline, without verification of positional accuracy. Both requires
+a name and a point. These fields do not establish where an incident occurred.
+
+The strict match and failure reasons partition complaints in this order.
+Check the point, name and borough, then count exact same-borough names
+within 100 m by complex. Zero exact candidates is split into an exact
+label farther away or a different label with or without a nearby stop.
+Proximity and spelling diagnostics overlap those counts.
+
+The normalized screen tests punctuation, common abbreviations and ordinal
+suffixes. Consistent pairs require every eligible report for the same NYPD
+label and borough to have one nearby complex, with a matching normalized
+label, and to agree on its ID. This prioritizes aliases for review only.
+Review repeated names, transfers and exceptions separately before accepting
+any mapping. No raw labels or police coordinates appear in the notice.
