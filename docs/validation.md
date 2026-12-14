@@ -46,7 +46,7 @@ Other observations:
 | 2024 | 2,237 | 2,251 | −14 (−0.6%) |
 | 2025 | 2,195 | 2,160 | +35 (+1.6%) |
 
-The dataset figure is `ky_cd` 104–110 with `transit_district>0`, plus `ky_cd='101'` with Transit Police jurisdiction. The NYPD figures are from the 2026-01-06 release.
+The dataset figure is `ky_cd IN ('104','105','106','107','109','110')` (rape, robbery, felony assault, burglary, grand larceny, grand larceny of motor vehicle) with `transit_district>0`, plus `ky_cd='101'` (murder) with Transit Police jurisdiction. Code `108` is not included. In 2024–2025 no transit rows have `ky_cd='110'`, so it contributes zero. The NYPD figures are from the 2026-01-06 release.
 
 | Offense | 2024 dataset / official | 2025 dataset / official |
 |---|---|---|
