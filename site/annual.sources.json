@@ -1,0 +1,18 @@
+{
+  "file": "annual.csv",
+  "scope": "NYC subway, calendar years 2024 and 2025",
+  "sources": [
+    {
+      "fields": ["major_felonies", "robberies", "murders"],
+      "publisher": "NYPD",
+      "url": "https://www.nyc.gov/site/nypd/news/PR001/nypd-safest-year-ever-gun-violence-fewest-shooting-incidents-shooting-victims",
+      "retrieved": "2026-12-14"
+    },
+    {
+      "fields": ["trips"],
+      "publisher": "MTA",
+      "url": "https://www.mta.info/agency/new-york-city-transit/ridership/2025",
+      "retrieved": "2026-12-14"
+    }
+  ]
+}
