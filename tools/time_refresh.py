@@ -106,15 +106,13 @@ def entries():
     expected = {(date(YEAR, 1, 1) + timedelta(days=i), h) for i in range(365) for h in range(24)}
     # MTA publishes 24 clock labels per day, even across DST changes.
     if seen != expected:
-        print("::notice::hour gaps", sorted(expected - seen)[:10])
         raise ValueError("Incomplete MTA local hours")
     return counts
 
 
 def report(group, counts):
-    data = {d: [counts[d, k] if group == "entries" else counts[group, d, k]
+    return {d: [counts[d, k] if group == "entries" else counts[group, d, k]
                 for k in keys] for d, keys in DIMS.items()}
-    return data
 
 
 GROUPS = ("major_felony", "robbery", "felony_assault", "grand_larceny", "theft_of_services")
@@ -174,5 +172,4 @@ if __name__ == "__main__":
     except Exception as exc:
         print("::error::MTA query", type(exc).__name__, getattr(exc, "code", ""), str(exc)[:100])
         raise
-    print("::notice::SERIES entries", json.dumps(data["entries"], separators=(",", ":")))
     write_series(Path(sys.argv[1]), data, datetime.now(timezone.utc).isoformat())

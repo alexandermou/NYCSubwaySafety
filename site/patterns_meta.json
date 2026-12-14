@@ -1,7 +1,7 @@
 {
   "start": "2025-01-01",
   "end": "2025-12-31",
-  "generated_at": "2026-12-14T23:13:00Z",
+  "generated_at": "2026-12-14T23:19:31Z",
   "missing_time": {
     "major_felony": 0,
     "robbery": 0,
@@ -17,5 +17,5 @@
     "grand_larceny": [],
     "theft_of_services": []
   },
-  "has_entries": false
+  "has_entries": true
 }

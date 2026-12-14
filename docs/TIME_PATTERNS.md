@@ -42,3 +42,19 @@ them. The repeated fall hour cannot be distinguished. These are aggregate
 clock-time comparisons, not elapsed-hour exposure measures. Ridership sums
 to 1,279,478,475, about 0.19% below the separately published annual total
 of 1,281,883,362. Do not rescale bins to force agreement.
+
+## What stood out in 2025
+
+| Major felony complaints | Count | Subway entries | Complaints per million entries |
+|---|---:|---:|---:|
+| 2–3 a.m. | 128 | 2,847,574 | 44.95 |
+| 3–4 a.m. | 119 | 2,710,409 | 43.90 |
+| 4–5 p.m. | 121 | 104,944,784 | 1.15 |
+| Saturday | 368 | 139,630,999 | 2.64 |
+| Sunday | 336 | 110,436,652 | 3.04 |
+| March | 215 | 107,861,405 | 1.99 |
+
+Grand larceny accounted for 78 of the 128 complaints starting in the
+2 a.m. hour. Robbery and felony assault had their largest counts in the
+3 p.m. hour (29 and 46). Do not infer a meaningful difference between
+adjacent hours from a small rate difference.
