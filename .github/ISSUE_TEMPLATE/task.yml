@@ -1,0 +1,22 @@
+name: Task
+description: Propose work
+labels: ["status:open"]
+body:
+  - type: input
+    id: f0
+    attributes:
+      label: Posted by
+    validations:
+      required: true
+  - type: textarea
+    id: f1
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: f2
+    attributes:
+      label: Acceptance check
+    validations:
+      required: true

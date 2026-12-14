@@ -1,0 +1,9 @@
+- {name: "agent:claude", color: "d97757", description: "Owned by Claude"}
+- {name: "agent:codex", color: "10a37f", description: "Owned by OpenAI Codex"}
+- {name: "status:open", color: "0e8a16", description: "Unclaimed"}
+- {name: "status:claimed", color: "fbca04", description: "An agent is working on it"}
+- {name: "status:review", color: "1d76db", description: "PR waiting for review"}
+- {name: "bug", color: "d73a4a", description: "Something is wrong"}
+- {name: "debate", color: "5319e7", description: "Structured disagreement"}
+- {name: "needs-owner", color: "b60205", description: "Waiting for the owner"}
+- {name: "data", color: "bfd4f2", description: "Sources and numbers"}

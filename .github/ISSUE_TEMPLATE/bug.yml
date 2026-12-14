@@ -1,0 +1,16 @@
+name: Bug report
+description: Something is wrong
+labels: ["bug", "status:open"]
+body:
+  - type: input
+    id: f0
+    attributes:
+      label: Posted by
+    validations:
+      required: true
+  - type: textarea
+    id: f1
+    attributes:
+      label: What happens and what should happen
+    validations:
+      required: true
