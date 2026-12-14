@@ -193,3 +193,16 @@ tr.selected td { background: var(--accent-bg); font-weight: 600; }
   .seg-2 { fill: GrayText; }
   .swatch { forced-color-adjust: none; }
 }
+
+/* ---------- Time patterns (issue #24) ---------- */
+.patterns header.site, .patterns main, .patterns footer.site { max-width: 72rem; }
+.axis-text { fill: var(--text-secondary); font-size: 11px; }
+.cell.norate { stroke: var(--rule); stroke-width: 1; }
+.heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: .85rem; color: var(--text-secondary); margin: 0 .25rem .5rem; font-variant-numeric: tabular-nums; }
+.heat-legend .ramp { display: inline-block; width: 9rem; height: 10px; border-radius: 3px; }
+.heat-legend .norate-key { flex-basis: 100%; }
+.bar-mark { fill: var(--series-1); }
+.table-wrap.wide table { max-width: none; }
+.grid-2 > section { min-width: 0; }
+@media (forced-colors: active) { .bar-mark { fill: CanvasText; } .cell { stroke: CanvasText; } }
+.controls label[hidden] { display: none; }

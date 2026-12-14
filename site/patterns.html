@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When complaints happen · NYC Subway Safety</title>
+<meta name="description" content="NYPD Transit Police complaints by hour, day of week and month, by offense. Aggregate counts only.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="patterns">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="eyebrow"><a href="./">NYC Subway Safety</a> · Time patterns</p>
+  <h1>When subway complaints happen</h1>
+  <p class="lead" id="lead" aria-live="polite">Loading time patterns…</p>
+</header>
+
+<main id="main">
+  <div id="unavailable" class="status" role="status" hidden></div>
+
+  <div id="app" hidden>
+    <form class="controls" aria-label="Pattern filters" onsubmit="return false">
+      <label>Offense
+        <select id="offense"></select>
+      </label>
+      <label id="measure-label" hidden>Measure
+        <select id="measure">
+          <option value="count">Complaints</option>
+          <option value="rate">Per million entries</option>
+        </select>
+      </label>
+    </form>
+    <p class="period-note" id="period-note"></p>
+
+    <section aria-labelledby="grid-h">
+      <h2 id="grid-h">Hour and day of week</h2>
+      <p class="sub" id="grid-sub"></p>
+      <figure class="chart" id="grid-figure">
+        <div class="heat-legend" id="grid-legend" aria-hidden="true"></div>
+        <div class="plot" id="grid-plot" tabindex="0" aria-describedby="grid-keys"></div>
+        <p class="sr" id="grid-keys">Use the arrow keys to move between hours and days.</p>
+        <figcaption id="grid-caption"></figcaption>
+        <details>
+          <summary>Show as a table</summary>
+          <div class="table-wrap wide"><table id="grid-table"><caption class="sr">Complaints by day of week and hour</caption><thead></thead><tbody></tbody></table></div>
+        </details>
+      </figure>
+      <p class="status" id="grid-small" hidden></p>
+    </section>
+
+    <div class="grid-2">
+      <section aria-labelledby="hour-h">
+        <h2 id="hour-h">By hour of day</h2>
+        <figure class="chart">
+          <div class="plot" id="hour-plot" tabindex="0"></div>
+          <figcaption id="hour-caption"></figcaption>
+          <details><summary>Show as a table</summary><div class="table-wrap"><table id="hour-table"><caption class="sr">By hour of day</caption><thead><tr><th scope="col">Hour starting</th><th scope="col" class="num" data-measure>Complaints</th></tr></thead><tbody></tbody></table></div></details>
+        </figure>
+      </section>
+      <section aria-labelledby="day-h">
+        <h2 id="day-h">By day of week</h2>
+        <figure class="chart">
+          <div class="plot" id="day-plot" tabindex="0"></div>
+          <figcaption id="day-caption"></figcaption>
+          <details><summary>Show as a table</summary><div class="table-wrap"><table id="day-table"><caption class="sr">By day of week</caption><thead><tr><th scope="col">Day</th><th scope="col" class="num" data-measure>Complaints</th></tr></thead><tbody></tbody></table></div></details>
+        </figure>
+      </section>
+    </div>
+
+    <section aria-labelledby="month-h">
+      <h2 id="month-h">By month of the year</h2>
+      <p class="sub" id="month-sub"></p>
+      <figure class="chart">
+        <div class="plot" id="month-plot" tabindex="0"></div>
+        <figcaption id="month-caption"></figcaption>
+        <details><summary>Show as a table</summary><div class="table-wrap"><table id="month-table"><caption class="sr">Complaints by calendar month and year</caption><thead></thead><tbody></tbody></table></div></details>
+      </figure>
+    </section>
+
+    <section aria-labelledby="limits-h" class="limits">
+      <h2 id="limits-h">How to read these patterns</h2>
+      <dl>
+        <dt>Earliest possible time</dt>
+        <dd>NYPD records when an offense may have started. For thefts, victims often notice later, so the true time can be later than shown.</dd>
+        <dt>Counts follow riders</dt>
+        <dd>More complaints at busy times can simply reflect more people in the system. These charts describe when complaints were reported to have happened. They do not describe any one rider's risk.</dd>
+        <dt>Rates late at night</dt>
+        <dd>"Per million entries" divides complaints by people entering the subway in that hour. Overnight, few people enter but many riders who entered earlier are still on trains and platforms, so overnight rates run high. Compare rates between days or offenses more than between day and night.</dd>
+        <dt>Theft of services</dt>
+        <dd>Mostly fare evasion. It is shown on its own and never added to major felonies, because it depends heavily on enforcement activity.</dd>
+        <dt>Missing times</dt>
+        <dd id="missing-text">Complaints without a usable time are left out.</dd>
+      </dl>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <p>Independent project, not affiliated with the NYPD or MTA. No personal information is published. <a href="methodology.html">Sources and methods</a> · <a href="https://github.com/alexandermou/NYCSubwaySafety/issues/new/choose">Report a correction</a>, but please leave out personal details.</p>
+</footer>
+
+<div class="tooltip" id="tooltip" role="presentation" hidden></div>
+<script src="vendor/d3.v7.9.2.min.js"></script>
+<script src="patterns.js"></script>
+</body>
+</html>
