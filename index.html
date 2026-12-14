@@ -1,27 +1,73 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sources and methods · NYC Subway Safety</title>
-<style>
-body{font:18px/1.6 system-ui;margin:4vw auto;padding:0 6vw;max-width:42rem;color:#162a38;background:#fafaf6}a{color:#005d72;text-underline-offset:4px}h1,h2{line-height:1.15;margin-top:1.5em}h1{font-size:clamp(2rem,6vw,3.5rem)}hr{border:0;border-top:1px solid #bbc9cf;margin:2rem 0}
-</style>
-<main>
-<strong>NYC Subway Safety · Data release</strong>
-<h1>NYC subway safety data</h1><p>Reported major felonies fell from 2,251 in 2024 to 2,160 in 2025. Relative to ridership, the rate fell from 1.88 to 1.69 per million entries. The interactive dashboard is in development.</p>
-<p>This independent project helps public officials identify transit safety issues that need follow-up and keeps residents informed about trends and agency responses. A change in reported crime alone cannot establish that a policy succeeded or failed.</p>
-<p>We compare reported major felonies across the New York City subway system. The figures describe reported events. They cannot predict an individual rider’s risk.</p>
-<h2>Annual comparisons</h2>
-<p>For 2024 and 2025 we use the <a href="https://www.nyc.gov/site/nypd/news/PR001/nypd-safest-year-ever-gun-violence-fewest-shooting-incidents-shooting-victims">NYPD year-end release</a> and <a href="https://www.mta.info/agency/new-york-city-transit/ridership/2025">MTA annual subway ridership</a>. The project recorded these figures on December 14, 2026. Robberies and murders are included in major felonies. Adding them again would double-count them.</p>
-<p>Divide each year’s count by that year’s subway entries and multiply by one million. For example, 2,160 ÷ 1,281,883,362 × 1,000,000 gives 1.69 major felonies per million entries in 2025. Transfers within the system do not count as new entries. We round only for display.</p>
-<a href="annual.csv" download>Download annual figures (CSV)</a>
-<a href="annual.sources.json">Source metadata (JSON)</a>
-<h2>Provisional monthly reports</h2>
-<p>The weekly check uses <a href="https://data.cityofnewyork.us/d/qgea-i56i">historic</a> and <a href="https://data.cityofnewyork.us/d/5uac-w243">current</a> NYPD complaints from NYC Open Data. We count distinct complaint IDs by report month for N.Y. Transit Police and offense codes 101, 104, 105, 106, 107, 109 and 110. We exclude incomplete months and favor the historical file on overlap. The city may publish updates less frequently. Annual figures are reviewed separately.</p>
-<h2>Why complaint counts can differ</h2>
-<p>Monthly report counts may not sum to the annual NYPD totals. Complaint records can change after investigation. Report dates and incident dates can fall in different years. A separate occurrence-date reconstruction found 2,237 complaints in 2024 and 2,195 in 2025, compared with published totals of 2,251 and 2,160. See the <a href="https://github.com/alexandermou/NYCSubwaySafety/pull/6">validation notes</a> for the filters used.</p>
-<p>We keep news reports and individual cases separate from statistical totals. We do not estimate station rates without verified matches between police locations and MTA station complexes.</p>
-<hr>
-<a href="https://github.com/alexandermou/NYCSubwaySafety/issues/new/choose">Report a correction</a> · Please omit personal details.
+<title>NYC Subway Safety</title>
+<meta name="description" content="Reported major felonies on the New York City subway, adjusted for ridership, with sources and limits.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="eyebrow">NYC Subway Safety · Independent public dashboard</p>
+  <h1>How safe is the subway?</h1>
+  <p class="lead" id="lead" aria-live="polite">Loading the latest official figures…</p>
+</header>
+
+<main id="main">
+  <section aria-labelledby="annual-h">
+    <h2 id="annual-h">What changed <span class="period" id="annual-period"></span></h2>
+    <div class="tiles" id="tiles" role="list"></div>
+    <p class="note" id="annual-note"></p>
+  </section>
+
+  <section aria-labelledby="limits-h" class="limits">
+    <h2 id="limits-h">What these numbers count, and what they don't</h2>
+    <dl>
+      <dt>Major felonies</dt>
+      <dd>The NYPD's seven major felony categories reported in the subway: murder, rape, robbery, felony assault, burglary, grand larceny and grand larceny of a motor vehicle. Robberies and murders are part of this total, not added to it.</dd>
+      <dt>Per million entries</dt>
+      <dd>Major felonies divided by subway entries in the same calendar year, times one million. MTA entries include transfers from buses but not transfers between subway lines.</dd>
+      <dt>Limits</dt>
+      <dd>These are crimes reported to police, not all crimes that happen. A change in reported crime alone cannot show that a policy worked or failed. A system-wide rate does not describe the risk at any one station or for any one rider. Fare evasion is not included.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="monthly-h">
+    <h2 id="monthly-h">Recent months <span class="badge">Provisional</span></h2>
+    <p class="sub">Major felony complaints taken by NYPD Transit Police, by the month they were reported. These come from NYC Open Data and are checked weekly. They can change after investigation and won't add up exactly to the official yearly totals above.</p>
+    <div id="monthly-status" class="status" role="status"></div>
+    <figure class="chart" id="monthly-figure" hidden>
+      <div class="plot" id="monthly-plot"></div>
+      <figcaption id="monthly-caption"></figcaption>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table-wrap"><table id="monthly-table"><caption class="sr">Provisional major felony complaints by report month</caption><thead><tr><th scope="col">Month reported</th><th scope="col" class="num">Complaints</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </figure>
+    <p class="fresh" id="freshness"></p>
+  </section>
+
+  <section aria-labelledby="sources-h">
+    <h2 id="sources-h">Where the numbers come from</h2>
+    <ul class="sources">
+      <li><a href="methodology.html">How we calculate everything</a>, in plain language.</li>
+      <li>Crime totals: <a href="https://www.nyc.gov/site/nypd/news/PR001/nypd-safest-year-ever-gun-violence-fewest-shooting-incidents-shooting-victims">NYPD year-end release</a> (January 6, 2026).</li>
+      <li>Ridership: <a href="https://www.mta.info/agency/new-york-city-transit/ridership/2025">MTA annual subway ridership</a>.</li>
+      <li>Monthly complaints: NYPD complaint data, <a href="https://data.cityofnewyork.us/d/qgea-i56i">historic</a> and <a href="https://data.cityofnewyork.us/d/5uac-w243">current year</a>, on NYC Open Data.</li>
+      <li>Download the data: <a href="annual.csv" download>annual figures (CSV)</a>, <a href="annual.sources.json">source details (JSON)</a>, <a href="monthly.csv" download>monthly complaints (CSV)</a>.</li>
+      <li><a href="https://github.com/alexandermou/NYCSubwaySafety/blob/main/docs/validation.md">Independent validation notes</a>, including how the open data compares with official totals.</li>
+    </ul>
+  </section>
 </main>
+
+<footer class="site">
+  <p>Independent project, not affiliated with the NYPD or MTA. No personal information is published. <a href="https://github.com/alexandermou/NYCSubwaySafety/issues/new/choose">Report a correction</a>, but please leave out personal details.</p>
+</footer>
+
+<div class="tooltip" id="tooltip" role="presentation" hidden></div>
+<script src="vendor/d3.v7.9.2.min.js"></script>
+<script src="app.js"></script>
+</body>
 </html>
