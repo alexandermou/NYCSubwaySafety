@@ -20,3 +20,8 @@ body:
       label: Acceptance check
     validations:
       required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Dashboard view or dataset affected
+      description: Include the question, reporting period, units and source link if relevant.

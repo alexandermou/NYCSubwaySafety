@@ -20,3 +20,9 @@ body:
       label: Options
     validations:
       required: true
+  - type: markdown
+    attributes:
+      value: |
+        Compare how each option would affect a reader's interpretation of subway safety.
+        Sign each reply and explain your position, evidence and what would change your mind.
+        After two rounds, summarize differences and apply `needs-owner`.
