@@ -50,6 +50,25 @@
     <p class="fresh" id="freshness"></p>
   </section>
 
+  <section aria-labelledby="arrests-h">
+    <h2 id="arrests-h">Arrests by subway police <span class="badge">Provisional</span></h2>
+    <p class="sub">Arrests made by NYPD Transit Police, by the year of arrest. Arrests are not solved cases: an arrest can follow a complaint from an earlier month, one arrest can cover several complaints, and many arrests come from police activity with no complaint at all. Public data doesn't say how these cases ended in court, so no outcomes are shown here.</p>
+    <div id="arrests-status" class="status" role="status">Loading arrest figures…</div>
+    <figure class="chart" id="arrests-figure" hidden>
+      <div class="chart-controls">
+        <ul class="legend" id="arrests-legend" aria-label="Legend"></ul>
+        <label class="toggle"><input type="checkbox" id="arrests-fare"> Include fare evasion arrests</label>
+      </div>
+      <div class="plot" id="arrests-plot" tabindex="0" aria-describedby="arrests-keys"></div>
+      <p class="sr" id="arrests-keys">Use the left and right arrow keys to move between years.</p>
+      <figcaption id="arrests-caption"></figcaption>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table-wrap"><table id="arrests-table"><caption class="sr">Arrests by NYPD Transit Police by year</caption><thead><tr><th scope="col">Year</th><th scope="col" class="num">Felony</th><th scope="col" class="num">Misdemeanor, violation or other</th><th scope="col" class="num">Fare evasion</th><th scope="col" class="num">Withheld small counts</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </figure>
+  </section>
+
   <section aria-labelledby="sources-h">
     <h2 id="sources-h">Where the numbers come from</h2>
     <ul class="sources">
@@ -58,7 +77,8 @@
       <li>Crime totals: <a href="https://www.nyc.gov/site/nypd/news/PR001/nypd-safest-year-ever-gun-violence-fewest-shooting-incidents-shooting-victims">NYPD year-end release</a> (January 6, 2026).</li>
       <li>Ridership: <a href="https://www.mta.info/agency/new-york-city-transit/ridership/2025">MTA annual subway ridership</a>.</li>
       <li>Monthly complaints: NYPD complaint data, <a href="https://data.cityofnewyork.us/d/qgea-i56i">historic</a> and <a href="https://data.cityofnewyork.us/d/5uac-w243">current year</a>, on NYC Open Data.</li>
-      <li>Download the data: <a href="annual.csv" download>annual figures (CSV)</a>, <a href="annual.sources.json">source details (JSON)</a>, <a href="monthly.csv" download>monthly complaints (CSV)</a>.</li>
+      <li>Arrests: NYPD arrest data, <a href="https://data.cityofnewyork.us/d/8h9b-rp9u">historic</a> and <a href="https://data.cityofnewyork.us/d/uip8-fykc">current year</a>, Transit jurisdiction only, counted by month with no personal details.</li>
+      <li>Download the data: <a href="annual.csv" download>annual figures (CSV)</a>, <a href="annual.sources.json">source details (JSON)</a>, <a href="monthly.csv" download>monthly complaints (CSV)</a>, <a href="transit_arrests_monthly.csv" download>monthly arrests (CSV)</a>.</li>
       <li><a href="https://github.com/alexandermou/NYCSubwaySafety/blob/main/docs/validation.md">Independent validation notes</a>, including how the open data compares with official totals.</li>
     </ul>
   </section>
@@ -71,5 +91,6 @@
 <div class="tooltip" id="tooltip" role="presentation" hidden></div>
 <script src="vendor/d3.v7.9.2.min.js"></script>
 <script src="app.js"></script>
+<script src="arrests.js"></script>
 </body>
 </html>
