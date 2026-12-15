@@ -1,6 +1,7 @@
 {
-  "start": "2025-01-01",
-  "end": "2025-12-31",
+  "start": "2025-10-01",
+  "end": "2026-09-30",
+  "months": 12,
   "missing_time": {
     "major_felony": 0,
     "burglary": 0,
@@ -13,5 +14,5 @@
     "theft_of_services": 0
   },
   "midnight_check": "ok",
-  "generated_at": "2026-12-15T03:22:22+00:00"
+  "generated_at": "2026-12-15T09:38:53+00:00"
 }
