@@ -1,0 +1,57 @@
+name: Publish site pages
+# Owner-approved 2026-12-15: copy page code from main to gh-pages after each merge.
+# Data files on gh-pages are owned by refresh.yml and are never touched here.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+# Same group as refresh.yml on main, so the two never push to gh-pages at once.
+concurrency: refresh-${{ github.ref }}
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -IB tools/check.py
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: public
+      - name: Copy page code only (html, js, css, vendor)
+        run: |
+          set -eu
+          cd site
+          find . -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -path './vendor/*' \) -print0 |
+            while IFS= read -r -d '' f; do
+              mkdir -p "../public/$(dirname "$f")"
+              cp "$f" "../public/$f"
+            done
+      - working-directory: public
+        name: Commit and publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- '*.html' '*.js' '*.css' vendor
+          if git diff --cached --quiet; then
+            echo "No page changes to publish." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          { echo "### Published page files"; git diff --cached --name-status | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          git commit -m "Publish site pages from ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
