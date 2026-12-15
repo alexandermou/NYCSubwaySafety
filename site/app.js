@@ -60,11 +60,13 @@
     el("annual-period").textContent = rollingView ? "· last 12 months (" + cur.year + ") vs the 12 months before (" + prev.year + ")"
       : prev ? "· " + prev.year + " to " + cur.year : "· " + cur.year;
 
+    var unitTxt = rollingView ? "in the last 12 months" : "in " + cur.year;
+    var prevTxt = rollingView ? "the 12 months before" : prev && prev.year;
     var tiles = [
-      { key: "major", title: "Major felonies reported", value: fmtInt(cur.major), unit: "in " + cur.year, primary: true },
-      { key: "rate", title: "Major felonies per million entries", value: fmtRate(cur.rate), unit: "in " + cur.year, primary: true, rate: true },
-      { key: "robberies", title: "Robberies", value: fmtInt(cur.robberies), unit: "in " + cur.year },
-      { key: "murders", title: "Murders", value: fmtInt(cur.murders), unit: "in " + cur.year }
+      { key: "major", title: "Major felonies reported", value: fmtInt(cur.major), unit: unitTxt, primary: true },
+      { key: "rate", title: "Major felonies per million entries", value: fmtRate(cur.rate), unit: unitTxt, primary: true, rate: true },
+      { key: "robberies", title: "Robberies", value: fmtInt(cur.robberies), unit: unitTxt },
+      { key: "murders", title: "Murders", value: fmtInt(cur.murders), unit: unitTxt }
     ];
     var box = el("tiles");
     box.textContent = "";
@@ -80,8 +82,8 @@
       if (prev) {
         var p = document.createElement("p"); p.className = "change";
         p.textContent = t.rate
-          ? changeText(+fmtRate(cur.rate), +fmtRate(prev.rate), prev.year, { prevFmt: fmtRate, small: true })
-          : changeText(cur[t.key], prev[t.key], prev.year, { small: prev[t.key] < SMALL_COUNT });
+          ? changeText(+fmtRate(cur.rate), +fmtRate(prev.rate), prevTxt, { prevFmt: fmtRate, small: true })
+          : changeText(cur[t.key], prev[t.key], prevTxt, { small: prev[t.key] < SMALL_COUNT });
         div.appendChild(p);
       }
       box.appendChild(div);
