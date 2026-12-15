@@ -23,17 +23,23 @@
       <label>Offense
         <select id="offense"></select>
       </label>
-      <label id="line-label" hidden>Line
-        <select id="line"><option value="">All lines</option></select>
-      </label>
-      <label id="station-label" hidden>Station
-        <select id="station"></select>
-      </label>
       <label id="measure-label" hidden>Measure
         <select id="measure">
           <option value="count">Complaints</option>
           <option value="rate">Per million entries</option>
         </select>
+      </label>
+      <label id="busy-label" hidden>Stations
+        <select id="busy">
+          <option value="top75">Busiest 75% by entries</option>
+          <option value="all">All stations</option>
+        </select>
+      </label>
+      <label id="line-label" hidden>Line
+        <select id="line"><option value="">All lines</option></select>
+      </label>
+      <label id="station-label" hidden>Station
+        <select id="station"></select>
       </label>
     </form>
     <p class="period-note" id="period-note"></p>

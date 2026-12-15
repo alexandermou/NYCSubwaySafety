@@ -21,7 +21,7 @@ concurrency: refresh-${{ github.ref }}
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: write
       pages: write
@@ -47,6 +47,19 @@ jobs:
           if not 1500 <= major <= 3500:
               sys.exit("Major felony total outside the expected range; not publishing")
           PY
+      - name: Push the files to a one-off preview branch (manual runs on other branches only)
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/patterns"
+          git init -q && git checkout -q -b preview
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A && git commit -qm "Preview data from ${GITHUB_SHA::7}"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/preview/patterns-${GITHUB_RUN_ID}"
+          echo "Preview data: preview/patterns-${GITHUB_RUN_ID}" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v6
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -62,7 +75,7 @@ jobs:
           cp "$RUNNER_TEMP"/patterns/* .
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- time_patterns.csv month_patterns.csv entries_patterns.csv month_entries.csv patterns_meta.json station_patterns.csv station_month_patterns.csv
+          git add -- time_patterns.csv month_patterns.csv entries_patterns.csv month_entries.csv patterns_meta.json station_patterns.csv station_month_patterns.csv station_hour_entries.csv
           if git diff --cached --quiet; then echo "No change" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           git commit -m "Time patterns from ${GITHUB_SHA::7}"
           git push origin HEAD:gh-pages

@@ -53,7 +53,7 @@
     if (S.metric !== "rate") p.set("metric", S.metric);
     if (S.offense !== "all_major") p.set("offense", S.offense);
     if (S.period !== 12) p.set("period", S.period);
-    if (S.scope !== "top75") p.set("stations", S.scope);
+    if (S.scope !== "top75" && S.metric === "rate") p.set("stations", S.scope);
     history.replaceState(null, "", p.toString() ? "#" + p.toString() : location.pathname + location.search);
   }
 
@@ -153,7 +153,9 @@
     return { ids: new Set(keep.map(function (st) { return st.s.id; })), cutoff: cutoff, eligible: keep.length,
              known: known.length, missing: all.length - known.length };
   }
-  function inScope(st) { return S.scope === "all" || (cache.B && cache.B.ids.has(st.s.id)); }
+  // Busiest 75% applies only to per million entries; counts always rank all stations (Alex, 2026-12-15).
+  function scopeOn() { return S.metric === "rate" && S.scope === "top75"; }
+  function inScope(st) { return !scopeOn() || (cache.B && cache.B.ids.has(st.s.id)); }
 
   function inSelection(s) {
     if (!S.lines.size) return true;
@@ -244,7 +246,8 @@
     el("clear-lines").hidden = !S.lines.size;
 
     var all = Array.from(D.stations.values()).map(stationStats);
-    var B = S.scope === "top75" ? busiest(all) : null;
+    el("scope-label").hidden = S.metric !== "rate";
+    var B = scopeOn() ? busiest(all) : null;
     cache.B = B;
     var sel = all.filter(function (st) { return inSelection(st.s) && inScope(st); });
     var R = rankList(sel, value);
