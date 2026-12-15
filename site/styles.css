@@ -236,3 +236,5 @@ html.force-light {
   --rule: #d9e0e3; --grid: #e8ecee; --link: #005d72; --series-1: #257de0; --accent-bg: #eef5fd;
   --muted: #b9c3c9; --series-2: #f47230; --series-3: #00b894;
 }
+.controls label { max-width: 100%; }
+.controls select { max-width: 100%; text-overflow: ellipsis; }
