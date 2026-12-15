@@ -214,6 +214,18 @@ tr.selected td { background: var(--accent-bg); font-weight: 600; }
 .share-row button:first-child { background: var(--series-1); border-color: var(--series-1); color: #fff; font-weight: 600; }
 .share-row button:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
 .card-figure { margin: 0; }
+/* Image pop-up (share-card.js) */
+.image-popup { padding: 0; border: 0; border-radius: 14px; width: min(94vw, 760px); max-height: 92vh; background: var(--surface-1); color: var(--text-primary); overflow: hidden; display: flex; flex-direction: column; }
+.image-popup:not([open]) { display: none; }
+.image-popup::backdrop { background: rgba(0,0,0,.6); }
+.image-popup-bar { display: flex; align-items: center; gap: .5rem; padding: .5rem; border-bottom: 1px solid var(--rule); }
+.image-popup-msg { flex: 1; font-size: .9rem; color: var(--text-secondary); }
+.image-popup-bar button { font: inherit; min-height: 44px; min-width: 44px; border-radius: 8px; cursor: pointer; }
+.image-popup-close { border: 1px solid var(--rule); background: var(--surface-1); color: var(--text-primary); font-size: 1.1rem; }
+.image-popup-share { border: 1px solid var(--series-1); background: var(--series-1); color: #fff; font-weight: 600; padding: .4rem 1.1rem; }
+.image-popup-bar button:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.image-popup-body { overflow: auto; -webkit-overflow-scrolling: touch; }
+.image-popup-body img { display: block; width: 100%; height: auto; }
 .card-host svg { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .summary details { margin: .4rem 0; }
 
