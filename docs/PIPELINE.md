@@ -70,7 +70,15 @@ any mapping. No raw labels or police coordinates appear in the notice.
 `tools/crosswalk_screen.py` runs in Actions (`crosswalk.yml`) on PRs that change it or
 `data/crosswalk_overrides.csv`, and writes `data/crosswalk_candidates.csv` for review.
 Each police report location is assigned to the nearest same-borough MTA complex,
-within 800 m, whose name matches the NYPD station name (order-insensitive segments,
+within 400 m, whose name matches the NYPD station name (order-insensitive segments,
 expanded abbreviations, direction words kept, 30-character truncation allowed, most
 specific match wins). Reviewed overrides replace or reject that set and carry a reason.
+Locations 400-800 m from every allowed complex are held for review, and locations
+within 5 m of being equally close to two allowed complexes are flagged; neither is
+assigned. Status `all_matched` means every report of that name was assigned;
+`most_matched` means at least 90%. The screen uses the same complete report months as
+`station_feed.py`, and `stations.yml` refuses to publish if any month's system total
+differs from `monthly.csv` by more than 1%. Held locations appear in the candidate sheet
+as `review_400_800` or `equidistant` under `unassigned_reasons`, with the nearest allowed
+complex in `unassigned_nearest_id`, so a reviewer can add an override.
 Unmatched reports stay unknown, never zero. No police coordinates are written.

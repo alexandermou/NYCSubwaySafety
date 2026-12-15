@@ -1,8 +1,11 @@
 """Screen NYPD Transit station names against MTA station complexes (issue #9).
 
-Rule: each report location is assigned to the nearest complex, within 800 m, among
+Rule: each report location is assigned to the nearest complex, within 400 m, among
 the same-borough complexes whose name matches the NYPD station name (order-insensitive
-segments, common abbreviations). Reviewed overrides in data/crosswalk_overrides.csv
+segments, common abbreviations). Locations 400-800 m from every allowed complex are held
+for review, and locations about equally close to two allowed complexes are flagged, not
+assigned. Only complete report months are screened, historic data first and the
+current-year source only after it ends (same groups as station_feed.py). Reviewed overrides in data/crosswalk_overrides.csv
 replace or reject that set. Writes data/crosswalk_candidates.csv, one row per NYPD
 (borough, station_name), for review. Police coordinates never leave this script:
 only complex IDs, names, distance bands and shares are written.
@@ -108,20 +111,20 @@ def complexes():
 
 
 def police_groups():
-    groups = []
-    for source in refresh.SOURCES:
-        where = ("rpt_dt >= '2024-01-01T00:00:00' AND juris_desc='N.Y. TRANSIT POLICE' "
-                 f"AND ky_cd IN ({CODES})")
-        groups += query(NYPD, source, "station_name,boro_nm,latitude,longitude,count(distinct cmplnt_num) as n",
-                        where=where, group="station_name,boro_nm,latitude,longitude")
-    return groups
+    """Same report-month groups as the published station feed, complete months only."""
+    import station_feed  # local import: station_feed imports this module
+    rows, last_day = station_feed.groups()
+    keep = set(station_feed.complete_months(last_day))
+    return [g for g in rows if g["m"][:7] in keep]
 
 
 def band(d):
     return "<50" if d < 50 else "<150" if d < 150 else "<400" if d < 400 else "<800" if d < 800 else "800+"
 
 
-MAX_M = 800  # a name-matched complex farther than this from the report is not accepted
+MAX_M = 400     # nearest name-matched complex must be this close to be assigned
+REVIEW_M = 800  # 400-800 m: held for review (Codex, #9), not assigned
+TIE_M = 5       # two allowed complexes within this many metres of each other: flagged, not assigned
 
 
 def overrides(path="data/crosswalk_overrides.csv"):
@@ -135,9 +138,9 @@ def overrides(path="data/crosswalk_overrides.csv"):
     return out
 
 
-def main(out):
-    cx = complexes()
-    over = overrides()
+def make_matcher(cx, over):
+    """Return (allowed, assign). allowed(boro, name) -> (source, complex_ids).
+    assign(boro, name, lat, lon) -> (complex_id or None, reason, nearest_id, metres)."""
     by_boro = defaultdict(list)
     for cid, c in cx.items():
         by_boro[c["borough"]].append(cid)
@@ -163,6 +166,32 @@ def main(out):
                 allowed_cache[key] = ("rule", {c for c, k in spec.items() if k == top})
         return allowed_cache[key]
 
+    def assign(boro, name, lat, lon):
+        source, ok = allowed(boro, name)
+        try:
+            y, x = math.radians(float(lat)), math.radians(float(lon))
+        except (TypeError, ValueError):
+            return None, "no_point", "", None
+        dists = {cid: min(meters((y, x), q) for q in c["pts"]) for cid, c in cx.items()}
+        nearest = min(sorted(dists), key=dists.get)
+        if not ok:
+            return None, ("no_name_match" if source == "rule" else "rejected"), nearest, dists[nearest]
+        ranked = sorted(ok, key=lambda c: (dists[c], c))
+        best = ranked[0]
+        if dists[best] > REVIEW_M:
+            return None, "too_far", nearest, dists[nearest]
+        if dists[best] > MAX_M:
+            return None, "review_400_800", best, dists[best]
+        if len(ranked) > 1 and dists[ranked[1]] - dists[best] <= TIE_M:
+            return None, "equidistant", best, dists[best]
+        return best, "assigned", nearest, dists[best]
+
+    return allowed, assign
+
+
+def main(out):
+    cx = complexes()
+    allowed, assign = make_matcher(cx, overrides())
     pairs = defaultdict(lambda: {"n": 0, "assigned": Counter(), "why": Counter(), "near_un": Counter(), "dist": Counter()})
     for g in police_groups():
         name = " ".join((g.get("station_name") or "").upper().split())
@@ -170,25 +199,14 @@ def main(out):
         n = int(g["n"])
         p = pairs[boro, name]
         p["n"] += n
-        source, ok = allowed(boro, name)
-        try:
-            y, x = math.radians(float(g["latitude"])), math.radians(float(g["longitude"]))
-        except (TypeError, ValueError, KeyError):
-            p["why"]["no_point"] += n
+        cid, why, nearest, d = assign(boro, name, g.get("latitude"), g.get("longitude"))
+        if cid is None:
+            p["why"][why] += n
+            if nearest:
+                p["near_un"][nearest] += n
             continue
-        dists = {cid: min(meters((y, x), q) for q in c["pts"]) for cid, c in cx.items()}
-        nearest = min(dists, key=dists.get)
-        if not ok:
-            p["why"]["no_name_match" if source == "rule" else "rejected"] += n
-            p["near_un"][nearest] += n
-            continue
-        best = min(ok, key=lambda c: dists[c])
-        if dists[best] > MAX_M:
-            p["why"]["too_far"] += n
-            p["near_un"][nearest] += n
-            continue
-        p["assigned"][best] += n
-        p["dist"][band(dists[best])] += n
+        p["assigned"][cid] += n
+        p["dist"][band(d)] += n
     rows = []
     for (boro, name), p in sorted(pairs.items(), key=lambda kv: -kv[1]["n"]):
         source, ok = allowed(boro, name)
@@ -196,7 +214,7 @@ def main(out):
         share = a / p["n"] if p["n"] else 0
         un_id = (p["near_un"].most_common(1) or [("", 0)])[0][0]
         status = ("placeholder" if name in PLACEHOLDER else "reviewed_reject" if source == "reject"
-                  else "matched" if share >= 0.9 else "partial" if share > 0 else "unmatched")
+                  else "all_matched" if a == p["n"] else "most_matched" if share >= 0.9 else "partial" if share > 0 else "unmatched")
         rows.append({
             "borough": boro, "nypd_station_name": name, "reports": p["n"], "assigned": a,
             "assigned_complexes": ";".join(f"{c}:{k}" for c, k in p["assigned"].most_common()),
