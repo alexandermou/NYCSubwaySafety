@@ -424,14 +424,21 @@
     el("period-note").textContent = periodNote() + " Times are the earliest possible start recorded by NYPD." +
       (state.measure === "rate" ? " Overnight rates run high because riders who entered earlier aren't counted in that hour's entries. See \u201cRates late at night\u201d below." : "");
 
-    var small = total < GRID_MIN && !V.scoped; // a line or station always gets its grid (Alex, 2026-12-15)
-    var sparse = total < GRID_MIN && V.scoped;
+    // The hour-by-day grid shows only whole-system complaint counts: for a line, a station or a rate,
+    // most squares have under 20 complaints (Alex, 2026-12-15).
+    var pick = !!(state.line || state.station), rateView = state.measure === "rate";
+    var small = pick || rateView || total < GRID_MIN;
+    if (small) d3.select("#grid-plot").selectAll("*").remove(); // keep a stale grid out of the image
+    var sparse = false;
     el("grid-figure").hidden = small;
     el("grid-small").hidden = !small;
     el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week, " + period + " combined. The stronger the color, the more " + unit + "." +
       (sparse ? " With only " + fmtInt(total) + " complaints over 168 squares (about " + d3.format(".1f")(total / 168) + " a square), a single square is mostly chance." : "");
     if (small) {
-      el("grid-small").textContent = "There are too few " + (V.scoped && state.offense === "major_felony" ? "major felonies" : OFFENSES[state.offense]).toLowerCase() + " complaints" + (V.scoped ? " at " + scopeName() : "") + " (" + fmtInt(total) +
+      el("grid-small").textContent = pick || rateView
+        ? "The hour-by-day grid is shown only for complaint counts across the whole system. " +
+          (pick ? "A single line or station" : "Split into 168 squares, a rate") + " has too few complaints in most squares to read reliably. See the hour and day charts below."
+        : "There are too few " + (V.scoped && state.offense === "major_felony" ? "major felonies" : OFFENSES[state.offense]).toLowerCase() + " complaints" + (V.scoped ? " at " + scopeName() : "") + " (" + fmtInt(total) +
         ") to split across 168 hour-and-day squares without showing noise. See the hour and day charts below.";
     } else {
       drawGrid(list); fillGridTable(list);
