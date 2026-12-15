@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Station explorer · NYC Subway Safety</title>
 <meta name="description" content="Provisional NYPD Transit Police complaints at subway station complexes, by line, with ridership-adjusted rates where matched.">
-<link rel="stylesheet" href="styles.css?v=0aa8523">
+<link rel="stylesheet" href="styles.css?v=446b4f4">
 </head>
 <body class="explorer">
 <a class="skip" href="#main">Skip to content</a>
@@ -35,6 +35,12 @@
           <option value="12">Latest 12 months</option>
           <option value="3">Latest 3 months</option>
           <option value="1">Latest month</option>
+        </select>
+      </label>
+      <label>Stations
+        <select id="scope">
+          <option value="all">All stations</option>
+          <option value="top75">Busiest 75% by entries</option>
         </select>
       </label>
       <label>Order
@@ -125,7 +131,7 @@
 </footer>
 
 <div class="tooltip" id="tooltip" role="presentation" hidden></div>
-<script src="vendor/d3.v7.9.2.min.js?v=0aa8523"></script>
-<script src="explorer.js?v=0aa8523"></script>
+<script src="vendor/d3.v7.9.2.min.js?v=446b4f4"></script>
+<script src="explorer.js?v=446b4f4"></script>
 </body>
 </html>
