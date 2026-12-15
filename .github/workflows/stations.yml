@@ -67,6 +67,7 @@ jobs:
         with:
           ref: gh-pages
           path: public
+          fetch-depth: 0   # the one-time station_entries.csv cleanup reads the file's last commit message
       - name: Publish to gh-pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         working-directory: public
