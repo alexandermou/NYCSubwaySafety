@@ -38,6 +38,16 @@ jobs:
               mkdir -p "../public/$(dirname "$f")"
               cp "$f" "../public/$f"
             done
+      - name: Point pages at this version of their scripts and styles
+        # Browsers keep page files for a while; a ?v= tag makes them fetch new code after a change.
+        working-directory: public
+        run: |
+          set -eu
+          v="${GITHUB_SHA::7}"
+          for f in *.html; do
+            sed -i -E "s#(src|href)=\"([A-Za-z0-9_./-]+\.(js|css))(\?v=[0-9a-f]+)?\"#\1=\"\2?v=$v\"#g" "$f"
+          done
+          grep -ho '[a-z0-9_./-]*\.\(js\|css\)?v=[0-9a-f]*' *.html | sort -u
       - working-directory: public
         name: Commit and publish if anything changed
         env:
