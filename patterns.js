@@ -1,0 +1,427 @@
+/* NYC Subway Safety: complaints by hour, weekday and calendar month (issue #24).
+   Aggregate files from the data job: time_patterns.csv (offense,weekday,hour,complaints),
+   month_patterns.csv (offense,year,month,complaints), patterns_meta.json, and optional
+   entries_patterns.csv (weekday,hour,entries = SUM of entries in that slot over the period) and
+   month_entries.csv (year,month,entries). Without ridership files the page shows counts only. */
+(function () {
+  "use strict";
+
+  var fmtInt = d3.format(",");
+  var fmtRate = d3.format(",.1f");
+  var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var OFFENSES = {
+    major_felony: "Major felonies (all seven)",
+    robbery: "Robbery",
+    felony_assault: "Felony assault",
+    grand_larceny: "Grand larceny",
+    rape: "Rape",
+    murder: "Murder",
+    burglary: "Burglary",
+    grand_larceny_auto: "Grand larceny of a motor vehicle",
+    theft_of_services: "Theft of services (mostly fare evasion)"
+  };
+  var GRID_MIN = 500;     // pooled complaints needed to draw the hour × weekday grid
+  var RATE_MIN = 20;      // complaints a cell needs before a rate is shown
+  var LEAD_MIN = 100;     // below this, the lead names no peak hour or day
+  var el = function (id) { return document.getElementById(id); };
+  var state = { offense: "major_felony", measure: "count" };
+
+  function hourLabel(h, short) {
+    var ap = h < 12 ? (short ? "a" : " AM") : (short ? "p" : " PM");
+    return (h % 12 === 0 ? 12 : h % 12) + ap;
+  }
+  function hourRange(h) { return hourLabel(h) + " to " + hourLabel((h + 1) % 24); }
+  function int(v, what) {
+    if (!/^\d+$/.test(String(v).trim())) throw new Error("Bad " + what + ": " + v);
+    return +v;
+  }
+
+  // ---------- Parse ----------
+  function parseTime(rows) {
+    var by = {};
+    rows.forEach(function (r) {
+      var o = String(r.offense).trim();
+      if (!OFFENSES[o]) throw new Error("Unknown offense: " + o);
+      var d = int(r.weekday, "weekday"), h = int(r.hour, "hour");
+      if (d < 1 || d > 7 || h > 23) throw new Error("Bad slot " + d + "/" + h);
+      var g = by[o] || (by[o] = []);
+      var k = (d - 1) * 24 + h;
+      if (g[k] != null) throw new Error("Duplicate slot " + o + " " + d + "/" + h);
+      g[k] = int(r.complaints, "complaints");
+    });
+    Object.keys(by).forEach(function (o) {
+      for (var k = 0; k < 168; k++) if (by[o][k] == null) throw new Error("Missing slot for " + o);
+    });
+    if (!by.major_felony) throw new Error("time_patterns.csv has no major_felony rows");
+    return by;
+  }
+  function parseMonth(rows) {
+    var by = {};
+    rows.forEach(function (r) {
+      var o = String(r.offense).trim();
+      if (!OFFENSES[o]) throw new Error("Unknown offense: " + o);
+      var y = int(r.year, "year"), m = int(r.month, "month");
+      if (m < 1 || m > 12) throw new Error("Bad month " + m);
+      var g = by[o] || (by[o] = {});
+      var yr = g[y] || (g[y] = []);
+      if (yr[m - 1] != null) throw new Error("Duplicate month " + o + " " + y + "-" + m);
+      yr[m - 1] = int(r.complaints, "complaints");
+    });
+    return by;
+  }
+  function parseEntries(rows) {
+    var e = [];
+    rows.forEach(function (r) {
+      var d = int(r.weekday, "weekday"), h = int(r.hour, "hour");
+      e[(d - 1) * 24 + h] = int(r.entries, "entries");
+    });
+    for (var k = 0; k < 168; k++) if (!e[k]) throw new Error("Missing entries slot");
+    return e;
+  }
+
+  function parseMonthEntries(rows) {
+    var by = {};
+    rows.forEach(function (r) {
+      var y = int(r.year, "year"), m = int(r.month, "month");
+      if (m < 1 || m > 12) throw new Error("Bad month " + m);
+      (by[y] || (by[y] = []))[m - 1] = int(r.entries, "entries");
+    });
+    return by;
+  }
+
+  // ---------- Measures ----------
+  function cells() {
+    var c = D.time[state.offense];
+    return c.map(function (n, k) {
+      var d = Math.floor(k / 24), h = k % 24;
+      var rate = D.entries && n >= RATE_MIN ? n / D.entries[k] * 1e6 : null;
+      return { k: k, day: d, hour: h, n: n, rate: rate };
+    });
+  }
+  function rollup(list, key, entriesFor) {
+    return d3.range(key === "hour" ? 24 : 7).map(function (i) {
+      var sub = list.filter(function (c) { return c[key] === i; });
+      var n = d3.sum(sub, function (c) { return c.n; });
+      var ent = D.entries ? d3.sum(sub, function (c) { return D.entries[c.k]; }) : null;
+      return { i: i, n: n, rate: ent && n >= RATE_MIN ? n / ent * 1e6 : null };
+    });
+  }
+  function value(d) { return state.measure === "rate" ? d.rate : d.n; }
+  function fmtValue(d) {
+    if (state.measure === "rate") return d.rate == null ? "too few to rate" : fmtRate(d.rate) + " per million entries";
+    return fmtInt(d.n) + (d.n === 1 ? " complaint" : " complaints");
+  }
+
+  // ---------- Tooltip ----------
+  var tooltip = el("tooltip");
+  function tip(title, lines, x, y) {
+    tooltip.innerHTML = "";
+    var s = document.createElement("strong"); s.textContent = title; tooltip.appendChild(s);
+    lines.forEach(function (t) { var dv = document.createElement("div"); dv.textContent = t; tooltip.appendChild(dv); });
+    tooltip.hidden = false;
+    var w = tooltip.offsetWidth, h = tooltip.offsetHeight;
+    tooltip.style.left = Math.min(Math.max(8, x + 12), window.innerWidth - w - 8) + "px";
+    tooltip.style.top = (y - h - 12 < 8 ? y + 16 : y - h - 12) + "px";
+  }
+  function untip() { tooltip.hidden = true; }
+
+  // ---------- Heatmap ----------
+  function seqRange() {
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return dark ? ["#1b3a5c", "#b6d5f8"] : ["#e3effd", "#0e3d7e"]; // low recedes toward the surface
+  }
+  function drawGrid(list) {
+    var host = el("grid-plot");
+    var width = Math.max(300, host.clientWidth);
+    var narrow = width < 560;
+    var m = { top: 20, right: 6, bottom: 6, left: narrow ? 34 : 84 };
+    var cw = (width - m.left - m.right) / 24;
+    var ch = Math.max(18, Math.min(30, cw * 1.1));
+    var height = m.top + ch * 7 + m.bottom;
+    var vals = list.map(value).filter(function (v) { return v != null; });
+    var color = d3.scaleSequential(d3.interpolateRgb.apply(null, seqRange())).domain([0, d3.max(vals) || 1]);
+
+    d3.select(host).selectAll("*").remove();
+    var svg = d3.select(host).append("svg").attr("viewBox", [0, 0, width, height])
+      .attr("width", width).attr("height", height).attr("role", "img").attr("aria-labelledby", "grid-caption");
+    svg.append("g").selectAll("text").data(DAYS).join("text").attr("class", "axis-text")
+      .attr("x", m.left - 6).attr("y", function (d, i) { return m.top + ch * i + ch / 2; })
+      .attr("dy", "0.35em").attr("text-anchor", "end")
+      .text(function (d) { return narrow ? d.slice(0, 3) : d; });
+    svg.append("g").selectAll("text").data(d3.range(0, 24, narrow ? 6 : 3)).join("text").attr("class", "axis-text")
+      .attr("x", function (h) { return m.left + cw * h; }).attr("y", m.top - 6)
+      .text(function (h) { return hourLabel(h, true); });
+    var cell = svg.append("g").selectAll("rect").data(list).join("rect").attr("class", "cell")
+      .attr("x", function (c) { return m.left + cw * c.hour + 1; })
+      .attr("y", function (c) { return m.top + ch * c.day + 1; })
+      .attr("width", Math.max(1, cw - 2)).attr("height", ch - 2).attr("rx", 2)
+      .attr("fill", function (c) { var v = value(c); return v == null ? "none" : color(v); })
+      .classed("norate", function (c) { return value(c) == null; });
+    var ring = svg.append("rect").attr("class", "ring").attr("width", cw).attr("height", ch).attr("rx", 3).style("display", "none");
+    var active = list.reduce(function (a, c) { return (value(c) || 0) > (value(a) || 0) ? c : a; }, list[0]).k;
+    function show(k, x, y) {
+      active = k; var c = list[k];
+      ring.style("display", null).attr("x", m.left + cw * c.hour).attr("y", m.top + ch * c.day);
+      if (x == null) { var b = host.getBoundingClientRect(); x = b.left + m.left + cw * (c.hour + 1); y = b.top + m.top + ch * c.day; }
+      var lines = [fmtValue(c)];
+      if (state.measure === "rate" && c.rate != null) lines.push(fmtInt(c.n) + " complaints");
+      tip(DAYS[c.day] + ", " + hourRange(c.hour), lines, x, y);
+    }
+    function hide() { ring.style("display", "none"); untip(); }
+    cell.on("pointermove pointerdown", function (ev, c) { show(c.k, ev.clientX, ev.clientY); }).on("pointerleave", hide);
+    host.onkeydown = function (e) {
+      var c = list[active], d = c.day, h = c.hour;
+      if (e.key === "Escape") { hide(); return; }
+      var mv = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      if (e.key === "Home") mv = [0, -h]; if (e.key === "End") mv = [0, 23 - h];
+      if (!mv) return;
+      e.preventDefault();
+      d = Math.max(0, Math.min(6, d + mv[0])); h = Math.max(0, Math.min(23, h + mv[1]));
+      show(d * 24 + h);
+    };
+    host.onfocus = function () { show(active); };
+    host.onblur = hide;
+
+    // Legend: gradient from 0 to max, text in text tokens.
+    var lg = d3.select("#grid-legend"); lg.selectAll("*").remove();
+    var max = d3.max(vals) || 0;
+    lg.append("span").text(state.measure === "rate" ? "0" : "0");
+    lg.append("span").attr("class", "ramp").style("background", "linear-gradient(90deg," + seqRange().join(",") + ")");
+    lg.append("span").text((state.measure === "rate" ? fmtRate(max) + " per million entries" : fmtInt(max) + " complaints"));
+    if (state.measure === "rate") lg.append("span").attr("class", "norate-key").text("Outlined: fewer than " + RATE_MIN + " complaints, no rate");
+  }
+
+  // ---------- Bars ----------
+  function drawBars(hostId, rows, labelFn, titleFn) {
+    var host = el(hostId);
+    var width = Math.max(260, host.clientWidth);
+    var height = 200, m = { top: 18, right: 6, bottom: 24, left: 44 };
+    var x = d3.scaleBand().domain(rows.map(function (r) { return r.i; })).range([m.left, width - m.right]).padding(rows.length > 12 ? 0.15 : 0.3);
+    var vmax = d3.max(rows, function (r) { return value(r) || 0; }) || 1;
+    var y = d3.scaleLinear().domain([0, vmax]).nice().range([height - m.bottom, m.top]);
+    d3.select(host).selectAll("*").remove();
+    var svg = d3.select(host).append("svg").attr("viewBox", [0, 0, width, height]).attr("width", width).attr("height", height)
+      .attr("role", "img").attr("aria-label", host.closest("section").querySelector("h2").textContent + ". Table view below.");
+    svg.append("g").attr("class", "grid").attr("transform", "translate(" + m.left + ",0)")
+      .call(d3.axisLeft(y).ticks(4).tickSize(-(width - m.left - m.right)).tickFormat(""))
+      .call(function (g) { g.select(".domain").remove(); });
+    svg.append("g").attr("class", "axis").attr("transform", "translate(" + m.left + ",0)")
+      .call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("~s")).tickSize(0).tickPadding(6))
+      .call(function (g) { g.select(".domain").remove(); });
+    var step = Math.ceil(rows.length / Math.max(4, Math.floor((width - m.left) / 44)));
+    svg.append("g").attr("class", "axis").attr("transform", "translate(0," + (height - m.bottom) + ")")
+      .call(d3.axisBottom(x).tickSize(0).tickPadding(7).tickFormat(function (i, n) { return n % step === 0 ? labelFn(i, true) : ""; }))
+      .call(function (g) { g.select(".domain").remove(); });
+    svg.append("g").selectAll("path").data(rows).join("path").attr("class", "bar-mark")
+      .attr("d", function (r) {
+        var v = value(r); if (v == null || v <= 0) return null;
+        var x0 = x(r.i), w = x.bandwidth(), y0 = y(0), y1 = y(v), rr = Math.min(4, w / 2, y0 - y1);
+        return "M" + x0 + "," + y0 + "V" + (y1 + rr) + "Q" + x0 + "," + y1 + " " + (x0 + rr) + "," + y1 +
+          "H" + (x0 + w - rr) + "Q" + (x0 + w) + "," + y1 + " " + (x0 + w) + "," + (y1 + rr) + "V" + y0 + "Z";
+      });
+    svg.append("line").attr("class", "zero").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0));
+    var focus = svg.append("rect").attr("class", "bar-focus").style("display", "none");
+    var active = rows.reduce(function (a, r) { return (value(r) || 0) > (value(a) || 0) ? r : a; }, rows[0]).i;
+    function show(i, cx, cy) {
+      active = i; var r = rows[i], v = value(r) || 0, top = y(v);
+      focus.style("display", null).attr("x", x(r.i) - 2).attr("width", x.bandwidth() + 4).attr("y", top - 2).attr("height", y(0) - top + 2);
+      if (cx == null) { var b = host.getBoundingClientRect(); cx = b.left + x(r.i) + x.bandwidth(); cy = b.top + top; }
+      tip(titleFn(r), [r.label || fmtValue(r)], cx, cy);
+    }
+    function hide() { focus.style("display", "none"); untip(); }
+    svg.append("g").selectAll("rect").data(rows).join("rect").attr("fill", "transparent")
+      .attr("x", function (r) { return x(r.i) - x.step() * x.padding() / 2; }).attr("width", x.step())
+      .attr("y", m.top).attr("height", height - m.top - m.bottom)
+      .on("pointermove pointerdown", function (ev, r) { show(r.i, ev.clientX, ev.clientY); }).on("pointerleave", hide);
+    host.onkeydown = function (e) {
+      if (e.key === "Escape") { hide(); return; }
+      var i = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: rows.length - 1 }[e.key];
+      if (i == null) return; e.preventDefault(); show(Math.max(0, Math.min(rows.length - 1, i)));
+    };
+    host.onfocus = function () { show(active); };
+    host.onblur = hide;
+  }
+
+  // ---------- Tables ----------
+  function fillSimple(id, rows, labelFn) {
+    var tb = d3.select("#" + id + " tbody"); tb.selectAll("tr").remove();
+    var tr = tb.selectAll("tr").data(rows).join("tr");
+    tr.append("th").attr("scope", "row").text(function (r) { return labelFn(r.i); });
+    tr.append("td").attr("class", "num").text(function (r) {
+      var v = value(r); return v == null ? "—" : state.measure === "rate" ? fmtRate(v) : fmtInt(v);
+    });
+  }
+  function fillGridTable(list) {
+    var t = d3.select("#grid-table");
+    t.select("thead").html("");
+    var hr = t.select("thead").append("tr");
+    hr.append("th").attr("scope", "col").text("Hour starting");
+    DAYS.forEach(function (d) { hr.append("th").attr("scope", "col").attr("class", "num").text(d.slice(0, 3)); });
+    var tb = t.select("tbody"); tb.selectAll("tr").remove();
+    d3.range(24).forEach(function (h) {
+      var tr = tb.append("tr");
+      tr.append("th").attr("scope", "row").text(hourLabel(h));
+      d3.range(7).forEach(function (d) {
+        var v = value(list[d * 24 + h]);
+        tr.append("td").attr("class", "num").text(v == null ? "—" : state.measure === "rate" ? fmtRate(v) : fmtInt(v));
+      });
+    });
+  }
+  function fillMonthTable(byYear, years, avg, multi) {
+    var t = d3.select("#month-table");
+    t.select("thead").html("");
+    var hr = t.select("thead").append("tr");
+    hr.append("th").attr("scope", "col").text("Month");
+    years.forEach(function (y) { hr.append("th").attr("scope", "col").attr("class", "num").text(y); });
+    if (multi) hr.append("th").attr("scope", "col").attr("class", "num").text("Average");
+    var tb = t.select("tbody"); tb.selectAll("tr").remove();
+    d3.range(12).forEach(function (m) {
+      var tr = tb.append("tr");
+      tr.append("th").attr("scope", "row").text(MONTHS[m]);
+      years.forEach(function (y) { var v = byYear[y][m]; tr.append("td").attr("class", "num").text(v == null ? "—" : fmtInt(v)); });
+      if (multi) tr.append("td").attr("class", "num").text(d3.format(",.1f")(avg[m].n));
+    });
+  }
+
+  // ---------- Render ----------
+  var D;
+  function render() {
+    untip();
+    var list = cells();
+    var total = d3.sum(list, function (c) { return c.n; });
+    var name = OFFENSES[state.offense];
+    var hours = rollup(list, "hour"), days = rollup(list, "day");
+    var period = D.meta.start && D.meta.end ? fmtSpan(D.meta.start, D.meta.end) : "the period shown";
+    var unit = state.measure === "rate" ? "complaints per million entries" : "complaints";
+    d3.selectAll("[data-measure]").text(state.measure === "rate" ? "Per million entries" : "Complaints");
+
+    // Lead: describes when complaints were reported, never a personal risk.
+    var peakH = hours.reduce(function (a, r) { return (value(r) || 0) > (value(a) || 0) ? r : a; });
+    var lowH = hours.reduce(function (a, r) { return value(r) != null && value(r) < (value(a) == null ? Infinity : value(a)) ? r : a; });
+    var peakD = days.reduce(function (a, r) { return (value(r) || 0) > (value(a) || 0) ? r : a; });
+    var head = name + ": " + fmtInt(total) + " complaints with a known time in " + period + ". ";
+    if (total < LEAD_MIN || value(peakH) == null) {
+      el("lead").textContent = head + "That is too few to say reliably which hours or days stand out.";
+    } else {
+      el("lead").textContent = head + (state.measure === "rate" ? "Relative to ridership, the" : "The") +
+        " highest hour was " + hourRange(peakH.i) + " and the lowest was " + hourRange(lowH.i) +
+        ". The highest day was " + DAYS[peakD.i] + ".";
+    }
+    var pooled = period.indexOf("–") > 0;
+    el("period-note").textContent = (pooled ? "Full years " + period + ", combined." : "Full year " + period + ".") + " Times are the earliest possible start recorded by NYPD." +
+      (state.measure === "rate" ? " Overnight rates run high because riders who entered earlier aren't counted in that hour's entries. See \u201cRates late at night\u201d below." : "");
+
+    var small = total < GRID_MIN;
+    el("grid-figure").hidden = small;
+    el("grid-small").hidden = !small;
+    el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week" + (pooled ? ", " + period + " combined" : ", " + period) + ". Darker means more " + unit + ".";
+    if (small) {
+      el("grid-small").textContent = "There are too few " + name.toLowerCase() + " complaints (" + fmtInt(total) +
+        ") to split across 168 hour-and-day squares without showing noise. See the hour and day charts below.";
+    } else {
+      drawGrid(list); fillGridTable(list);
+      var top = list.reduce(function (a, c) { return (value(c) || 0) > (value(a) || 0) ? c : a; });
+      el("grid-caption").textContent = value(top) == null
+        ? "No square has the " + RATE_MIN + " complaints needed for a rate, so all are outlined. Switch to complaints, or see the hour and day charts."
+        : "The darkest square is " + DAYS[top.day] + ", " + hourRange(top.hour) + ", with " + fmtValue(top) + ". The table has every value.";
+    }
+
+    drawBars("hour-plot", hours, function (i, s) { return hourLabel(i, s); }, function (r) { return hourRange(r.i); });
+    fillSimple("hour-table", hours, function (i) { return hourLabel(i); });
+    el("hour-caption").textContent = value(peakH) == null ? "Too few complaints in each hour for a rate." : "Highest: " + hourRange(peakH.i) + ", " + fmtValue(peakH) + ".";
+    drawBars("day-plot", days, function (i, s) { return s ? DAYS[i].slice(0, 3) : DAYS[i]; }, function (r) { return DAYS[r.i]; });
+    fillSimple("day-table", days, function (i) { return DAYS[i]; });
+    el("day-caption").textContent = value(peakD) == null ? "Too few complaints on each day for a rate." : "Highest: " + DAYS[peakD.i] + ", " + fmtValue(peakD) + ".";
+
+    var byYear = D.month[state.offense] || {};
+    var years = Object.keys(byYear).map(Number).sort();
+    var multi = years.length > 1;
+    var monthRate = state.measure === "rate" && D.monthEntries;
+    var avg = d3.range(12).map(function (m) {
+      var ys = years.filter(function (y) { return byYear[y][m] != null; });
+      var n = ys.length ? d3.mean(ys, function (y) { return byYear[y][m]; }) : 0;
+      var sumN = d3.sum(ys, function (y) { return byYear[y][m]; });
+      var ent = monthRate ? d3.sum(ys, function (y) { return (D.monthEntries[y] || [])[m] || 0; }) : 0;
+      var rate = monthRate && ent && sumN >= RATE_MIN ? sumN / ent * 1e6 : null;
+      return { i: m, n: n, rate: rate, years: ys.length };
+    });
+    var keep = state.measure; if (!monthRate) state.measure = "count";
+    var fmtAvg = multi ? d3.format(",.1f") : fmtInt;
+    avg.forEach(function (a) {
+      a.label = state.measure === "rate" ? fmtValue(a)
+        : fmtAvg(a.n) + (multi ? " complaints a year on average (" + a.years + " years)" : " complaints");
+    });
+    drawBars("month-plot", avg, function (i, s) { return s ? MONTHS[i].slice(0, 3) : MONTHS[i]; }, function (r) { return MONTHS[r.i]; });
+    fillMonthTable(byYear, years, avg, multi);
+    var pm = avg.reduce(function (a, r) { return (value(r) || 0) > (value(a) || 0) ? r : a; });
+    var lm = avg.reduce(function (a, r) { return value(r) != null && value(r) < (value(a) == null ? Infinity : value(a)) ? r : a; });
+    var fmtM = function (r) { return state.measure === "rate" ? fmtRate(r.rate) + " per million entries" : fmtAvg(r.n); };
+    el("month-caption").textContent = !years.length ? "No monthly data for this offense."
+      : value(pm) == null ? "Too few complaints in each month for a rate."
+      : (multi ? "Highest average: " : "Highest: ") + MONTHS[pm.i] + " (" + fmtM(pm) + "). Lowest: " + MONTHS[lm.i] + " (" + fmtM(lm) + ")." +
+        (keep === "rate" && !monthRate ? " Shown as complaint counts because monthly ridership isn't published yet." : "");
+    el("month-sub").textContent = (multi ? "Average complaints per calendar month across the full years shown." : "Complaints in each calendar month of " + years[0] + ".") +
+      " Months differ in length, and ridership changes with summer and holidays.";
+    state.measure = keep;
+
+    var miss = D.meta.missing_time && D.meta.missing_time[state.offense];
+    el("missing-text").textContent = miss != null
+      ? fmtInt(miss) + " complaints for this offense in this period had no usable time and are left out of the hour charts."
+      : "Complaints without a usable time are left out of the hour charts.";
+    writeHash();
+  }
+
+  function fmtSpan(a, b) {
+    var y0 = String(a).slice(0, 4), y1 = String(b).slice(0, 4);
+    return y0 === y1 ? y0 : y0 + "–" + y1;
+  }
+  function readHash() {
+    var p = new URLSearchParams(location.hash.slice(1));
+    if (p.get("offense") && D.time[p.get("offense")]) state.offense = p.get("offense");
+    if (p.get("measure") === "rate" && D.entries) state.measure = "rate";
+  }
+  function writeHash() {
+    var h = "#offense=" + state.offense + (state.measure === "rate" ? "&measure=rate" : "");
+    if (location.hash !== h) history.replaceState(null, "", h);
+  }
+
+  function start(data) {
+    D = data;
+    var sel = el("offense");
+    Object.keys(OFFENSES).filter(function (o) { return D.time[o]; }).forEach(function (o) {
+      var opt = document.createElement("option"); opt.value = o; opt.textContent = OFFENSES[o]; sel.appendChild(opt);
+    });
+    readHash();
+    sel.value = state.offense;
+    el("measure-label").hidden = !D.entries;
+    el("measure").value = state.measure;
+    sel.onchange = function () { state.offense = sel.value; render(); };
+    el("measure").onchange = function () { state.measure = D.entries ? el("measure").value : "count"; el("measure").value = state.measure; render(); };
+    el("app").hidden = false;
+    render();
+    var pending;
+    window.addEventListener("resize", function () { cancelAnimationFrame(pending); pending = requestAnimationFrame(render); });
+  }
+
+  window.__patterns = { parseTime: parseTime, parseMonth: parseMonth };
+  Promise.allSettled([
+    d3.csv("time_patterns.csv").then(parseTime),
+    d3.csv("month_patterns.csv").then(parseMonth),
+    d3.json("patterns_meta.json"),
+    d3.csv("entries_patterns.csv").then(parseEntries),
+    d3.csv("month_entries.csv").then(parseMonthEntries)
+  ]).then(function (r) {
+    if (r[0].status !== "fulfilled" || r[1].status !== "fulfilled") {
+      var err = r[0].reason || r[1].reason; if (err && !/^404\b/.test(err.message)) console.error(err);
+      el("lead").textContent = "Time patterns aren't published yet.";
+      var u = el("unavailable"); u.hidden = false;
+      u.textContent = /^404\b/.test(err && err.message) ? "This page will fill in once the pattern data is published. The main dashboard is unaffected."
+        : "The pattern data couldn't be read, so nothing is shown rather than something wrong.";
+      return;
+    }
+    start({ time: r[0].value, month: r[1].value, meta: r[2].status === "fulfilled" && r[2].value ? r[2].value : {},
+            entries: r[3].status === "fulfilled" ? r[3].value : null,
+            monthEntries: r[4].status === "fulfilled" ? r[4].value : null });
+  });
+})();
