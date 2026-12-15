@@ -45,6 +45,10 @@ class StationFeed(unittest.TestCase):
         x["2"]["pts"] = [(math.radians(40.8075), math.radians(-73.9474))]
         self.assertEqual(assign("MANHATTAN", "125 STREET", "40.8075", "-73.9464")[:2], (None, "equidistant"))
 
+    def test_month_end(self):
+        self.assertEqual(f.month_end("2024-12"), "2025-01")
+        self.assertEqual(f.month_end("2025-03"), "2025-04")
+
     def test_reconcile_with_monthly_totals(self):
         cov = [("2024-01", 3, 1, 100), ("2024-02", 3, 1, 200)]
         self.assertEqual(f.reconcile(cov, {"2024-01": 100, "2024-02": 200}), [])

@@ -4,6 +4,7 @@ Writes into OUT_DIR:
   stations.csv            complex_id,name,borough,lat,lon,routes
   station_complaints.csv  month,complex_id,offense,complaints   (0 = none matched to that complex)
   station_coverage.csv    month,matched,unmatched,system_total
+  station_entries.csv     month,complex_id,entries   (blank = no ridership rows that month)
 
 Transit Police major felonies by report month since 2024-01, historic data first and
 the current-year source only after the historic data ends. Each report location is
@@ -23,11 +24,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import refresh  # noqa: E402
 from crosswalk_screen import complexes, make_matcher, overrides, NYPD  # noqa: E402
-from pipeline import query  # noqa: E402
+from pipeline import MTA, query  # noqa: E402
 
 OFFENSES = {101: "murder", 104: "rape", 105: "robbery", 106: "felony_assault",
             107: "burglary", 109: "grand_larceny", 110: "grand_larceny_auto"}
 START = "2024-01-01T00:00:00"
+HOURLY = {2024: "wujg-7c2s"}  # MTA Subway Hourly Ridership 2020-2024; later years below
+HOURLY_NOW = "5wq4-mkjj"     # 2025 onward
 
 
 def groups():
@@ -104,6 +107,28 @@ def reconcile(coverage, monthly, tolerance=0.01):
     return bad
 
 
+def month_end(month):
+    y, m = int(month[:4]), int(month[5:7])
+    return f"{y + m // 12}-{m % 12 + 1:02d}"
+
+
+def entries(months, cx):
+    """Subway entries per complex and month, one query per month to keep requests small."""
+    ids = sorted(cx, key=lambda c: (len(c), c))
+    out = []
+    for month in months:
+        source = HOURLY.get(int(month[:4]), HOURLY_NOW)
+        where = (f"transit_mode='subway' AND transit_timestamp >= '{month}-01T00:00:00' "
+                 f"AND transit_timestamp < '{month_end(month)}-01T00:00:00'")
+        rows = query(MTA, source, "station_complex_id,sum(ridership) as e", where=where, group="station_complex_id")
+        got = {str(r["station_complex_id"]).strip(): round(float(r["e"])) for r in rows if r.get("e")}
+        total = sum(got.get(c, 0) for c in ids)
+        if total < 50_000_000:
+            raise ValueError(f"Subway entries for {month} look incomplete: {total}")
+        out += [(month, c, got.get(c, "")) for c in ids]
+    return out
+
+
 def stations(cx):
     for cid in sorted(cx, key=lambda c: (len(c), c)):
         c = cx[cid]
@@ -131,10 +156,12 @@ def main(out):
     write(out / "stations.csv", ["complex_id", "name", "borough", "lat", "lon", "routes"], stations(cx))
     write(out / "station_complaints.csv", ["month", "complex_id", "offense", "complaints"], complaints)
     write(out / "station_coverage.csv", ["month", "matched", "unmatched", "system_total"], coverage)
+    ent = entries([r[0] for r in coverage], cx)
+    write(out / "station_entries.csv", ["month", "complex_id", "entries"], ent)
     a = sum(r[1] for r in coverage)
     t = sum(r[3] for r in coverage)
     print(f"::notice::Station feed {coverage[0][0]}..{coverage[-1][0]}: {a}/{t} complaints matched ({a / t:.1%}), "
-          f"{len(cx)} complexes")
+          f"{len(cx)} complexes; entries {sum(e for _, _, e in ent if e != ''):,}")
 
 
 if __name__ == "__main__":
