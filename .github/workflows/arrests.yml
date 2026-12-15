@@ -1,0 +1,67 @@
+name: Transit arrests
+# Alex approved 2026-12-15: publish aggregate Transit arrests (#12) from Actions.
+# Writes transit_arrests_monthly.csv to gh-pages. Cells under 5 are withheld.
+on:
+  schedule:
+    - cron: '7 13 * * 1'   # after the weekly refresh
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/arrests_feed.py'
+      - '.github/workflows/arrests.yml'
+  pull_request:
+    paths:
+      - 'tools/arrests_feed.py'
+      - '.github/workflows/arrests.yml'
+permissions:
+  contents: read
+concurrency: refresh-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -IB -m unittest discover -s tools
+      - name: Build arrests file
+        run: python3 -IB tools/arrests_feed.py "$RUNNER_TEMP/arrests"
+      - name: Check before publishing
+        run: |
+          set -eu
+          f="$RUNNER_TEMP/arrests/transit_arrests_monthly.csv"
+          head -3 "$f"
+          python3 -IB - "$f" <<'PY'
+          import csv, sys
+          rows = list(csv.DictReader(open(sys.argv[1])))
+          y2025 = sum(int(r["arrests"] or 0) for r in rows if r["month"].startswith("2025"))
+          print(f"2025 transit arrests (excluding withheld cells): {y2025}")
+          # Checked by hand on 2026-12-14: 27,793 in 2025. Allow for later revisions and withheld cells.
+          if not 26000 <= y2025 <= 29500:
+              sys.exit("2025 total is outside the checked range; not publishing")
+          PY
+      - uses: actions/checkout@v6
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          ref: gh-pages
+          path: public
+      - name: Publish to gh-pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: public
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cp "$RUNNER_TEMP"/arrests/*.csv .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- transit_arrests_monthly.csv
+          if git diff --cached --quiet; then echo "No change" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git commit -m "Transit arrests from ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
