@@ -315,7 +315,7 @@
     var small = total < GRID_MIN;
     el("grid-figure").hidden = small;
     el("grid-small").hidden = !small;
-    el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week, " + period + " combined. Darker means more " + unit + ".";
+    el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week, " + period + " combined. The stronger the color, the more " + unit + ".";
     if (small) {
       el("grid-small").textContent = "There are too few " + name.toLowerCase() + " complaints (" + fmtInt(total) +
         ") to split across 168 hour-and-day squares without showing noise. See the hour and day charts below.";
@@ -324,7 +324,11 @@
       var top = list.reduce(function (a, c) { return (value(c) || 0) > (value(a) || 0) ? c : a; });
       el("grid-caption").textContent = value(top) == null
         ? "No square has the " + RATE_MIN + " complaints needed for a rate, so all are outlined. Switch to complaints, or see the hour and day charts."
-        : "The darkest square is " + DAYS[top.day] + ", " + hourRange(top.hour) + ", with " + fmtValue(top) + ". The table has every value.";
+        : (function () {
+            var ties = list.filter(function (c) { return value(c) === value(top); }).length;
+            return ties > 1 ? "The most in any one square is " + fmtValue(top) + ", in " + ties + " squares. The table has every value."
+              : "The highest square is " + DAYS[top.day] + ", " + hourRange(top.hour) + ", with " + fmtValue(top) + ". The table has every value.";
+          })();
     }
 
     drawBars("hour-plot", hours, function (i, s) { return hourLabel(i, s); }, function (r) { return hourRange(r.i); });
@@ -416,7 +420,7 @@
           sections: [
             sec("grid-plot", "grid-h", "grid-sub", (function () {
               var t = Array.from(el("grid-legend").children).map(function (n) { return n.textContent; }).filter(Boolean);
-              return "Lighter to darker: " + t[0] + " to " + t[1] + "." + (t[2] ? " " + t[2] + "." : "");
+              return "Pale to strong color: " + t[0] + " to " + t[1] + "." + (t[2] ? " " + t[2] + "." : "");
             })() + " " + el("grid-caption").textContent.split(" The table")[0]),
             sec("hour-plot", "hour-h", null, el("hour-caption").textContent, true),
             sec("day-plot", "day-h", null, el("day-caption").textContent, true),
