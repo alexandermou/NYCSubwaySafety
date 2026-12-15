@@ -238,3 +238,6 @@ html.force-light {
 }
 .controls label { max-width: 100%; }
 .controls select { max-width: 100%; text-overflow: ellipsis; }
+.tier .tick-label { fill: var(--text-secondary); font-size: 12px; }
+.tier .bar-value { fill: var(--text-primary); font-size: 13px; font-weight: 600; }
+#tiers .axis-line { stroke: var(--rule); }
