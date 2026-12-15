@@ -1,0 +1,68 @@
+name: Time patterns
+# Alex approved 2026-12-15: publish the #24 time-pattern files from Actions for the
+# latest full year. Aggregate counts and ridership sums only.
+on:
+  schedule:
+    - cron: '27 13 * * 1'   # after the weekly refresh
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/patterns_feed.py'
+      - '.github/workflows/patterns.yml'
+  pull_request:
+    paths:
+      - 'tools/patterns_feed.py'
+      - '.github/workflows/patterns.yml'
+permissions:
+  contents: read
+concurrency: refresh-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -IB -m unittest discover -s tools
+      - name: Build pattern files
+        run: python3 -IB tools/patterns_feed.py "$RUNNER_TEMP/patterns"
+      - name: Check before publishing
+        run: |
+          set -eu
+          d="$RUNNER_TEMP/patterns"
+          cat "$d/patterns_meta.json"
+          python3 -IB - "$d" <<'PY'
+          import csv, sys, pathlib
+          d = pathlib.Path(sys.argv[1])
+          t = list(csv.DictReader(open(d / "time_patterns.csv")))
+          major = sum(int(r["complaints"]) for r in t if r["offense"] == "major_felony")
+          print(f"major felony complaints with a time: {major}")
+          # 2025 was checked independently at 2,159 (#25). Any full year should be in this range.
+          if not 1500 <= major <= 3500:
+              sys.exit("Major felony total outside the expected range; not publishing")
+          PY
+      - uses: actions/checkout@v6
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          ref: gh-pages
+          path: public
+      - name: Publish to gh-pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: public
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cp "$RUNNER_TEMP"/patterns/* .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- time_patterns.csv month_patterns.csv entries_patterns.csv month_entries.csv patterns_meta.json
+          if git diff --cached --quiet; then echo "No change" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git commit -m "Time patterns from ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
