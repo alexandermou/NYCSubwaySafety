@@ -64,3 +64,13 @@ label and borough to have one nearby complex, with a matching normalized
 label, and to agree on its ID. This prioritizes aliases for review only.
 Review repeated names, transfers and exceptions separately before accepting
 any mapping. No raw labels or police coordinates appear in the notice.
+
+## Station crosswalk (#9, PR #29)
+
+`tools/crosswalk_screen.py` runs in Actions (`crosswalk.yml`) on PRs that change it or
+`data/crosswalk_overrides.csv`, and writes `data/crosswalk_candidates.csv` for review.
+Each police report location is assigned to the nearest same-borough MTA complex,
+within 800 m, whose name matches the NYPD station name (order-insensitive segments,
+expanded abbreviations, direction words kept, 30-character truncation allowed, most
+specific match wins). Reviewed overrides replace or reject that set and carry a reason.
+Unmatched reports stay unknown, never zero. No police coordinates are written.
