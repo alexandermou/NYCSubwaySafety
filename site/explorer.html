@@ -37,7 +37,7 @@
           <option value="1">Latest month</option>
         </select>
       </label>
-      <label>Stations
+      <label id="scope-label">Stations
         <select id="scope">
           <option value="top75">Busiest 75% by entries</option>
           <option value="all">All stations</option>
@@ -61,8 +61,9 @@
       <section aria-labelledby="map-h" class="panel">
         <h2 id="map-h">Where</h2>
         <p class="sub" id="map-sub"></p>
+        <label class="toggle"><input type="checkbox" id="heat" checked> Heat map</label>
         <div class="plot" id="map" tabindex="0" aria-describedby="map-help"></div>
-        <p class="fine" id="map-help">Larger dots mean more complaints in the period. Tap or click a dot to select its station, or use the station search.</p>
+        <p class="fine" id="map-help">Tap or click a dot to select its station, or use the station search.</p>
       </section>
 
       <section aria-labelledby="station-h" class="panel" id="station-panel">
@@ -100,22 +101,35 @@
       </details>
     </section>
 
+    <section aria-labelledby="tiers-h" class="panel">
+      <h2 id="tiers-h">Quiet stations vs busy stations</h2>
+      <p class="sub" id="tiers-sub"></p>
+      <div class="plot" id="tiers"></div>
+      <p class="fine" id="tiers-foot"></p>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table-wrap"><table id="table-tiers"><thead><tr><th scope="col">Group</th><th scope="col" class="num">Entries per station</th><th scope="col" class="num">Complaints</th><th scope="col" class="num">Per million</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+
     <section aria-labelledby="about-h" class="limits">
-      <h2 id="about-h">What this page can and can't tell you</h2>
-      <dl>
-        <dt>What is counted</dt>
-        <dd>Major felony complaints taken by NYPD Transit Police and matched to an MTA station complex, by the month they were reported. These are provisional and can change. They are not the official annual totals on the <a href="./">home page</a>.</dd>
-        <dt>Lines</dt>
-        <dd>A line's figures are complaints reported at stations the line serves. They do not show that anything happened on that line's trains. A station served by several lines appears under each of them, but only once in any combined selection.</dd>
-        <dt>What an entry is</dt>
-        <dd>One entry is one swipe or tap into a subway station with OMNY or MetroCard, as counted by the MTA. Entries count trips, not people: a rider who goes to work and back makes two entries. A free transfer from a bus counts as an entry. Changing trains inside the subway does not. People who enter without paying are not counted, so rates can read a little high where that is common.</dd>
-        <dt>Rates</dt>
-        <dd>Complaints divided by MTA station entries for the same months, times one million. Entries count people entering a station, not people passing through it, so stations where many riders transfer can look higher than the risk riders actually face there.</dd>
-        <dt>Missing data</dt>
-        <dd>A blank means the figure is unknown or not matched. It is never treated as zero, and those stations are left out of rankings and counted below each chart.</dd>
-        <dt>Coverage</dt>
-        <dd id="coverage-text">Some complaints cannot be matched to a station complex.</dd>
-      </dl>
+      <details class="fold">
+        <summary><h2 id="about-h">What this page can and can't tell you</h2></summary>
+        <dl>
+          <dt>What is counted</dt>
+          <dd>Major felony complaints taken by NYPD Transit Police and matched to an MTA station complex, by the month they were reported. These are provisional and can change. They are not the official annual totals on the <a href="./">home page</a>.</dd>
+          <dt>Lines</dt>
+          <dd>A line's figures are complaints reported at stations the line serves. They do not show that anything happened on that line's trains. A station served by several lines appears under each of them, but only once in any combined selection.</dd>
+          <dt>What an entry is</dt>
+          <dd>One entry is one swipe or tap into a subway station with OMNY or MetroCard, as counted by the MTA. Entries count trips, not people: a rider who goes to work and back makes two entries. A free transfer from a bus counts as an entry. Changing trains inside the subway does not. People who enter without paying are not counted, so rates can read a little high where that is common.</dd>
+          <dt>Rates</dt>
+          <dd>Complaints divided by MTA station entries for the same months, times one million. Entries count people entering a station, not people passing through it, so stations where many riders transfer can look higher than the risk riders actually face there.</dd>
+          <dt>Missing data</dt>
+          <dd>A blank means the figure is unknown or not matched. It is never treated as zero, and those stations are left out of rankings and counted below each chart.</dd>
+          <dt>Coverage</dt>
+          <dd id="coverage-text">Some complaints cannot be matched to a station complex.</dd>
+        </dl>
+      </details>
     </section>
   </div>
 </main>

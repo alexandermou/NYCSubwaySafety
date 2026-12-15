@@ -60,6 +60,8 @@
     el("annual-period").textContent = rollingView ? "· last 12 months (" + cur.year + ") vs the 12 months before (" + prev.year + ")"
       : prev ? "· " + prev.year + " to " + cur.year : "· " + cur.year;
 
+    releaseNote(rollingView ? cur.end : null);
+
     var unitTxt = rollingView ? "in the last 12 months" : "in " + cur.year;
     var prevTxt = rollingView ? "the 12 months before" : prev && prev.year;
     var tiles = [
@@ -133,7 +135,21 @@
       var r = { year: label(ms), major: sum(ms, "all_major"), robberies: sum(ms, "robbery"), murders: sum(ms, "murder"), trips: trips(ms) };
       r.rate = r.major * 1e6 / r.trips; return r;
     }
-    return [row(win(shiftMonth(end, -12))), row(win(end))];
+    var out = [row(win(shiftMonth(end, -12))), row(win(end))];
+    out[1].end = end;
+    return out;
+  }
+
+  // NYPD posts complaint data once a quarter, a few weeks after the quarter ends.
+  // The next quarter is the three months after the data's last month; it usually lands about two months after that.
+  function releaseNote(end) {
+    var p = el("release-note");
+    if (!end) { p.hidden = true; return; }
+    var next = [1, 2, 3].map(function (k) { return parseMonth(shiftMonth(end, k)); });
+    var due = parseMonth(shiftMonth(end, 5));
+    p.textContent = "NYPD releases new complaint data every three months. These figures run through " + fmtMonthLong(parseMonth(end)) +
+      ". " + d3.utcFormat("%B")(next[0]) + " to " + fmtMonthLong(next[2]) + " should arrive around " + fmtMonthLong(due) + ".";
+    p.hidden = false;
   }
 
   function annualFailed() {

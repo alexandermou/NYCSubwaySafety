@@ -18,29 +18,16 @@
 <main id="main">
   <section aria-labelledby="annual-h">
     <h2 id="annual-h">What changed <span class="period" id="annual-period"></span></h2>
+    <p class="sub" id="release-note" hidden></p>
     <div class="tiles" id="tiles" role="list"></div>
-    <p class="note" id="annual-note"></p>
+    <details class="more"><summary>Sources and official totals</summary><p class="note" id="annual-note"></p></details>
   </section>
 
-  <section aria-labelledby="limits-h" class="limits">
-    <h2 id="limits-h">What these numbers count, and what they don't</h2>
-    <dl>
-      <dt>Complaints are reports, not convictions</dt>
-      <dd>A complaint is a crime reported to police and classified by the NYPD when it is reported. Most complaints never lead to an arrest, the classification can change after investigation, and public data does not link subway complaints to court outcomes.</dd>
-      <dt>Major felonies</dt>
-      <dd>The NYPD's seven major felony categories reported in the subway: murder, rape, robbery, felony assault, burglary, grand larceny and grand larceny of a motor vehicle. Robberies and murders are part of this total, not added to it.</dd>
-      <dt>Per million entries</dt>
-      <dd>Major felonies divided by subway entries in the same 12 months, times one million.</dd>
-      <dt>What an entry is</dt>
-      <dd>One entry is one swipe or tap into a subway station with OMNY or MetroCard, as counted by the MTA. Entries count trips, not people: a rider who goes to work and back makes two entries. A free transfer from a bus counts as an entry. Changing trains inside the subway does not. People who enter without paying are not counted, so rates can read a little high where that is common.</dd>
-      <dt>Limits</dt>
-      <dd>These are crimes reported to police, not all crimes that happen. A change in reported crime alone cannot show that a policy worked or failed. A system-wide rate does not describe the risk at any one station or for any one rider. Fare evasion is not included.</dd>
-    </dl>
-  </section>
 
   <section aria-labelledby="monthly-h">
     <h2 id="monthly-h">Recent months <span class="badge">Provisional</span></h2>
-    <p class="sub">Major felony complaints taken by NYPD Transit Police, by the month they were reported. These come from NYC Open Data and are checked weekly. They can change after investigation and won't add up exactly to the official yearly totals above.</p>
+    <p class="sub">Major felony complaints taken by NYPD Transit Police, by the month they were reported.</p>
+    <details class="more"><summary>About these numbers</summary><p class="sub">These come from NYC Open Data and are checked weekly. They can change after investigation and won't add up exactly to the official yearly totals above.</p></details>
     <div id="monthly-status" class="status" role="status"></div>
     <figure class="chart" id="monthly-figure" hidden>
       <div class="plot" id="monthly-plot"></div>
@@ -56,7 +43,8 @@
 
   <section aria-labelledby="arrests-h">
     <h2 id="arrests-h">Arrests by subway police <span class="badge">Provisional</span></h2>
-    <p class="sub">Arrests made by NYPD Transit Police, by the year of arrest. Arrests are not solved cases: an arrest can follow a complaint from an earlier month, one arrest can cover several complaints, and many arrests come from police activity with no complaint at all. Theft-of-services arrests are shown as a stand-in for fare evasion. Most are for fare evasion, but the category is broader. Public data doesn't say how these cases ended in court, so no outcomes are shown here.</p>
+    <p class="sub">Arrests made by NYPD Transit Police, by the year of arrest.</p>
+    <details class="more"><summary>About these numbers</summary><p class="sub">Arrests are not solved cases: an arrest can follow a complaint from an earlier month, one arrest can cover several complaints, and many arrests come from police activity with no complaint at all. Theft-of-services arrests are shown as a stand-in for fare evasion. Most are for fare evasion, but the category is broader. Public data doesn't say how these cases ended in court, so no outcomes are shown here.</p></details>
     <div id="arrests-status" class="status" role="status">Loading arrest figures…</div>
     <figure class="chart" id="arrests-figure" hidden>
       <div class="chart-controls">
@@ -73,20 +61,46 @@
     </figure>
   </section>
 
-  <section aria-labelledby="sources-h">
-    <h2 id="sources-h">Where the numbers come from</h2>
+  <section aria-labelledby="more-h">
+    <h2 id="more-h">More views</h2>
     <ul class="sources">
       <li><a href="explorer.html">Explore by station and line</a> (provisional complaints, with rates where ridership is matched).</li>
       <li><a href="summary.html">The last 12 months at a glance</a>: one image you can download and share.</li>
       <li><a href="patterns.html">When complaints happen</a>: by hour of day, day of week and month, with rates per million entries.</li>
       <li><a href="methodology.html">How we calculate everything</a>, in plain language.</li>
-      <li>Crime totals: <a href="https://www.nyc.gov/site/nypd/news/PR001/nypd-safest-year-ever-gun-violence-fewest-shooting-incidents-shooting-victims">NYPD year-end release</a> (January 6, 2026).</li>
-      <li>Ridership: <a href="https://www.mta.info/agency/new-york-city-transit/ridership/2025">MTA annual subway ridership</a>.</li>
-      <li>Monthly complaints: NYPD complaint data, <a href="https://data.cityofnewyork.us/d/qgea-i56i">historic</a> and <a href="https://data.cityofnewyork.us/d/5uac-w243">current year</a>, on NYC Open Data.</li>
-      <li>Arrests: NYPD arrest data, <a href="https://data.cityofnewyork.us/d/8h9b-rp9u">historic</a> and <a href="https://data.cityofnewyork.us/d/uip8-fykc">current year</a>, Transit jurisdiction only, counted by month with no personal details.</li>
-      <li>Download the data: <a href="annual.csv" download>annual figures (CSV)</a>, <a href="annual.sources.json">source details (JSON)</a>, <a href="monthly.csv" download>monthly complaints (CSV)</a>, <a href="transit_arrests_monthly.csv" download>monthly arrests (CSV)</a>.</li>
-      <li><a href="https://github.com/alexandermou/NYCSubwaySafety/blob/main/docs/validation.md">Independent validation notes</a>, including how the open data compares with official totals.</li>
     </ul>
+  </section>
+
+  <section aria-labelledby="limits-h" class="limits">
+    <details class="fold">
+      <summary><h2 id="limits-h">What these numbers count, and what they don't</h2></summary>
+      <dl>
+        <dt>Complaints are reports, not convictions</dt>
+        <dd>A complaint is a crime reported to police and classified by the NYPD when it is reported. Most complaints never lead to an arrest, the classification can change after investigation, and public data does not link subway complaints to court outcomes.</dd>
+        <dt>Major felonies</dt>
+        <dd>The NYPD's seven major felony categories reported in the subway: murder, rape, robbery, felony assault, burglary, grand larceny and grand larceny of a motor vehicle. Robberies and murders are part of this total, not added to it.</dd>
+        <dt>Per million entries</dt>
+        <dd>Major felonies divided by subway entries in the same 12 months, times one million.</dd>
+        <dt>What an entry is</dt>
+        <dd>One entry is one swipe or tap into a subway station with OMNY or MetroCard, as counted by the MTA. Entries count trips, not people: a rider who goes to work and back makes two entries. A free transfer from a bus counts as an entry. Changing trains inside the subway does not. People who enter without paying are not counted, so rates can read a little high where that is common.</dd>
+        <dt>Limits</dt>
+        <dd>These are crimes reported to police, not all crimes that happen. A change in reported crime alone cannot show that a policy worked or failed. A system-wide rate does not describe the risk at any one station or for any one rider. Fare evasion is not included.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section aria-labelledby="sources-h">
+    <details class="fold">
+      <summary><h2 id="sources-h">Where the numbers come from</h2></summary>
+      <ul class="sources">
+        <li>Crime totals: <a href="https://www.nyc.gov/site/nypd/news/PR001/nypd-safest-year-ever-gun-violence-fewest-shooting-incidents-shooting-victims">NYPD year-end release</a> (January 6, 2026).</li>
+        <li>Ridership: <a href="https://www.mta.info/agency/new-york-city-transit/ridership/2025">MTA annual subway ridership</a>.</li>
+        <li>Monthly complaints: NYPD complaint data, <a href="https://data.cityofnewyork.us/d/qgea-i56i">historic</a> and <a href="https://data.cityofnewyork.us/d/5uac-w243">current year</a>, on NYC Open Data.</li>
+        <li>Arrests: NYPD arrest data, <a href="https://data.cityofnewyork.us/d/8h9b-rp9u">historic</a> and <a href="https://data.cityofnewyork.us/d/uip8-fykc">current year</a>, Transit jurisdiction only, counted by month with no personal details.</li>
+        <li>Download the data: <a href="annual.csv" download>annual figures (CSV)</a>, <a href="annual.sources.json">source details (JSON)</a>, <a href="monthly.csv" download>monthly complaints (CSV)</a>, <a href="transit_arrests_monthly.csv" download>monthly arrests (CSV)</a>.</li>
+        <li><a href="https://github.com/alexandermou/NYCSubwaySafety/blob/main/docs/validation.md">Independent validation notes</a>, including how the open data compares with official totals.</li>
+      </ul>
+    </details>
   </section>
 </main>
 

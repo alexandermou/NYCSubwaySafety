@@ -143,6 +143,10 @@ footer.site { margin-top: 3rem; padding-top: 1.25rem; padding-bottom: 2.5rem; bo
 .fine { font-size: .85rem; color: var(--text-secondary); }
 .stop.on { fill: var(--series-1); fill-opacity: .72; stroke: var(--surface-1); stroke-width: 1; cursor: pointer; }
 .stop.off { fill: var(--muted, #b9c3c9); fill-opacity: .55; cursor: pointer; }
+.heat path { fill: var(--series-2); stroke: none; }
+.stop.heat-on.on { fill: var(--text-primary); fill-opacity: .55; stroke: none; }
+.stop.heat-on.off { fill-opacity: .35; }
+@media (forced-colors: active) { .heat { display: none; } }
 .stop.unknown { fill: none; stroke: var(--text-secondary); stroke-width: 1.2; }
 .ring { fill: none; stroke: var(--text-primary); stroke-width: 2; pointer-events: none; }
 .station-name { font-size: 1.25rem; font-weight: 650; margin: .25rem 0 0; }
@@ -238,3 +242,15 @@ html.force-light {
 }
 .controls label { max-width: 100%; }
 .controls select { max-width: 100%; text-overflow: ellipsis; }
+
+/* Static notes fold away so the charts come first (Alex, 2026-12-15: built for repeat visits). */
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary h2 { margin: 0; font-size: 1.1rem; }
+details.fold > summary::after { content: "Show"; margin-left: auto; font-size: .85rem; color: var(--link); white-space: nowrap; }
+details.fold[open] > summary::after { content: "Hide"; }
+details.fold > summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+details.more > summary { cursor: pointer; font-size: .9rem; color: var(--link); min-height: 32px; }
+.tier .tick-label { fill: var(--text-secondary); font-size: 12px; }
+.tier .bar-value { fill: var(--text-primary); font-size: 13px; font-weight: 600; }
+#tiers .axis-line { stroke: var(--rule); }

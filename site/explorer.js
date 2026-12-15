@@ -53,7 +53,7 @@
     if (S.metric !== "rate") p.set("metric", S.metric);
     if (S.offense !== "all_major") p.set("offense", S.offense);
     if (S.period !== 12) p.set("period", S.period);
-    if (S.scope !== "top75") p.set("stations", S.scope);
+    if (S.scope !== "top75" && S.metric === "rate") p.set("stations", S.scope);
     history.replaceState(null, "", p.toString() ? "#" + p.toString() : location.pathname + location.search);
   }
 
@@ -153,7 +153,9 @@
     return { ids: new Set(keep.map(function (st) { return st.s.id; })), cutoff: cutoff, eligible: keep.length,
              known: known.length, missing: all.length - known.length };
   }
-  function inScope(st) { return S.scope === "all" || (cache.B && cache.B.ids.has(st.s.id)); }
+  // Busiest 75% applies only to per million entries; counts always rank all stations (Alex, 2026-12-15).
+  function scopeOn() { return S.metric === "rate" && S.scope === "top75"; }
+  function inScope(st) { return !scopeOn() || (cache.B && cache.B.ids.has(st.s.id)); }
 
   function inSelection(s) {
     if (!S.lines.size) return true;
@@ -212,6 +214,7 @@
     ["metric", "offense", "period", "scope"].forEach(function (id) {
       el(id).addEventListener("change", function () { S[id] = id === "period" ? +this.value : this.value; update(); });
     });
+    el("heat").addEventListener("change", update);
 
     var dl = el("station-names");
     Array.from(D.stations.values()).sort(function (a, b) { return d3.ascending(a.name, b.name); }).forEach(function (s) {
@@ -244,7 +247,8 @@
     el("clear-lines").hidden = !S.lines.size;
 
     var all = Array.from(D.stations.values()).map(stationStats);
-    var B = S.scope === "top75" ? busiest(all) : null;
+    el("scope-label").hidden = S.metric !== "rate";
+    var B = scopeOn() ? busiest(all) : null;
     cache.B = B;
     var sel = all.filter(function (st) { return inSelection(st.s) && inScope(st); });
     var R = rankList(sel, value);
@@ -271,6 +275,7 @@
     renderMap(all);
     renderStationRanking(R, sel.length);
     renderLineRanking(LR);
+    renderTiers(all);
     renderStation(all);
   }
 
@@ -294,7 +299,8 @@
     d3.select(host).selectAll("*").remove();
     var noLoc = all.length - pts.length;
     el("map-sub").textContent = (S.lines.size ? "Highlighted: stations served by the selected lines. " : "") +
-      "Dot size shows " + offensePhrase(false) + " in the period." + (noLoc ? " " + noLoc + " stations have no location and are not on the map." : "");
+      (el("heat").checked ? "Heat map of " + offensePhrase(false) + " in the period: the stronger the color, the more complaints nearby. Each dot is a station." :
+        "Dot size shows " + offensePhrase(false) + " in the period.") + (noLoc ? " " + noLoc + " stations have no location and are not on the map." : "");
     if (!pts.length) return;
     var proj = d3.geoMercator().fitExtent([[12, 12], [width - 12, height - 12]], {
       type: "MultiPoint", coordinates: pts.map(function (st) { return [st.s.lon, st.s.lat]; })
@@ -303,19 +309,33 @@
     var r = d3.scaleSqrt().domain([0, maxC]).range([2, Math.max(9, width / 40)]);
     var svg = d3.select(host).append("svg").attr("viewBox", [0, 0, width, height])
       .attr("role", "img").attr("aria-label", "Map of " + pts.length + " station complexes. Use the station ranking table for exact values.");
+    // Heat layer: kernel density of complaint counts, weighted by each station's count.
+    // When lines are picked, only their stations feed it.
+    var heatPts = pts.filter(function (st) { return st.count > 0 && (!S.lines.size || inSelection(st.s)); });
+    var heatOn = el("heat").checked;
+    if (heatOn && heatPts.length) {
+      var dens = d3.contourDensity()
+        .x(function (st) { return proj([st.s.lon, st.s.lat])[0]; })
+        .y(function (st) { return proj([st.s.lon, st.s.lat])[1]; })
+        .weight(function (st) { return st.count; })
+        .size([width, height]).cellSize(2).bandwidth(Math.max(10, width / 28)).thresholds(10)(heatPts);
+      var heatOpacity = d3.scaleLinear().domain([0, dens.length - 1]).range([0.12, 0.85]);
+      svg.append("g").attr("class", "heat").attr("aria-hidden", "true").selectAll("path").data(dens).join("path")
+        .attr("d", d3.geoPath()).attr("fill-opacity", function (d, i) { return heatOpacity(i); });
+    }
     var order = pts.slice().sort(function (a, b) { return (inSelection(a.s) - inSelection(b.s)) || ((b.count || 0) - (a.count || 0)); });
     svg.append("g").selectAll("circle").data(order).join("circle")
-      .attr("class", function (st) { return "stop" + (inSelection(st.s) ? " on" : " off") + (st.count == null ? " unknown" : "") + (st.s.id === S.station ? " selected" : ""); })
+      .attr("class", function (st) { return "stop" + (heatOn ? " heat-on" : "") + (inSelection(st.s) ? " on" : " off") + (st.count == null ? " unknown" : "") + (st.s.id === S.station ? " selected" : ""); })
       .attr("cx", function (st) { return proj([st.s.lon, st.s.lat])[0]; })
       .attr("cy", function (st) { return proj([st.s.lon, st.s.lat])[1]; })
-      .attr("r", function (st) { return st.count == null ? 3.5 : r(st.count); })
+      .attr("r", function (st) { return heatOn ? 2.5 : st.count == null ? 3.5 : r(st.count); })
       .on("pointerenter pointermove", function (ev, st) { showTip(stationTip(st), ev.clientX, ev.clientY); })
       .on("pointerleave", hideTip)
       .on("click", function (ev, st) { S.station = st.s.id; update(); });
     var selSt = pts.find(function (st) { return st.s.id === S.station; });
     if (selSt) {
       var p = proj([selSt.s.lon, selSt.s.lat]);
-      svg.append("circle").attr("class", "ring").attr("cx", p[0]).attr("cy", p[1]).attr("r", (selSt.count == null ? 3.5 : r(selSt.count)) + 4);
+      svg.append("circle").attr("class", "ring").attr("cx", p[0]).attr("cy", p[1]).attr("r", (heatOn ? 2.5 : selSt.count == null ? 3.5 : r(selSt.count)) + 4);
     }
     host.onkeydown = function (e) {
       var list = cache.R.ranked; if (!list.length) return;
@@ -415,6 +435,71 @@
     tr.append("td").attr("class", "num").text(function (st) { return st.entries == null ? "Unknown" : fmtInt(st.entries); });
     tr.append("td").attr("class", "num").text(function (st) { return st.rate == null ? "–" : fmtRate(st.rate) + (st.unstable ? "†" : ""); });
     tr.append("td").attr("class", "num").text(function (st) { return st.change == null ? "–" : fmtSigned(st.change); });
+  }
+
+  // Ridership tiers: every station with full ridership and a known count for the period, split into five
+  // equal-sized groups by entries. Systemwide, so line and busiest-75% choices don't change it.
+  var TIER_MIN = 20;   // complaints a tier needs before its rate is shown
+  var TIER_NAMES = ["Quietest fifth", "Second", "Middle", "Fourth", "Busiest fifth"];
+  function tierStats(all) {
+    var known = all.filter(function (st) { return st.entries > 0 && st.count != null; })
+      .sort(function (a, b) { return a.entries - b.entries; });
+    if (known.length < 25) return [];
+    return TIER_NAMES.map(function (name, i) {
+      var g = known.slice(Math.floor(i * known.length / 5), Math.floor((i + 1) * known.length / 5));
+      var c = d3.sum(g, function (st) { return st.count; }), e = d3.sum(g, function (st) { return st.entries; });
+      return { name: name, stations: g.length, count: c, entries: e, lo: g[0].entries, hi: g[g.length - 1].entries,
+               rate: c >= TIER_MIN ? c * 1e6 / e : null };
+    });
+  }
+  function renderTiers(all) {
+    var T = tierStats(all), host = el("tiers");
+    d3.select(host).selectAll("*").remove();
+    var shown = T.filter(function (t) { return t.rate != null; });
+    var first = T[0], last = T[T.length - 1];
+    el("tiers-sub").textContent = !T.length ? "Ridership isn't available for this period." :
+      first.rate != null && last.rate != null
+        ? offensePhrase(true) + " per million entries: " + fmtRate(first.rate) + " at the quietest fifth of stations and " + fmtRate(last.rate) + " at the busiest fifth."
+        : offensePhrase(true) + " per million entries, by how busy the station is.";
+    el("tiers-foot").textContent = T.length ? "Each group has about " + fmtInt(T[0].stations) + " of the " + fmtInt(d3.sum(T, function (t) { return t.stations; })) +
+      " stations with full ridership for the period, ranked by entries. It covers all lines, whatever lines you picked above." +
+      (shown.length < T.length ? " A group with fewer than " + TIER_MIN + " complaints shows no rate." : "") : "";
+    var tb = d3.select("#table-tiers tbody"); tb.selectAll("tr").remove();
+    var tr = tb.selectAll("tr").data(T).join("tr");
+    tr.append("td").text(function (t) { return t.name; });
+    tr.append("td").attr("class", "num").text(function (t) { return fmtInt(t.lo) + " to " + fmtInt(t.hi); });
+    tr.append("td").attr("class", "num").text(function (t) { return fmtInt(t.count); });
+    tr.append("td").attr("class", "num").text(function (t) { return t.rate == null ? "–" : fmtRate(t.rate); });
+    if (!T.length) return;
+    var width = Math.max(280, host.clientWidth), height = 230, m = { top: 22, right: 6, bottom: 40, left: 6 };
+    var x = d3.scaleBand().domain(T.map(function (t) { return t.name; })).range([m.left, width - m.right]).paddingInner(0.28).paddingOuter(0.1);
+    var y = d3.scaleLinear().domain([0, d3.max(shown, function (t) { return t.rate; }) || 1]).range([height - m.bottom, m.top]);
+    var svg = d3.select(host).append("svg").attr("viewBox", [0, 0, width, height]).attr("role", "img")
+      .attr("aria-label", "Bar chart of " + offensePhrase(false) + " per million entries for five groups of stations, quietest to busiest: " +
+        T.map(function (t) { return t.name + " " + (t.rate == null ? "not shown" : fmtRate(t.rate)); }).join(", ") + ".");
+    svg.append("line").attr("class", "axis-line").attr("x1", m.left).attr("x2", width - m.right).attr("y1", y(0)).attr("y2", y(0));
+    var g = svg.selectAll("g.tier").data(T).join("g").attr("class", "tier");
+    g.filter(function (t) { return t.rate != null; }).append("path").attr("class", "bar-mark")
+      .attr("d", function (t) {
+        var x0 = x(t.name), w = x.bandwidth(), y0 = y(0), y1 = y(t.rate), r = Math.min(4, w / 2, y0 - y1);
+        return "M" + x0 + "," + y0 + "V" + (y1 + r) + "Q" + x0 + "," + y1 + " " + (x0 + r) + "," + y1 + "H" + (x0 + w - r) + "Q" + (x0 + w) + "," + y1 + " " + (x0 + w) + "," + (y1 + r) + "V" + y0 + "Z";
+      });
+    g.append("text").attr("class", "bar-value").attr("text-anchor", "middle")
+      .attr("x", function (t) { return x(t.name) + x.bandwidth() / 2; })
+      .attr("y", function (t) { return (t.rate == null ? y(0) : y(t.rate)) - 6; })
+      .text(function (t) { return t.rate == null ? "too few" : fmtRate(t.rate); });
+    var lab = g.append("text").attr("class", "tick-label").attr("text-anchor", "middle").attr("x", function (t) { return x(t.name) + x.bandwidth() / 2; });
+    lab.append("tspan").attr("y", height - m.bottom + 16).text(function (t, i) { return i === 0 ? "Quietest" : i === 4 ? "Busiest" : ""; });
+    lab.append("tspan").attr("x", function (t) { return x(t.name) + x.bandwidth() / 2; }).attr("y", height - m.bottom + 32)
+      .text(function (t, i) { return i === 0 || i === 4 ? "fifth" : t.name; });
+    g.append("rect").attr("class", "hit").attr("x", function (t) { return x(t.name); }).attr("width", x.bandwidth()).attr("y", m.top).attr("height", height - m.top - m.bottom)
+      .attr("fill", "transparent")
+      .on("pointerenter pointermove", function (ev, t) { showTip(tierTip(t), ev.clientX, ev.clientY); }).on("pointerleave", hideTip);
+  }
+  function tierTip(t) {
+    return [t.name + " of stations", fmtInt(t.stations) + " stations, " + fmtInt(t.lo) + " to " + fmtInt(t.hi) + " entries each",
+      "Complaints: " + fmtInt(t.count), "Entries: " + fmtInt(t.entries),
+      "Per million entries: " + (t.rate == null ? "not shown (fewer than " + TIER_MIN + " complaints)" : fmtRate(t.rate))];
   }
 
   function renderLineRanking(LR) {
