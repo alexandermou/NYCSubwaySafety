@@ -35,7 +35,7 @@
   function checkMonth(m) { if (!/^\d{4}-\d{2}$/.test(m)) throw new Error("Bad month: " + m); return m; }
 
   // ---------- State ----------
-  var S = { lines: new Set(), station: null, metric: "count", offense: "all_major", period: 12, order: "desc", scope: "top75" }; // rankings always run highest first (Alex, 2026-12-15)
+  var S = { lines: new Set(), station: null, metric: "rate", offense: "all_major", period: 12, order: "desc", scope: "top75" }; // rankings always run highest first (Alex, 2026-12-15)
   var BUSIEST_SHARE = 0.75; // issue #43: "Busiest 75% by entries" keeps the top ceil(0.75 × N) complexes, ties included
   function readHash() {
     var p = new URLSearchParams(location.hash.slice(1));
@@ -50,7 +50,7 @@
     var p = new URLSearchParams();
     if (S.lines.size) p.set("lines", Array.from(S.lines).join(","));
     if (S.station) p.set("station", S.station);
-    if (S.metric !== "count") p.set("metric", S.metric);
+    if (S.metric !== "rate") p.set("metric", S.metric);
     if (S.offense !== "all_major") p.set("offense", S.offense);
     if (S.period !== 12) p.set("period", S.period);
     if (S.scope !== "top75") p.set("stations", S.scope);
