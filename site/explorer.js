@@ -35,7 +35,7 @@
   function checkMonth(m) { if (!/^\d{4}-\d{2}$/.test(m)) throw new Error("Bad month: " + m); return m; }
 
   // ---------- State ----------
-  var S = { lines: new Set(), station: null, metric: "count", offense: "all_major", period: 12, order: "desc", scope: "all" };
+  var S = { lines: new Set(), station: null, metric: "count", offense: "all_major", period: 12, order: "desc", scope: "top75" }; // rankings always run highest first (Alex, 2026-12-15)
   var BUSIEST_SHARE = 0.75; // issue #43: "Busiest 75% by entries" keeps the top ceil(0.75 × N) complexes, ties included
   function readHash() {
     var p = new URLSearchParams(location.hash.slice(1));
@@ -44,8 +44,7 @@
     if (METRICS[p.get("metric")]) S.metric = p.get("metric");
     if (p.get("offense")) S.offense = p.get("offense");
     if (["1", "3", "12"].indexOf(p.get("period")) >= 0) S.period = +p.get("period");
-    if (p.get("order") === "asc") S.order = "asc";
-    if (p.get("stations") === "top75") S.scope = "top75";
+    if (p.get("stations") === "all") S.scope = "all";
   }
   function writeHash() {
     var p = new URLSearchParams();
@@ -54,8 +53,7 @@
     if (S.metric !== "count") p.set("metric", S.metric);
     if (S.offense !== "all_major") p.set("offense", S.offense);
     if (S.period !== 12) p.set("period", S.period);
-    if (S.order !== "desc") p.set("order", S.order);
-    if (S.scope !== "all") p.set("stations", S.scope);
+    if (S.scope !== "top75") p.set("stations", S.scope);
     history.replaceState(null, "", p.toString() ? "#" + p.toString() : location.pathname + location.search);
   }
 
@@ -210,8 +208,8 @@
       var o = document.createElement("option"); o.value = k; o.textContent = OFFENSES[k]; off.appendChild(o);
     });
     if (!D.offenses.has(S.offense)) S.offense = "all_major";
-    off.value = S.offense; el("metric").value = S.metric; el("period").value = String(S.period); el("order").value = S.order; el("scope").value = S.scope;
-    ["metric", "offense", "period", "order", "scope"].forEach(function (id) {
+    off.value = S.offense; el("metric").value = S.metric; el("period").value = String(S.period); el("scope").value = S.scope;
+    ["metric", "offense", "period", "scope"].forEach(function (id) {
       el(id).addEventListener("change", function () { S[id] = id === "period" ? +this.value : this.value; update(); });
     });
 
