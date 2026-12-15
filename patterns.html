@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When complaints happen · NYC Subway Safety</title>
 <meta name="description" content="NYPD Transit Police complaints by hour, day of week and month, by offense. Aggregate counts only.">
-<link rel="stylesheet" href="styles.css?v=b9dcbcd">
+<link rel="stylesheet" href="styles.css?v=d942add">
 </head>
 <body class="patterns">
 <a class="skip" href="#main">Skip to content</a>
@@ -31,6 +31,12 @@
       </label>
     </form>
     <p class="period-note" id="period-note"></p>
+    <div class="share-row">
+      <button type="button" id="download">Download image</button>
+      <button type="button" id="share">Share link</button>
+      <span class="fine" id="share-status" role="status"></span>
+    </div>
+    <p class="fine">The image shows the offense and measure selected above. The exact numbers are in the tables under each chart.</p>
 
     <section aria-labelledby="grid-h">
       <h2 id="grid-h">Hour and day of week</h2>
@@ -104,7 +110,8 @@
 </footer>
 
 <div class="tooltip" id="tooltip" role="presentation" hidden></div>
-<script src="vendor/d3.v7.9.2.min.js?v=b9dcbcd"></script>
-<script src="patterns.js?v=b9dcbcd"></script>
+<script src="vendor/d3.v7.9.2.min.js?v=d942add"></script>
+<script src="share-card.js?v=d942add"></script>
+<script src="patterns.js?v=d942add"></script>
 </body>
 </html>
