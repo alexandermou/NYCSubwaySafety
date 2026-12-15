@@ -5,6 +5,7 @@ Writes into OUT_DIR:
   station_complaints.csv  month,complex_id,offense,complaints   (0 = none matched to that complex)
   station_coverage.csv    month,matched,unmatched,system_total
   station_entries.csv     month,complex_id,entries   (blank = no ridership rows that month)
+  system_offenses.csv     month,offense,complaints   (all Transit Police complaints, matched or not)
 
 Transit Police major felonies by report month since 2024-01, historic data first and
 the current-year source only after the historic data ends. Each report location is
@@ -92,6 +93,20 @@ def build(rows, last_day, cx, assign):
     return complaints, coverage
 
 
+def system_offenses(rows, last_day):
+    """All Transit Police major felony complaints by complete report month and offense, whether or
+    not they match a station (murders and rapes never do). Zeros are written explicitly."""
+    months = list(complete_months(last_day))
+    keep, c = set(months), Counter()
+    for g in rows:
+        month = g["m"][:7]
+        if month in keep:
+            n = int(g["n"])
+            c[month, OFFENSES[int(float(g["ky_cd"]))]] += n
+            c[month, "all_major"] += n
+    return [(m, o, c[m, o]) for m in months for o in ["all_major"] + sorted(OFFENSES.values())]
+
+
 def reconcile(coverage, monthly, tolerance=0.01):
     """Months where system_total differs from monthly.csv (same filter, by report month)
     by more than the tolerance, or is missing there. Months after the last month in
@@ -156,6 +171,10 @@ def main(out):
     write(out / "stations.csv", ["complex_id", "name", "borough", "lat", "lon", "routes"], stations(cx))
     write(out / "station_complaints.csv", ["month", "complex_id", "offense", "complaints"], complaints)
     write(out / "station_coverage.csv", ["month", "matched", "unmatched", "system_total"], coverage)
+    sysoff = system_offenses(rows, last_day)
+    if any(o == "all_major" and n != dict(((r[0], r[3]) for r in coverage))[m] for m, o, n in sysoff):
+        raise ValueError("system_offenses all_major does not match station_coverage system_total")
+    write(out / "system_offenses.csv", ["month", "offense", "complaints"], sysoff)
     ent = entries([r[0] for r in coverage], cx)
     write(out / "station_entries.csv", ["month", "complex_id", "entries"], ent)
     a = sum(r[1] for r in coverage)
