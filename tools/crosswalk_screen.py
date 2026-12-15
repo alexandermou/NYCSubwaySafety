@@ -1,8 +1,10 @@
 """Screen NYPD Transit station names against MTA station complexes (issue #9).
 
-Writes data/crosswalk_candidates.csv: one row per NYPD (borough, station_name)
-with report counts, the complexes nearest to those reports, a spelling score and
-a proposed status for human review. Police coordinates never leave this script:
+Rule: each report location is assigned to the nearest complex, within 800 m, among
+the same-borough complexes whose name matches the NYPD station name (order-insensitive
+segments, common abbreviations). Reviewed overrides in data/crosswalk_overrides.csv
+replace or reject that set. Writes data/crosswalk_candidates.csv, one row per NYPD
+(borough, station_name), for review. Police coordinates never leave this script:
 only complex IDs, names, distance bands and shares are written.
 
 Run in GitHub Actions (data portals are reachable there):
@@ -86,64 +88,89 @@ def police_groups():
 
 
 def band(d):
-    return "<50" if d < 50 else "<150" if d < 150 else "<400" if d < 400 else "400+"
+    return "<50" if d < 50 else "<150" if d < 150 else "<400" if d < 400 else "<800" if d < 800 else "800+"
+
+
+MAX_M = 800  # a name-matched complex farther than this from the report is not accepted
+
+
+def overrides(path="data/crosswalk_overrides.csv"):
+    """Reviewed decisions: borough,nypd_station_name,complex_ids,decision,reason.
+    decision=accept replaces the spelling-matched set; decision=reject assigns nothing."""
+    out = {}
+    if Path(path).is_file():
+        for r in csv.DictReader(open(path, newline="")):
+            ids = {i for i in r["complex_ids"].split(";") if i}
+            out[r["borough"].strip().upper(), " ".join(r["nypd_station_name"].upper().split())] = (r["decision"].strip(), ids, r["reason"])
+    return out
 
 
 def main(out):
     cx = complexes()
-    pairs = defaultdict(lambda: {"n": 0, "nearest": Counter(), "within": Counter(), "dist": Counter(), "nopoint": 0})
+    over = overrides()
+    by_boro = defaultdict(list)
+    for cid, c in cx.items():
+        by_boro[c["borough"]].append(cid)
+    allowed_cache = {}
+
+    def allowed(boro, name):
+        key = (boro, name)
+        if key not in allowed_cache:
+            if key in over:
+                dec, ids, _ = over[key]
+                allowed_cache[key] = (dec, ids if dec == "accept" else set())
+            elif name in PLACEHOLDER or boro not in by_boro:
+                allowed_cache[key] = ("rule", set())
+            else:
+                allowed_cache[key] = ("rule", {cid for cid in by_boro[boro]
+                                               if max(score(name, m) for m in cx[cid]["names"]) == 1.0})
+        return allowed_cache[key]
+
+    pairs = defaultdict(lambda: {"n": 0, "assigned": Counter(), "why": Counter(), "near_un": Counter(), "dist": Counter()})
     for g in police_groups():
         name = " ".join((g.get("station_name") or "").upper().split())
         boro = " ".join((g.get("boro_nm") or "").upper().split())
         n = int(g["n"])
         p = pairs[boro, name]
         p["n"] += n
+        source, ok = allowed(boro, name)
         try:
             y, x = math.radians(float(g["latitude"])), math.radians(float(g["longitude"]))
         except (TypeError, ValueError, KeyError):
-            p["nopoint"] += n
+            p["why"]["no_point"] += n
             continue
-        best = min(((min(meters((y, x), q) for q in c["pts"]), cid) for cid, c in cx.items()))
-        p["nearest"][best[1]] += n
-        p["dist"][band(best[0])] += n
-        for cid, c in cx.items():
-            if min(meters((y, x), q) for q in c["pts"]) <= NEAR_M:
-                p["within"][cid] += n
+        dists = {cid: min(meters((y, x), q) for q in c["pts"]) for cid, c in cx.items()}
+        nearest = min(dists, key=dists.get)
+        if not ok:
+            p["why"]["no_name_match" if source == "rule" else "rejected"] += n
+            p["near_un"][nearest] += n
+            continue
+        best = min(ok, key=lambda c: dists[c])
+        if dists[best] > MAX_M:
+            p["why"]["too_far"] += n
+            p["near_un"][nearest] += n
+            continue
+        p["assigned"][best] += n
+        p["dist"][band(dists[best])] += n
     rows = []
     for (boro, name), p in sorted(pairs.items(), key=lambda kv: -kv[1]["n"]):
-        named = name not in PLACEHOLDER
-        cand = []
-        for cid, c in cx.items():
-            s = max(score(name, m) for m in c["names"]) if named else 0.0
-            if s >= 0.5 or cid in p["nearest"]:
-                cand.append((s, p["nearest"][cid], cid))
-        cand.sort(key=lambda t: (-t[0], -t[1]))
-        same_boro = [t for t in cand if cx[t[2]]["borough"] == boro]
-        top = (same_boro or cand or [(0.0, 0, "")])[0]
-        near_cid, near_n = (p["nearest"].most_common(1) or [("", 0)])[0]
-        located = p["n"] - p["nopoint"]
-        share = round(near_n / located, 2) if located else 0
-        spelled = [t for t in cand if t[0] == 1.0]
-        if not named:
-            status = "placeholder"
-        elif top[0] == 1.0 and top[2] == near_cid and share >= 0.8 and len({t[2] for t in spelled if cx[t[2]]["borough"] == boro}) == 1:
-            status = "proposed"
-        elif top[0] >= 0.5 or share >= 0.8:
-            status = "review"
-        else:
-            status = "unresolved"
+        source, ok = allowed(boro, name)
+        a = sum(p["assigned"].values())
+        share = a / p["n"] if p["n"] else 0
+        un_id = (p["near_un"].most_common(1) or [("", 0)])[0][0]
+        status = ("placeholder" if name in PLACEHOLDER else "reviewed_reject" if source == "reject"
+                  else "matched" if share >= 0.9 else "partial" if share > 0 else "unmatched")
         rows.append({
-            "borough": boro, "nypd_station_name": name, "reports": p["n"], "no_point": p["nopoint"],
-            "spelling_match_id": top[2] if top[0] >= 0.5 else "",
-            "spelling_match_name": " / ".join(sorted(cx[top[2]]["names"])) if top[0] >= 0.5 else "",
-            "spelling_score": top[0],
-            "spelling_matches_same_borough": len({t[2] for t in spelled if cx[t[2]]["borough"] == boro}),
-            "nearest_id": near_cid, "nearest_name": " / ".join(sorted(cx[near_cid]["names"])) if near_cid else "",
-            "nearest_routes": " ".join(sorted(cx[near_cid]["routes"])) if near_cid else "",
-            "nearest_share": share,
-            "dist_bands": " ".join(f"{k}:{v}" for k, v in sorted(p["dist"].items())),
-            "complexes_within_150m": len(p["within"]),
-            "proposed_status": status,
+            "borough": boro, "nypd_station_name": name, "reports": p["n"], "assigned": a,
+            "assigned_complexes": ";".join(f"{c}:{k}" for c, k in p["assigned"].most_common()),
+            "assigned_names": " | ".join(" / ".join(sorted(cx[c]["names"])) for c, _ in p["assigned"].most_common(3)),
+            "assigned_dist_bands": " ".join(f"{k}:{v}" for k, v in sorted(p["dist"].items())),
+            "name_matched_ids": ";".join(sorted(ok)), "source": source,
+            "unassigned_reasons": " ".join(f"{k}:{v}" for k, v in sorted(p["why"].items())),
+            "unassigned_nearest_id": un_id,
+            "unassigned_nearest_name": " / ".join(sorted(cx[un_id]["names"])) if un_id else "",
+            "unassigned_nearest_routes": " ".join(sorted(cx[un_id]["routes"])) if un_id else "",
+            "status": status,
         })
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", newline="") as f:
@@ -151,11 +178,12 @@ def main(out):
         w.writeheader()
         w.writerows(rows)
     total = sum(r["reports"] for r in rows)
+    assigned = sum(r["assigned"] for r in rows)
     by = Counter()
     for r in rows:
-        by[r["proposed_status"]] += r["reports"]
-    print(f"::notice::Crosswalk screen {len(rows)} pairs, {total} reports: " +
-          ", ".join(f"{k} {v} ({v / total:.1%})" for k, v in sorted(by.items())))
+        by[r["status"]] += 1
+    print(f"::notice::Crosswalk screen: {assigned}/{total} reports assigned ({assigned / total:.1%}); "
+          f"pairs " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())))
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - 'tools/crosswalk_screen.py'
+      - 'data/crosswalk_overrides.csv'
       - '.github/workflows/crosswalk.yml'
   workflow_dispatch:
 permissions:
