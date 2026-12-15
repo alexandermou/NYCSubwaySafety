@@ -26,7 +26,7 @@ CODES = "101,104,105,106,107,109,110"
 NEAR_M = 150
 PLACEHOLDER = {"", "(NULL)", "NULL", "UNKNOWN", "N/A", "NONE", "(NONE)"}
 ALIASES = {
-    "STREET": "ST", "STS": "ST", "AVENUE": "AV", "AVE": "AV", "AVS": "AV", "BOULEVARD": "BLVD",
+    "STREET": "ST", "STREETS": "ST", "STS": "ST", "AVENUES": "AV", "AVENUE": "AV", "AVE": "AV", "AVS": "AV", "BOULEVARD": "BLVD",
     "ROAD": "RD", "PARKWAY": "PKWY", "SQUARE": "SQ", "PLACE": "PL", "PLAZA": "PLZ",
     "EAST": "E", "WEST": "W", "NORTH": "N", "SOUTH": "S", "HEIGHTS": "HTS", "HTS.": "HTS",
     "TERMINAL": "TERM", "TERMINUS": "TERM", "CENTER": "CTR", "CENTRE": "CTR", "JUNCTION": "JCT",
@@ -49,16 +49,46 @@ def segments(name):
     return out
 
 
+DIRECTIONS = {"E", "W", "N", "S"}
+
+
+def seg_match(x, y):
+    """Segments match if equal, or one contains the other with no extra direction word
+    (so 149 St matches 149 St, but not E 149 St)."""
+    if x == y:
+        return True
+    small, big = (x, y) if len(x) <= len(y) else (y, x)
+    return small <= big and not (big - small) & DIRECTIONS
+
+
+def score_parts(nypd, mta):
+    """Return (all_short_segments_match, number_of_nypd_segments_matched)."""
+    nypd = " ".join(nypd.upper().split())
+    if len(nypd) >= 30:  # NYPD station_name is cut at 30 characters: let the last word be a prefix
+        m = re.search(r"([A-Z0-9]+)\W*$", nypd)
+        if m:
+            full = [w for w in re.findall(r"[A-Z0-9]+", mta.upper()) if w.startswith(m.group(1))]
+            if full:
+                nypd = nypd[:m.start(1)] + full[0]
+    sa, sb = segments(nypd), segments(mta)
+    if not sa or not sb:
+        return False, 0
+    matched = sum(1 for x in sa if any(seg_match(x, y) for y in sb))
+    short_ok = all(any(seg_match(x, y) for y in (sb if len(sa) <= len(sb) else sa))
+                   for x in (sa if len(sa) <= len(sb) else sb))
+    return short_ok, matched
+
+
 def score(a, b):
-    """1.0 when every segment of the shorter name appears in the other; Jaccard otherwise."""
+    """1.0 when every segment of the shorter name matches a segment of the other."""
+    ok, _ = score_parts(a, b)
+    if ok:
+        return 1.0
     sa, sb = segments(a), segments(b)
     if not sa or not sb:
         return 0.0
     ta, tb = frozenset().union(*sa), frozenset().union(*sb)
-    short, long_ = (sa, sb) if len(sa) <= len(sb) else (sb, sa)
-    if all(any(s <= l or l <= s for l in long_) for s in short):
-        return 1.0
-    return min(0.9, round(len(ta & tb) / len(ta | tb), 2))  # same words in different segments is not a match
+    return min(0.9, round(len(ta & tb) / len(ta | tb), 2))  # same words in other segments is not a match
 
 
 def meters(a, b):
@@ -122,8 +152,15 @@ def main(out):
             elif name in PLACEHOLDER or boro not in by_boro:
                 allowed_cache[key] = ("rule", set())
             else:
-                allowed_cache[key] = ("rule", {cid for cid in by_boro[boro]
-                                               if max(score(name, m) for m in cx[cid]["names"]) == 1.0})
+                spec = {}
+                for cid in by_boro[boro]:
+                    parts = [score_parts(name, m) for m in cx[cid]["names"]]
+                    best = max((k for ok_, k in parts if ok_), default=0)
+                    if best:
+                        spec[cid] = best
+                top = max(spec.values(), default=0)
+                # Most specific matches only: 116 St-Columbia University beats other 116 St stations.
+                allowed_cache[key] = ("rule", {c for c, k in spec.items() if k == top})
         return allowed_cache[key]
 
     pairs = defaultdict(lambda: {"n": 0, "assigned": Counter(), "why": Counter(), "near_un": Counter(), "dist": Counter()})
