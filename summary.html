@@ -7,7 +7,7 @@
 <meta name="description" content="One-page summary of NYPD Transit Police major felony complaints by month, station, offense and line, and Transit Police arrests, for the latest 12 months. Aggregate counts only.">
 <meta property="og:title" content="NYC subway crime: the last 12 months at a glance">
 <meta property="og:description" content="Major felony complaints by month, station, offense and line, plus Transit Police arrests. Aggregate counts from NYPD and MTA open data.">
-<link rel="stylesheet" href="styles.css?v=1d99bf6">
+<link rel="stylesheet" href="styles.css?v=495bd75">
 </head>
 <body class="summary">
 <a class="skip" href="#main">Skip to content</a>
@@ -43,19 +43,21 @@
     </section>
 
     <section aria-labelledby="limits-h" class="limits">
-      <h2 id="limits-h">How to read this</h2>
-      <dl>
-        <dt>Complaints are reports, not convictions</dt>
-        <dd>A complaint is a crime reported to police and classified by the NYPD when it is reported. Most complaints never lead to an arrest, and the classification can change after investigation.</dd>
-        <dt>Busy stations have more complaints</dt>
-        <dd>Large hubs see far more riders, so they also see more complaints. The <a href="explorer.html">station explorer</a> shows complaints per million entries for every station.</dd>
-        <dt>Per million entries</dt>
-        <dd>Complaints divided by subway entries at the same stations in the same 12 months, times one million. The station ranking uses the busiest 75% of stations by entries, as the station explorer does, because a few complaints at a quiet station can produce a very high rate. One entry is one swipe or tap into a station; entries count trips, not people.</dd>
-        <dt>Stations and lines</dt>
-        <dd id="coverage-text">Most complaints are matched to a station complex. The rest could not be matched and are counted only in the monthly total. A line's figure is the complaints at stations it serves, so a station on several lines counts under each. Murder and rape complaints have no station in the public data, so they are in the monthly total but not in the station, offense or line charts.</dd>
-        <dt>Arrests</dt>
-        <dd>Arrests made by NYPD Transit Police, counted by month of arrest. An arrest is not a conviction. Theft of services, which is mostly fare evasion, is shown as its own number because it depends heavily on enforcement. Very small counts are withheld by the source feed to protect privacy.</dd>
-      </dl>
+      <details class="fold">
+        <summary><h2 id="limits-h">How to read this</h2></summary>
+        <dl>
+          <dt>Complaints are reports, not convictions</dt>
+          <dd>A complaint is a crime reported to police and classified by the NYPD when it is reported. Most complaints never lead to an arrest, and the classification can change after investigation.</dd>
+          <dt>Busy stations have more complaints</dt>
+          <dd>Large hubs see far more riders, so they also see more complaints. The <a href="explorer.html">station explorer</a> shows complaints per million entries for every station.</dd>
+          <dt>Per million entries</dt>
+          <dd>Complaints divided by subway entries at the same stations in the same 12 months, times one million. The station ranking uses the busiest 75% of stations by entries, as the station explorer does, because a few complaints at a quiet station can produce a very high rate. One entry is one swipe or tap into a station; entries count trips, not people.</dd>
+          <dt>Stations and lines</dt>
+          <dd id="coverage-text">Most complaints are matched to a station complex. The rest could not be matched and are counted only in the monthly total. A line's figure is the complaints at stations it serves, so a station on several lines counts under each. Murder and rape complaints have no station in the public data, so they are in the monthly total but not in the station, offense or line charts.</dd>
+          <dt>Arrests</dt>
+          <dd>Arrests made by NYPD Transit Police, counted by month of arrest. An arrest is not a conviction. Theft of services, which is mostly fare evasion, is shown as its own number because it depends heavily on enforcement. Very small counts are withheld by the source feed to protect privacy.</dd>
+        </dl>
+      </details>
     </section>
   </div>
 </main>
@@ -64,8 +66,8 @@
   <p>Independent project, not affiliated with the NYPD or MTA. No personal information is published. <a href="methodology.html">Sources and methods</a> · <a href="https://github.com/alexandermou/NYCSubwaySafety/issues/new/choose">Report a correction</a>, but please leave out personal details.</p>
 </footer>
 
-<script src="vendor/d3.v7.9.2.min.js?v=1d99bf6"></script>
-<script src="share-card.js?v=1d99bf6"></script>
-<script src="summary.js?v=1d99bf6"></script>
+<script src="vendor/d3.v7.9.2.min.js?v=495bd75"></script>
+<script src="share-card.js?v=495bd75"></script>
+<script src="summary.js?v=495bd75"></script>
 </body>
 </html>

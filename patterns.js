@@ -25,7 +25,8 @@
   var RATE_MIN = 20;      // complaints a cell needs before a rate is shown
   var LEAD_MIN = 100;     // below this, the lead names no peak hour or day
   var el = function (id) { return document.getElementById(id); };
-  var state = { offense: "major_felony", measure: "count", line: "", station: "" };
+  var state = { offense: "major_felony", measure: "count", line: "", station: "", busy: false };
+  var BUSIEST_SHARE = 0.75; // same rule as the station explorer
   var STATION_OFFENSES = ["major_felony", "robbery", "felony_assault", "grand_larceny", "burglary", "grand_larceny_auto"];
 
   function hourLabel(h, short) {
@@ -310,15 +311,58 @@
   // The data for the selected line or station, or the whole system. Station and line figures are
   // counts only: hourly ridership by station isn't published here, and a station's counts are too
   // small for steady hourly rates.
+  // Busiest 75% applies only to per million entries, as in the explorer (Alex, 2026-12-15).
+  function busyOn() { return !!(state.busy && D.busy && state.measure === "rate"); }
+  function inBusy(s) { return !busyOn() || D.busy.ids.has(s.id); }
   function scopeIds() {
     if (state.station) return [state.station];
-    if (state.line) return D.stationList.filter(function (s) { return s.routes.indexOf(state.line) >= 0; }).map(function (s) { return s.id; });
+    if (state.line) return D.stationList.filter(function (s) { return s.routes.indexOf(state.line) >= 0 && inBusy(s); }).map(function (s) { return s.id; });
+    if (busyOn()) return Array.from(D.busy.ids);
     return null;
   }
   function scopeName() {
     if (state.station) { var s = D.stationById.get(state.station); return s.name + " (" + s.routes.join(" ") + ")"; }
-    if (state.line) return "stations on the " + state.line + " line";
+    if (state.line) return (busyOn() ? "the busiest stations on the " : "stations on the ") + state.line + " line";
+    if (busyOn()) return "the busiest 75% of stations (" + fmtInt(D.busy.ids.size) + ")";
     return "";
+  }
+  // Busiest 75% by subway entries over the same 12 months, as in the explorer: stations with
+  // entries in every month, sorted, keeping the top 75% and any ties at the cutoff.
+  function busiest(entryRows) {
+    if (!D.meta.start || !D.meta.end) return null;
+    var s = D.meta.start.slice(0, 7), e = D.meta.end.slice(0, 7);
+    var tot = new Map(), cnt = new Map(), months = new Set();
+    entryRows.forEach(function (r) {
+      var m = String(r.month).slice(0, 7), v = String(r.entries || "").trim();
+      if (m < s || m > e || v === "") return;
+      months.add(m);
+      var id = String(r.complex_id);
+      tot.set(id, (tot.get(id) || 0) + (+v)); cnt.set(id, (cnt.get(id) || 0) + 1);
+    });
+    var known = Array.from(tot.keys()).filter(function (id) { return cnt.get(id) === months.size && D.stationById.has(id); })
+      .map(function (id) { return { id: id, e: tot.get(id) }; }).sort(function (a, b) { return b.e - a.e; });
+    if (!known.length) return null;
+    var cutoff = known[Math.ceil(BUSIEST_SHARE * known.length) - 1].e;
+    return { ids: new Set(known.filter(function (k) { return k.e >= cutoff; }).map(function (k) { return k.id; })), cutoff: cutoff };
+  }
+  function monthEntriesByStation(rows) {
+    var s = D.meta.start ? D.meta.start.slice(0, 7) : "", e = D.meta.end ? D.meta.end.slice(0, 7) : "9999";
+    var out = new Map();
+    rows.forEach(function (r) {
+      var m = String(r.month).slice(0, 7), v = String(r.entries || "").trim();
+      if (m < s || m > e || v === "") return;
+      var id = String(r.complex_id), key = (+m.slice(0, 4)) + "-" + (+m.slice(5, 7));
+      var mm = out.get(id) || new Map(); mm.set(key, (mm.get(key) || 0) + (+v)); out.set(id, mm);
+    });
+    return out;
+  }
+  function hourEntriesByStation(rows) {
+    var out = new Map();
+    rows.forEach(function (r) {
+      var d = int(r.weekday, "weekday"), h = int(r.hour, "hour"), id = String(r.complex_id);
+      var a = out.get(id) || new Array(168).fill(0); a[(d - 1) * 24 + h] += int(r.entries, "entries"); out.set(id, a);
+    });
+    return out;
   }
   function view() {
     var ids = scopeIds();
@@ -334,16 +378,32 @@
       if (!keep.has(r.id) || !month[r.o]) return;
       var t = month[r.o].find(function (x) { return x.y === r.y && x.m === r.m; }); if (t) t.n += r.n;
     });
-    return { time: time, month: month, entries: null, monthEntries: null, scoped: true };
+    var entries = null, monthEntries = null;
+    if (D.stHour) {
+      entries = new Array(168).fill(0);
+      ids.forEach(function (id) { var a = D.stHour.get(id); if (a) for (var k = 0; k < 168; k++) entries[k] += a[k] || 0; });
+      if (!d3.sum(entries)) entries = null;
+    }
+    if (D.stMonthEnt) {
+      monthEntries = {};
+      ids.forEach(function (id) { var m = D.stMonthEnt.get(id); if (m) m.forEach(function (v, key) { monthEntries[key] = (monthEntries[key] || 0) + v; }); });
+    }
+    return { time: time, month: month, entries: entries, monthEntries: entries ? monthEntries : null, scoped: true };
   }
   function render() {
     untip();
+    // Single stations are offered with complaint counts only: no station has the 20 complaints a
+    // rate bar needs in any hour, day or month (Alex, 2026-12-15).
+    if (state.measure === "rate" && state.station) { state.station = ""; if (D.stationList) fillStations(); }
+    if (D.stationList) el("station-label").hidden = state.measure === "rate";
     V = view();
     if (V.scoped && STATION_OFFENSES.indexOf(state.offense) < 0) { state.offense = "major_felony"; el("offense").value = state.offense; }
     var sysRate = state.measure === "rate";
-    if (V.scoped) state.measure = "count";
+    var noRate = V.scoped && !V.entries;
+    if (noRate) state.measure = "count";
     Array.from(el("offense").options).forEach(function (op) { op.disabled = !!V.scoped && STATION_OFFENSES.indexOf(op.value) < 0; });
-    el("measure").disabled = !!V.scoped;
+    el("measure").disabled = noRate;
+    if (D.busy) el("busy-label").hidden = !sysRate;
     el("measure").value = state.measure;
     var list = cells();
     var total = d3.sum(list, function (c) { return c.n; });
@@ -368,14 +428,21 @@
     el("period-note").textContent = periodNote() + " Times are the earliest possible start recorded by NYPD." +
       (state.measure === "rate" ? " Overnight rates run high because riders who entered earlier aren't counted in that hour's entries. See \u201cRates late at night\u201d below." : "");
 
-    var small = total < GRID_MIN && !V.scoped; // a line or station always gets its grid (Alex, 2026-12-15)
-    var sparse = total < GRID_MIN && V.scoped;
+    // The hour-by-day grid shows only whole-system complaint counts: for a line, a station or a rate,
+    // most squares have under 20 complaints (Alex, 2026-12-15).
+    var pick = !!(state.line || state.station), rateView = state.measure === "rate";
+    var small = pick || rateView || total < GRID_MIN;
+    if (small) d3.select("#grid-plot").selectAll("*").remove(); // keep a stale grid out of the image
+    var sparse = false;
     el("grid-figure").hidden = small;
     el("grid-small").hidden = !small;
     el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week, " + period + " combined. The stronger the color, the more " + unit + "." +
       (sparse ? " With only " + fmtInt(total) + " complaints over 168 squares (about " + d3.format(".1f")(total / 168) + " a square), a single square is mostly chance." : "");
     if (small) {
-      el("grid-small").textContent = "There are too few " + (V.scoped && state.offense === "major_felony" ? "major felonies" : OFFENSES[state.offense]).toLowerCase() + " complaints" + (V.scoped ? " at " + scopeName() : "") + " (" + fmtInt(total) +
+      el("grid-small").textContent = pick || rateView
+        ? "The hour-by-day grid is shown only for complaint counts across the whole system. " +
+          (pick ? "A single line or station" : "Split into 168 squares, a rate") + " has too few complaints in most squares to read reliably. See the hour and day charts below."
+        : "There are too few " + (V.scoped && state.offense === "major_felony" ? "major felonies" : OFFENSES[state.offense]).toLowerCase() + " complaints" + (V.scoped ? " at " + scopeName() : "") + " (" + fmtInt(total) +
         ") to split across 168 hour-and-day squares without showing noise. See the hour and day charts below.";
     } else {
       drawGrid(list); fillGridTable(list);
@@ -423,12 +490,13 @@
     var sm = D.meta.station_match;
     el("scope-note").hidden = !V.scoped;
     el("scope-note").textContent = V.scoped
-      ? "Station and line figures are complaint counts only. They include only complaints NYPD tied to a subway station" +
+      ? (V.entries ? "Station and line figures" + (state.measure === "rate" ? " divide complaints by entries at the same stations. They" : "") : "Station and line figures are complaint counts only. They") + " include only complaints NYPD tied to a subway station" +
         (sm && sm.total ? " (" + Math.round(sm.matched / sm.total * 100) + "% of major felonies in this period)" : "") +
         ". Murder, rape and theft of services have no station in the public data. A station served by several lines counts under each." +
-        (sysRate ? " Per million entries is shown for the whole system only." : "")
+        (sysRate && noRate ? " Per million entries is shown for the whole system only." : "") +
+        (busyOn() && !state.station ? " Busiest 75%: " + fmtInt(D.busy.ids.size) + " stations, each with " + fmtInt(D.busy.cutoff) + "+ entries in these 12 months." : "")
       : "";
-    if (V.scoped && sysRate) state.measure = "rate";
+    if (noRate && sysRate) state.measure = "rate";
     writeHash();
   }
 
@@ -450,19 +518,21 @@
     if (p.get("offense") && D.sys.time[p.get("offense")]) state.offense = p.get("offense");
     if (p.get("measure") === "rate" && D.sys.entries) state.measure = "rate";
     if (D.stationList && p.get("line") && D.lines.indexOf(p.get("line")) >= 0) state.line = p.get("line");
+    state.busy = !!D.busy && p.get("stations") !== "all"; // busiest 75% is the default (Alex, 2026-12-15)
     if (D.stationList && p.get("station") && D.stationById.has(p.get("station"))) state.station = p.get("station");
   }
   function writeHash() {
     var h = "#offense=" + state.offense + (state.measure === "rate" ? "&measure=rate" : "") +
-      (state.line ? "&line=" + encodeURIComponent(state.line) : "") + (state.station ? "&station=" + encodeURIComponent(state.station) : "");
+      (state.line ? "&line=" + encodeURIComponent(state.line) : "") + (state.station ? "&station=" + encodeURIComponent(state.station) : "") + (D.busy && !state.busy && state.measure === "rate" ? "&stations=all" : "");
     if (location.hash !== h) history.replaceState(null, "", h);
   }
 
   function fillStations() {
     var ss = el("station");
     ss.innerHTML = "";
-    var all = document.createElement("option"); all.value = ""; all.textContent = state.line ? "All " + state.line + " stations" : "All stations"; ss.appendChild(all);
-    D.stationList.filter(function (s) { return !state.line || s.routes.indexOf(state.line) >= 0; }).forEach(function (s) {
+    var all = document.createElement("option"); all.value = "";
+    all.textContent = (busyOn() ? "Busiest " : "All ") + (state.line ? state.line + " stations" : "stations"); ss.appendChild(all);
+    D.stationList.filter(function (s) { return (!state.line || s.routes.indexOf(state.line) >= 0) && (inBusy(s) || s.id === state.station); }).forEach(function (s) {
       var o = document.createElement("option"); o.value = s.id; o.textContent = s.name + " (" + s.routes.join(" ") + ")"; ss.appendChild(o);
     });
     ss.value = state.station;
@@ -493,10 +563,20 @@
         fillStations(); render();
       };
       el("station").onchange = function () { state.station = el("station").value; render(); };
+      if (D.busy) {
+        el("busy-label").hidden = false;
+        el("busy").value = state.busy ? "top75" : "all";
+        el("busy").onchange = function () {
+          state.busy = el("busy").value === "top75";
+          fillStations(); render();
+        };
+      }
     }
     el("measure").value = state.measure;
     sel.onchange = function () { state.offense = sel.value; render(); };
-    el("measure").onchange = function () { state.measure = D.sys.entries ? el("measure").value : "count"; el("measure").value = state.measure; render(); };
+    el("measure").onchange = function () {
+      state.measure = D.sys.entries ? el("measure").value : "count";
+      if (D.stationList) fillStations(); el("measure").value = state.measure; render(); };
     el("app").hidden = false;
     render();
     if (window.ShareCard) {
@@ -526,7 +606,7 @@
           footer: ["Complaints are reports to police, not convictions. Times are the earliest possible start recorded by NYPD.",
                    "Sources: NYPD complaint data and MTA ridership, NYC and NY State Open Data."]
         };
-        ShareCard.download(spec, "nyc-subway-patterns-" + state.offense + (state.station ? "-station-" + state.station : state.line ? "-line-" + state.line : "") + (state.measure === "rate" && !V.scoped ? "-per-million" : "") + ".png", status);
+        ShareCard.download(spec, "nyc-subway-patterns-" + state.offense + (state.station ? "-station-" + state.station : state.line ? "-line-" + state.line : "") + (busyOn() && !state.station ? "-busiest75" : "") + (state.measure === "rate" ? "-per-million" : "") + ".png", status);
       }
       el("share").onclick = function () { ShareCard.share("When subway complaints happen", status); };
     }
@@ -541,7 +621,9 @@
     d3.json("patterns_meta.json"),
     d3.csv("entries_patterns.csv").then(parseEntries),
     d3.csv("month_entries.csv").then(parseMonthEntries),
-    Promise.all([d3.csv("stations.csv"), d3.csv("station_patterns.csv"), d3.csv("station_month_patterns.csv")])
+    Promise.all([d3.csv("stations.csv"), d3.csv("station_patterns.csv"), d3.csv("station_month_patterns.csv")]),
+    d3.csv("station_entries.csv"),
+    d3.csv("station_hour_entries.csv")
   ]).then(function (r) {
     if (r[0].status !== "fulfilled" || r[1].status !== "fulfilled") {
       var err = r[0].reason || r[1].reason; if (err && !/^404\b/.test(err.message)) console.error(err);
@@ -559,6 +641,9 @@
       try { Object.assign(data, parseStations(r[5].value[0], r[5].value[1], r[5].value[2])); }
       catch (e) { console.error(e); }
     }
+    D = data;
+    if (data.stationList && r[6].status === "fulfilled") { data.busy = busiest(r[6].value); data.stMonthEnt = monthEntriesByStation(r[6].value); }
+    if (data.stationList && r[7].status === "fulfilled") data.stHour = hourEntriesByStation(r[7].value);
     start(data);
   });
 })();
