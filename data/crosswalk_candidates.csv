@@ -1,0 +1,485 @@
+borough,nypd_station_name,reports,assigned,assigned_complexes,assigned_names,assigned_dist_bands,name_matched_ids,source,unassigned_reasons,unassigned_nearest_id,unassigned_nearest_name,unassigned_nearest_routes,status
+MANHATTAN,125 STREET,122,122,153:44;392:37;439:32;306:9,125 St | 125 St | 125 St,<50:122,153;306;392;439,rule,,,,,matched
+MANHATTAN,14 STREET,106,106,618:37;601:35;602:34,14 St / 8 Av | 14 St / 6 Av | 14 St-Union Sq,<150:20 <400:2 <50:83 <800:1,601;602;618,rule,,,,,matched
+MANHATTAN,CANAL STREET,88,88,623:63;169:16;325:9,Canal St | Canal St | Canal St,<400:1 <50:87,169;325;623,rule,,,,,matched
+MANHATTAN,42 ST.-TIMES SQUARE,84,84,611:84,42 St-Port Authority Bus Terminal / Times Sq-42 St,<150:49 <50:16 <800:19,611,rule,,,,,matched
+MANHATTAN,42 ST.-GRAND CENTRAL,79,79,610:79,Grand Central-42 St,<150:1 <50:77 <800:1,610,rule,,,,,matched
+BROOKLYN,STILLWELL AVENUE-CONEY ISLAND,78,78,58:78,Coney Island-Stillwell Av,<400:76 <800:2,58,rule,,,,,matched
+MANHATTAN,96 STREET,65,65,310:42;396:13;157:5;475:5,96 St | 96 St | 96 St,<150:42 <50:23,157;310;396;475,rule,,,,,matched
+QUEENS,MAIN ST.-FLUSHING,65,65,447:65,Flushing-Main St,<50:65,447,rule,,,,,matched
+QUEENS,PARSONS/ARCHER-JAMAICA CENTER,62,62,278:62,Jamaica Center-Parsons/Archer,<150:62,278,rule,,,,,matched
+BROOKLYN,ATLANTIC AVENUE,61,47,617:40;133:7,Atlantic Av-Barclays Ctr | Atlantic Av,<150:9 <50:38,133;617,rule,too_far:14,290,Classon Av,G,partial
+MANHATTAN,23 STREET,60,60,165:20;405:14;228:13;14:7;320:6,23 St | 23 St-Baruch College | 23 St,<150:20 <400:1 <50:39,14;165;228;320;405,rule,,,,,matched
+QUEENS,ROOSEVELT AVE.-JACKSON HEIGHTS,60,60,616:60,74 St-Broadway / Jackson Hts-Roosevelt Av,<50:60,616,rule,,,,,matched
+MANHATTAN,59 ST.-COLUMBUS CIRCLE,53,53,614:53,59 St-Columbus Circle,<150:19 <800:34,614,rule,,,,,matched
+MANHATTAN,86 STREET,52,52,397:29;311:12;158:10;476:1,86 St | 86 St | 86 St,<150:10 <50:42,158;311;397;476,rule,,,,,matched
+MANHATTAN,145 STREET,51,51,151:40;304:9;437:2,145 St | 145 St | 145 St,<150:40 <50:11,151;304;437,rule,,,,,matched
+BRONX,149 ST.-GRAND CONCOURSE,51,50,603:50,149 St-Hostos,<50:50,603,accept,too_far:1,377,3 Av-138 St,6,matched
+MANHATTAN,34 ST.-PENN STATION,51,51,164:29;318:22,34 St-Penn Station | 34 St-Penn Station,<150:22 <50:29,164;318,rule,,,,,matched
+BRONX,3 AVENUE-149 STREET,49,49,434:49,3 Av-149 St,<50:49,434,rule,,,,,matched
+MANHATTAN,116 STREET,47,47,393:23;440:18;154:6,116 St | 116 St | 116 St,<150:6 <50:41,154;307;393;440,rule,,,,,matched
+MANHATTAN,FULTON STREET,47,47,628:47,Fulton St,<150:2 <50:45,628,rule,,,,,matched
+MANHATTAN,W. 4 STREET,45,45,167:45,W 4 St-Wash Sq,<150:44 <800:1,167,rule,,,,,matched
+MANHATTAN,42 ST.-PORT AUTHORITY BUS TERM,41,41,611:41,42 St-Port Authority Bus Terminal / Times Sq-42 St,<400:1 <50:39 <800:1,611,rule,,,,,matched
+BRONX,161 ST.-YANKEE STADIUM,38,38,604:38,161 St-Yankee Stadium,<50:38,604,rule,,,,,matched
+BROOKLYN,DEKALB AVENUE,38,38,26:29;127:9,DeKalb Av | DeKalb Av,<150:38,127;26,rule,,,,,matched
+BROOKLYN,NOSTRAND AVENUE,38,38,179:31;343:6;289:1,Nostrand Av | Nostrand Av | Bedford-Nostrand Avs,<150:31 <50:6 <800:1,179;289;343,rule,,,,,matched
+QUEENS,QUEENSBORO PLAZA,36,36,461:36,Queensboro Plaza,<150:36,461,rule,,,,,matched
+MANHATTAN,59 STREET,35,35,613:35,59 St / Lexington Av/59 St,<50:35,613;614;8,rule,,,,,matched
+BRONX,EAST 180 STREET,35,35,426:35,E 180 St,<150:34 <800:1,426,rule,,,,,matched
+MANHATTAN,34 ST.-HERALD SQ.,34,34,607:34,34 St-Herald Sq,<50:34,607,rule,,,,,matched
+MANHATTAN,BROADWAY/LAFAYETTE,34,33,619:33,Bleecker St / Broadway-Lafayette St,<150:33,619,rule,too_far:1,623,Canal St,6 J N Q R W Z,matched
+MANHATTAN,CHAMBERS ST.-WORLD TRADE CENTE,34,34,624:34,Chambers St / Cortlandt St / Park Place / World Trade Center,<150:32 <400:1 <50:1,327;622;624,rule,,,,,matched
+MANHATTAN,42 ST-TIMES SQUARE,34,34,611:34,42 St-Port Authority Bus Terminal / Times Sq-42 St,<150:17 <50:9 <800:8,611,rule,,,,,matched
+MANHATTAN,42 STREET,33,33,609:33,42 St-Bryant Pk / 5 Av,<150:33,609;610;611,rule,,,,,matched
+QUEENS,74 ST.-BROADWAY,33,33,616:33,74 St-Broadway / Jackson Hts-Roosevelt Av,<150:2 <50:31,616,rule,,,,,matched
+BROOKLYN,FRANKLIN AVENUE,33,33,626:21;627:12,Botanic Garden / Franklin Av-Medgar Evers College | Franklin Av,<150:12 <50:21,626;627,rule,,,,,matched
+MANHATTAN,135 STREET,32,32,438:23;152:9,135 St | 135 St,<150:2 <400:1 <50:29,152;438,rule,,,,,matched
+MANHATTAN,CHAMBERS STREET,32,32,327:14;622:9;624:9,Chambers St | Brooklyn Bridge-City Hall / Chambers St | Chambers St / Cortlandt St / Park Place / World Trade Center,<150:9 <50:23,327;622;624,rule,,,,,matched
+BRONX,KINGSBRIDGE ROAD,32,32,212:27;381:5,Kingsbridge Rd | Kingsbridge Rd,<150:27 <50:5,212;381,rule,,,,,matched
+BRONX,167 STREET,31,31,388:20;218:11,167 St | 167 St,<150:11 <400:2 <50:18,218;388,rule,,,,,matched
+MANHATTAN,50 STREET,30,30,162:21;316:9,50 St | 50 St,<150:1 <50:29,162;225;316,rule,,,,,matched
+MANHATTAN,57 STREET,30,30,9:21;224:9,57 St-7 Av | 57 St,<150:20 <400:1 <50:9,224;9,rule,,,,,matched
+MANHATTAN,28 STREET,29,29,404:12;319:12;13:5,28 St | 28 St | 28 St,<50:29,13;319;404,rule,,,,,matched
+MANHATTAN,72 STREET,29,28,313:24;160:3;477:1,72 St | 72 St | 72 St,<150:3 <50:25,160;313;477,rule,too_far:1,159,81 St-Museum of Natural History,B C,matched
+QUEENS,JUNCTION BLVD.,29,29,451:29,Junction Blvd,<50:29,451,rule,,,,,matched
+QUEENS,QUEENS PLAZA,29,29,273:29,Queens Plaza,<50:29,273,rule,,,,,matched
+MANHATTAN,34 ST-PENN STATION,29,29,164:17;318:12,34 St-Penn Station | 34 St-Penn Station,<150:12 <400:2 <50:15,164;318,rule,,,,,matched
+BRONX,170 STREET,28,28,217:17;387:11,170 St | 170 St,<150:17 <50:11,217;387,rule,,,,,matched
+MANHATTAN,2 AVENUE,28,28,232:28,2 Av,<150:28,232,rule,,,,,matched
+MANHATTAN,59 ST-COLUMBUS CIRCLE,28,28,614:28,59 St-Columbus Circle,<150:28,614,rule,,,,,matched
+QUEENS,JACKSON HEIGHTS - ROOSEVELT AV,28,28,616:28,74 St-Broadway / Jackson Hts-Roosevelt Av,<50:28,616,rule,,,,,matched
+BROOKLYN,36 STREET,27,27,32:27,36 St,<150:27,32,rule,,,,,matched
+BROOKLYN,JAY STREET-BOROUGH HALL,27,27,620:27,Borough Hall / Court St,<400:26 <800:1,620,rule,,,,,matched
+QUEENS,71 AVE.-FOREST HILLS,26,26,261:26,Forest Hills-71 Av,<150:25 <800:1,261,rule,,,,,matched
+MANHATTAN,BROOKLYN BRIDGE-CITY HALL,26,26,622:26,Brooklyn Bridge-City Hall / Chambers St,<50:26,622,rule,,,,,matched
+MANHATTAN,ESSEX STREET,26,26,625:26,Delancey St-Essex St,<50:26,625,rule,,,,,matched
+BRONX,FORDHAM ROAD,26,26,382:14;213:12,Fordham Rd | Fordham Rd,<50:26,213;382,rule,,,,,matched
+MANHATTAN,DELANCEY STREET,25,25,625:25,Delancey St-Essex St,<50:25,625,rule,,,,,matched
+QUEENS,UNION TURNPIKE-KEW GARDENS,25,25,259:25,Kew Gardens-Union Tpke,<50:25,259,rule,,,,,matched
+MANHATTAN,103 STREET,24,24,395:10;156:7;309:7,103 St | 103 St | 103 St,<50:24,156;309;395,rule,,,,,matched
+MANHATTAN,GRAND STREET,24,24,231:24,Grand St,<50:24,231,rule,,,,,matched
+BRONX,HUNTS POINT AVENUE,24,24,371:24,Hunts Point Av,<150:24,371,rule,,,,,matched
+BROOKLYN,PACIFIC STREET,24,24,617:24,Atlantic Av-Barclays Ctr,<50:24,617,accept,,,,,matched
+MANHATTAN,UNION SQUARE,24,24,602:24,14 St-Union Sq,<150:20 <50:4,602,rule,,,,,matched
+QUEENS,179 ST.-JAMAICA,23,23,254:23,Jamaica-179 St,<150:23,254,rule,,,,,matched
+MANHATTAN,47-50 STS./ROCKEFELLER CTR.,23,23,225:23,47-50 Sts-Rockefeller Ctr,<150:23,225,rule,,,,,matched
+MANHATTAN,49 STREET,23,23,10:23,49 St,<150:23,10,rule,,,,,matched
+MANHATTAN,51 STREET,23,23,612:23,51 St / Lexington Av/53 St,<50:23,612,rule,,,,,matched
+BROOKLYN,BEDFORD AVENUE,23,23,120:23,Bedford Av,<150:23,120;289,rule,,,,,matched
+QUEENS,SUTPHIN BLVD.-ARCHER AVE.,23,23,279:23,Sutphin Blvd-Archer Av-JFK Airport,<50:23,279,rule,,,,,matched
+BROOKLYN,JAY STREET-METROTECH,23,23,636:23,Jay St-MetroTech,<400:1 <50:22,636,rule,,,,,matched
+BROOKLYN,59 STREET,22,22,35:22,59 St,<50:22,35,rule,,,,,matched
+BROOKLYN,NEW LOTS AVENUE,22,22,352:14;136:8,New Lots Av | New Lots Av,<150:13 <50:8 <800:1,136;352,rule,,,,,matched
+BRONX,PROSPECT AVENUE,22,21,432:21,Prospect Av,<50:21,432,rule,too_far:1,377,3 Av-138 St,6,matched
+BROOKLYN,ROCKAWAY AVENUE,22,22,183:13;348:9,Rockaway Av | Rockaway Av,<150:13 <50:9,183;348,rule,,,,,matched
+MANHATTAN,14 ST-UNION SQUARE,22,22,602:22,14 St-Union Sq,<150:7 <50:14 <800:1,602,rule,,,,,matched
+QUEENS,103 ST.-CORONA PLAZA,21,21,450:21,103 St-Corona Plaza,<50:21,450,rule,,,,,matched
+QUEENS,21 ST.-QUEENSBRIDGE,21,21,221:21,21 St-Queensbridge,<50:21,221,rule,,,,,matched
+BROOKLYN,BROADWAY-EAST NEW YORK,21,21,621:21,Broadway Junction,<150:21,286;621,rule,,,,,matched
+BROOKLYN,CHURCH AVENUE,21,21,243:10;44:7;356:4,Church Av | Church Av | Church Av,<150:17 <50:4,243;356;44,rule,,,,,matched
+MANHATTAN,LEXINGTON AVE.,21,21,223:11;613:10,Lexington Av/63 St | 59 St / Lexington Av/59 St,<50:21,223;612;613,rule,,,,,matched
+MANHATTAN,5 AVENUE,20,20,609:10;276:6;8:4,42 St-Bryant Pk / 5 Av | 5 Av/53 St | 5 Av/59 St,<150:20,276;609;8,rule,,,,,matched
+BROOKLYN,BROADWAY-EASTERN PKWY,20,20,621:20,Broadway Junction,<150:2 <50:18,286;621,rule,,,,,matched
+BRONX,GUN HILL ROAD,20,20,421:12;444:8,Gun Hill Rd | Gun Hill Rd,<150:20,421;444,rule,,,,,matched
+BRONX,PELHAM BAY PARK,20,20,360:20,Pelham Bay Park,<150:18 <400:2,360,rule,,,,,matched
+BROOKLYN,UTICA AVENUE,20,20,181:20,Utica Av,<150:20,181;345,rule,,,,,matched
+MANHATTAN,7 AVENUE,19,19,277:19,7 Av,<50:18 <800:1,277;9,rule,,,,,matched
+MANHATTAN,BROADWAY/NASSAU,19,19,628:19,Fulton St,<50:19,628,accept,,,,,matched
+BRONX,BURNSIDE AVENUE,19,19,384:19,Burnside Av,<150:19,384,rule,,,,,matched
+BROOKLYN,KINGS HIGHWAY,19,19,51:14;77:4;250:1,Kings Hwy | Kings Hwy | Kings Hwy,<150:19,250;51;77,rule,,,,,matched
+BROOKLYN,MYRTLE AVENUE,19,19,97:19,Myrtle Av,<50:19,288;630;97,rule,,,,,matched
+BROOKLYN,UTICA AVE.-CROWN HEIGHTS,19,18,345:18,Crown Hts-Utica Av,<400:18,345,rule,too_far:1,343,Nostrand Av,3,matched
+MANHATTAN,42 ST-GRAND CENTRAL,19,19,610:19,Grand Central-42 St,<50:19,610,rule,,,,,matched
+MANHATTAN,42 ST-PORT AUTHORITY BUS TERMI,19,19,611:19,42 St-Port Authority Bus Terminal / Times Sq-42 St,<400:1 <50:16 <800:2,611,rule,,,,,matched
+MANHATTAN,W 4 STREET,19,19,167:19,W 4 St-Wash Sq,<150:19,167,rule,,,,,matched
+MANHATTAN,155 STREET,18,18,220:11;150:7,155 St | 155 St,<150:11 <50:7,150;220,rule,,,,,matched
+QUEENS,169 STREET,18,17,255:17,169 St,<150:17,255,rule,too_far:1,259,Kew Gardens-Union Tpke,E F,matched
+MANHATTAN,34 STREET,18,18,607:18,34 St-Herald Sq,<150:18,164;318;471;607,rule,,,,,matched
+BROOKLYN,RALPH AVENUE,18,18,182:18,Ralph Av,<150:18,182,rule,,,,,matched
+QUEENS,WILLETS POINT-SHEA STADIUM,18,18,448:18,Mets-Willets Point,<400:18,448,accept,,,,,matched
+QUEENS,WOODHAVEN BLVD.,18,18,264:14;83:4,Woodhaven Blvd | Woodhaven Blvd,<150:18,264;83,rule,,,,,matched
+MANHATTAN,1 AVENUE,17,16,119:16,1 Av,<150:16,119,rule,too_far:1,602,14 St-Union Sq,4 5 6 L N Q R W,matched
+BRONX,EAST 149 STREET,17,17,373:17,E 149 St,<50:16 <800:1,373,rule,,,,,matched
+BROOKLYN,HOYT-SCHERMERHORN,17,17,175:17,Hoyt-Schermerhorn Sts,<150:17,175,rule,,,,,matched
+MANHATTAN,WALL STREET,17,17,333:9;413:8,Wall St | Wall St,<150:9 <50:8,333;413,rule,,,,,matched
+BRONX,WOODLAWN,17,17,378:17,Woodlawn,<400:17,378,rule,,,,,matched
+BRONX,3 AVENUE-138 STREET,16,16,377:16,3 Av-138 St,<150:16,377,rule,,,,,matched
+QUEENS,82 ST.-JACKSON HEIGHTS,16,16,453:16,82 St-Jackson Hts,<50:15 <800:1,453,rule,,,,,matched
+BROOKLYN,86 STREET,16,16,38:10;79:6,86 St | 86 St,<150:5 <50:11,38;79,rule,,,,,matched
+BROOKLYN,BAY PARKWAY,16,16,68:9;76:7,Bay Pkwy | Bay Pkwy,<400:7 <50:9,247;68;76,rule,,,,,matched
+BROOKLYN,BERGEN STREET,16,16,236:10;339:6,Bergen St | Bergen St,<150:10 <50:6,236;339,rule,,,,,matched
+BRONX,CYPRESS AVENUE,16,16,375:16,Cypress Av,<50:15 <800:1,375,rule,,,,,matched
+QUEENS,HOWARD BEACH-JFK AIRPORT,16,16,198:16,Howard Beach-JFK Airport,<50:16,198,rule,,,,,matched
+BROOKLYN,LORIMER STREET,16,16,629:9;99:7,Lorimer St / Metropolitan Av | Lorimer St,<150:9 <50:7,629;99,rule,,,,,matched
+BROOKLYN,MARCY AVENUE,16,16,101:16,Marcy Av,<50:16,101,rule,,,,,matched
+BROOKLYN,MYRTLE/WYCKOFF AVENUES,16,16,630:16,Myrtle-Wyckoff Avs,<150:16,630,rule,,,,,matched
+BRONX,PELHAM PKWY.,16,16,424:11;445:5,Pelham Pkwy | Pelham Pkwy,<150:11 <400:5,424;445,rule,,,,,matched
+BROOKLYN,ROCKAWAY PKWY-CANARSIE,16,16,138:16,Canarsie-Rockaway Pkwy,<400:16,138,rule,,,,,matched
+BROOKLYN,VAN SICLEN AVENUE,16,16,351:7;186:5;90:4,Van Siclen Av | Van Siclen Av | Van Siclen Av,<150:7 <50:8 <800:1,186;351;90,rule,,,,,matched
+MANHATTAN,34 ST-HERALD SQ,16,16,607:16,34 St-Herald Sq,<50:16,607,rule,,,,,matched
+MANHATTAN,181 STREET,15,15,301:11;146:4,181 St | 181 St,<150:4 <50:11,146;301,rule,,,,,matched
+QUEENS,90 ST.-ELMHURST AVE.,15,14,452:14,90 St-Elmhurst Av,<50:14,452,rule,too_far:1,616,74 St-Broadway / Jackson Hts-Roosevelt Av,7 E F M R,matched
+BRONX,BRONX PARK EAST,15,15,425:15,Bronx Park East,<150:11 <400:2 <50:2,425,rule,,,,,matched
+QUEENS,DITMARS BLVD.-ASTORIA,15,15,1:15,Astoria-Ditmars Blvd,<400:15,1,rule,,,,,matched
+MANHATTAN,EAST BROADWAY,15,15,234:15,East Broadway,<50:14 <800:1,234,rule,,,,,matched
+BRONX,JACKSON AVENUE,15,15,433:15,Jackson Av,<150:13 <50:2,433,rule,,,,,matched
+QUEENS,SUTPHIN BLVD.,15,14,257:14,Sutphin Blvd,<150:6 <400:8,257;279,rule,too_far:1,259,Kew Gardens-Union Tpke,E F,matched
+BROOKLYN,SUTTER AVENUE,15,15,134:15,Sutter Av,<150:15,134;346,rule,,,,,matched
+MANHATTAN,110 ST.-CATHEDRAL PKWY.,14,5,308:5,Cathedral Pkwy (110 St),<50:5,155;308,rule,too_far:9,309,103 St,1,partial
+MANHATTAN,168 ST.-WASHINGTON HTS.,14,14,605:14,168 St / 168 St-Washington Hts,<50:14,605,rule,,,,,matched
+MANHATTAN,33 STREET,14,14,403:14,33 St,<50:14,403,rule,,,,,matched
+QUEENS,46 STREET,14,13,270:7;458:6,46 St | 46 St-Bliss St,<150:7 <50:6,270;458,rule,too_far:1,464,Vernon Blvd-Jackson Av,7,matched
+BROOKLYN,4 AVENUE-9 STREET,14,14,608:14,4 Av-9 St,<150:14,608,rule,,,,,matched
+MANHATTAN,6 AVENUE,14,14,601:14,14 St / 6 Av,<50:14,601,rule,,,,,matched
+BRONX,EAST 174 STREET,14,14,428:14,174 St,<50:14,428,accept,,,,,matched
+BRONX,EAST 177 ST.-PARKCHESTER,14,14,366:14,Parkchester,<150:14,366,rule,,,,,matched
+QUEENS,FAR ROCKAWAY-MOTT AVE.,14,14,209:14,Far Rockaway-Mott Av,<150:14,209,rule,,,,,matched
+BROOKLYN,NEWKIRK AVENUE,14,9,358:9,Newkirk Av-Little Haiti,<50:9,358,rule,too_far:5,47,Newkirk Plaza,B Q,partial
+BROOKLYN,YORK STREET,14,14,235:14,York St,<400:1 <50:13,235,rule,,,,,matched
+QUEENS,111 STREET,13,13,449:6;81:5;194:2,111 St | 111 St | 111 St,<150:7 <50:6,194;449;81,rule,,,,,matched
+BRONX,182-183 STREETS,13,13,214:13,182-183 Sts,<50:13,214,rule,,,,,matched
+BRONX,183 STREET,13,13,383:13,183 St,<50:13,214;383,rule,,,,,matched
+BROOKLYN,53 STREET,13,13,34:13,53 St,<50:13,34,rule,,,,,matched
+MANHATTAN,77 STREET,13,13,398:13,77 St,<50:13,398,rule,,,,,matched
+BROOKLYN,BOROUGH HALL,13,13,620:13,Borough Hall / Court St,<150:13,620,rule,,,,,matched
+BRONX,BROOK AVENUE,13,13,376:13,Brook Av,<50:12 <800:1,376,rule,,,,,matched
+BRONX,ELDER AVENUE,13,13,369:13,Elder Av,<50:13,369,rule,,,,,matched
+BROOKLYN,EUCLID AVENUE,13,13,188:13,Euclid Av,<50:13,188,rule,,,,,matched
+BROOKLYN,FLUSHING AVENUE,13,13,98:10;287:3,Flushing Av | Flushing Av,<150:10 <50:3,287;98,rule,,,,,matched
+BROOKLYN,NEVINS STREET,13,13,337:13,Nevins St,<150:13,337,rule,,,,,matched
+QUEENS,ROCKAWAY BLVD.,13,13,192:13,Rockaway Blvd,<150:13,192,rule,,,,,matched
+BRONX,TREMONT AVENUE,13,13,215:13,Tremont Av,<150:13,215,rule,,,,,matched
+QUEENS,VERNON BLVD.-JACKSON AVE.,13,13,464:13,Vernon Blvd-Jackson Av,<50:13,464,rule,,,,,matched
+MANHATTAN,WEST 34 STREET/HUDSON YARDS,13,13,471:13,34 St-Hudson Yards,<400:1 <50:12,471,accept,,,,,matched
+BRONX,161 ST-YANKEE STADIUM,13,13,604:13,161 St-Yankee Stadium,<50:13,604,rule,,,,,matched
+MANHATTAN,42 STREET - BRYANT PK,13,13,609:13,42 St-Bryant Pk / 5 Av,<150:13,609,rule,,,,,matched
+MANHATTAN,110 ST.-CENTRAL PARK NORTH,12,11,155:11,Cathedral Pkwy (110 St),<800:11,155;308;394,rule,too_far:1,153,125 St,A B C D,matched
+BRONX,138 ST.-GRAND CONCOURSE,12,12,391:12,138 St-Grand Concourse,<50:12,391,rule,,,,,matched
+BROOKLYN,18 AVENUE,12,12,74:6;66:4;245:2,18 Av | 18 Av | 18 Av,<150:8 <50:4,245;66;74,rule,,,,,matched
+MANHATTAN,200 ST.-DYCKMAN ST.,12,12,299:8;144:4,Dyckman St | Dyckman St,<150:8 <50:4,144;299,rule,,,,,matched
+BROOKLYN,"AVENUE ""U""",12,12,52:5;78:4;251:3,Avenue U | Avenue U | Avenue U,<150:12,251;52;78,rule,,,,,matched
+MANHATTAN,BROAD STREET,12,12,107:12,Broad St,<50:12,107,rule,,,,,matched
+BROOKLYN,FORT HAMILTON PKWY,12,10,60:5;72:3;242:2,Fort Hamilton Pkwy | Fort Hamilton Pkwy | Fort Hamilton Pkwy,<400:4 <50:5 <800:1,242;60;72,rule,too_far:2,31,25 St,R,partial
+BROOKLYN,KOSCIUSKO STREET,12,12,96:12,Kosciuszko St,<150:12,96,accept,,,,,matched
+MANHATTAN,WHITEHALL ST.-SOUTH FERRY,12,12,635:12,South Ferry / Whitehall St-South Ferry,<150:12,635,rule,,,,,matched
+QUEENS,SUTPHIN BLVD,12,12,257:12,Sutphin Blvd,<150:2 <400:10,257;279,rule,,,,,matched
+QUEENS,SUTPHIN BLVD-ARCHER AVE,12,12,279:12,Sutphin Blvd-Archer Av-JFK Airport,<50:12,279,rule,,,,,matched
+MANHATTAN,14 ST.-UNION SQUARE,11,11,602:11,14 St-Union Sq,<50:11,602,rule,,,,,matched
+BRONX,176 STREET,11,11,385:11,176 St,<50:11,385,rule,,,,,matched
+BRONX,205 ST.-NORWOOD,11,11,210:11,Norwood-205 St,<150:11,210,rule,,,,,matched
+BRONX,ALLERTON AVENUE,11,11,423:11,Allerton Av,<50:11,423,rule,,,,,matched
+BRONX,BEDFORD PK. BLVD.,11,11,211:11,Bedford Park Blvd,<150:11,211;380,rule,,,,,matched
+BROOKLYN,CLINTON-WASHINGTON AVENUES,11,11,177:8;291:3,Clinton-Washington Avs | Clinton-Washington Avs,<150:11,177;291,rule,,,,,matched
+BROOKLYN,FLATBUSH AVE.-BROOKLYN COLLEGE,11,11,359:11,Flatbush Av-Brooklyn College,<50:11,359,rule,,,,,matched
+BROOKLYN,JEFFERSON STREET,11,11,126:11,Jefferson St,<150:11,126,rule,,,,,matched
+MANHATTAN,LEXINGTON AVENUE,11,11,612:11,51 St / Lexington Av/53 St,<400:11,223;612;613,rule,,,,,matched
+MANHATTAN,SOUTH FERRY,11,10,635:10,South Ferry / Whitehall St-South Ferry,<150:10,635,rule,too_far:1,326,Franklin St,1,matched
+QUEENS,STEINWAY ST.,11,11,271:11,Steinway St,<50:11,271,rule,,,,,matched
+BRONX,WHITLOCK AVENUE,11,11,370:11,Whitlock Av,<150:11,370,rule,,,,,matched
+BRONX,149 ST-GRAND CONCOURSE,11,11,603:11,149 St-Hostos,<50:11,603,accept,,,,,matched
+QUEENS,179 ST-JAMAICA,11,11,254:11,Jamaica-179 St,<150:11,254,rule,,,,,matched
+QUEENS,MAIN ST-FLUSHING,11,11,447:11,Flushing-Main St,<50:11,447,rule,,,,,matched
+MANHATTAN,137 ST.-CITY COLLEGE,10,10,305:10,137 St-City College,<150:10,305,rule,,,,,matched
+BRONX,241 ST.-WAKEFIELD,10,10,416:10,Wakefield-241 St,<50:10,416,rule,,,,,matched
+BROOKLYN,25 STREET,10,10,31:10,25 St,<50:10,31,rule,,,,,matched
+QUEENS,36 AVENUE,10,10,5:10,36 Av,<50:10,5,rule,,,,,matched
+QUEENS,75 AVENUE,10,10,260:10,75 Av,<50:10,260,rule,,,,,matched
+BROOKLYN,79 STREET,10,10,65:10,79 St,<150:10,65,rule,,,,,matched
+MANHATTAN,79 STREET,10,10,312:10,79 St,<50:9 <800:1,312,rule,,,,,matched
+MANHATTAN,8 AVENUE,10,10,618:10,14 St / 8 Av,<50:10,618,rule,,,,,matched
+MANHATTAN,BOWLING GREEN,10,10,414:10,Bowling Green,<50:10,414,rule,,,,,matched
+QUEENS,BROAD CHANNEL,10,10,199:10,Broad Channel,<150:10,199,rule,,,,,matched
+BROOKLYN,CRESCENT STREET,10,10,87:10,Crescent St,<150:10,87,rule,,,,,matched
+QUEENS,GRAND AVE.-NEWTON,10,10,265:10,Grand Av-Newtown,<50:10,265,accept,,,,,matched
+QUEENS,HALSEY STREET,10,8,129:8,Halsey St,<150:8,129,rule,too_far:2,109,Fresh Pond Rd,M,partial
+QUEENS,JAMAICA-VAN WYCK,10,10,280:10,Jamaica-Van Wyck,<50:10,280,rule,,,,,matched
+BROOKLYN,MORGAN AVENUE,10,10,125:10,Morgan Av,<150:10,125,rule,,,,,matched
+MANHATTAN,SPRING STREET,10,10,168:8;409:2,Spring St | Spring St,<150:8 <50:2,168;409,rule,,,,,matched
+BROOKLYN,WYCKOFF AVENUE,10,10,630:10,Myrtle-Wyckoff Avs,<50:10,630,rule,,,,,matched
+MANHATTAN,47-50 STS ROCKEFELLER CTR,10,10,225:10,47-50 Sts-Rockefeller Ctr,<150:10,225,rule,,,,,matched
+BROOKLYN,BROADWAY-JUNCTION,10,9,621:9,Broadway Junction,<150:4 <50:5,621,rule,too_far:1,183,Rockaway Av,C,matched
+MANHATTAN,110 STREET,9,9,394:9,110 St,<50:9,155;308;394;441,rule,,,,,matched
+BRONX,174-175 STREETS,9,8,216:8,174-175 Sts,<150:2 <400:6,216,rule,too_far:1,214,182-183 Sts,B D,partial
+MANHATTAN,207 ST.-INWOOD,9,9,143:9,Inwood-207 St,<150:9,143,rule,,,,,matched
+BRONX,233 STREET,9,9,418:9,233 St,<50:9,418,rule,,,,,matched
+QUEENS,23 STREET-ELY AVENUE,9,9,606:9,Court Sq / Court Sq-23 St,<150:8 <50:1,606,accept,,,,,matched
+QUEENS,36 STREET,9,9,272:9,36 St,<150:9,207;272,rule,,,,,matched
+QUEENS,80 STREET,9,9,190:9,80 St,<150:9,190,rule,,,,,matched
+BROOKLYN,9 AVENUE,9,9,59:9,9 Av,<150:9,59,rule,,,,,matched
+BROOKLYN,BRIGHTON BEACH,9,9,55:9,Brighton Beach,<50:9,55,rule,,,,,matched
+BRONX,EAST TREMONT AVE.-WEST FARMS S,9,9,427:9,West Farms Sq-E Tremont Av,<50:9,427,rule,,,,,matched
+QUEENS,HUNTERS POINT AVENUE,9,9,463:9,Hunters Point Av,<50:9,463,rule,,,,,matched
+BRONX,INTERVALE AVENUE,9,9,431:9,Intervale Av,<50:9,431,rule,,,,,matched
+BROOKLYN,LIBERTY AVENUE,9,9,185:9,Liberty Av,<50:9,185,rule,,,,,matched
+BRONX,MT. EDEN AVENUE,9,9,386:9,Mt Eden Av,<50:9,386,rule,,,,,matched
+BROOKLYN,PROSPECT PARK,9,9,42:9,Prospect Park,<400:9,241;42,rule,,,,,matched
+QUEENS,71 AVE-FOREST HILLS,9,9,261:9,Forest Hills-71 Av,<150:9,261,rule,,,,,matched
+BRONX,242 ST.-VAN CORTLANDT PARK,8,8,293:8,Van Cortlandt Park-242 St,<50:8,293,rule,,,,,matched
+QUEENS,33 STREET,8,8,460:8,33 St-Rawson St,<150:8,460,rule,,,,,matched
+MANHATTAN,3 AVENUE,8,8,118:8,3 Av,<150:7 <800:1,118,rule,,,,,matched
+QUEENS,45 ROAD-COURT HOUSE SQUARE,8,1,606:1,Court Sq / Court Sq-23 St,<800:1,606,rule,too_far:7,464,Vernon Blvd-Jackson Av,7,partial
+QUEENS,61 ST.-WOODSIDE,8,8,456:8,61 St-Woodside,<50:8,456,rule,,,,,matched
+MANHATTAN,66 ST.-LINCOLN CENTER,8,8,314:8,66 St-Lincoln Center,<50:8,314,rule,,,,,matched
+MANHATTAN,96TH STREET,8,8,475:8,96 St,<50:8,157;310;396;475,rule,,,,,matched
+MANHATTAN,BLEECKER STREET,8,8,619:8,Bleecker St / Broadway-Lafayette St,<50:8,619,rule,,,,,matched
+MANHATTAN,BOWERY,8,8,103:8,Bowery,<50:8,103,rule,,,,,matched
+BROOKLYN,CARROLL STREET,8,8,237:8,Carroll St,<150:8,237,rule,,,,,matched
+BROOKLYN,EAST 105 STREET,8,8,137:8,East 105 St,<150:8,137,rule,,,,,matched
+QUEENS,ELMHURST AVE.,8,8,266:8,Elmhurst Av,<150:8,266;452,rule,,,,,matched
+BROOKLYN,GRANT AVENUE,8,8,189:8,Grant Av,<150:8,189,rule,,,,,matched
+BROOKLYN,JUNIUS STREET,8,8,349:8,Junius St,<150:8,349,rule,,,,,matched
+BROOKLYN,METROPOLITAN AVENUE,8,8,629:8,Lorimer St / Metropolitan Av,<150:8,629,rule,,,,,matched
+QUEENS,MYRTLE/WYCKOFF AVENUES,8,8,630:8,Myrtle-Wyckoff Avs,<150:8,630,accept,,,,,matched
+MANHATTAN,PARK PLACE,8,8,624:8,Chambers St / Cortlandt St / Park Place / World Trade Center,<150:8,624,rule,,,,,matched
+BROOKLYN,PRESIDENT STREET,8,8,353:8,President St-Medgar Evers College,<50:8,353,rule,,,,,matched
+BROOKLYN,SHEEPSHEAD BAY,8,8,54:8,Sheepshead Bay,<150:8,54,rule,,,,,matched
+BRONX,SIMPSON STREET,8,6,430:6,Simpson St,<50:6,430,rule,too_far:2,372,Longwood Av,6,partial
+BROOKLYN,SMITH-9 STREETS,8,8,238:8,Smith-9 Sts,<400:8,238,rule,,,,,matched
+BRONX,SOUNDVIEW AVENUE,8,8,368:8,Morrison Av-Soundview,<50:8,368,rule,,,,,matched
+MANHATTAN,168 ST-WASHINGTON HTS,8,8,605:8,168 St / 168 St-Washington Hts,<50:8,605,rule,,,,,matched
+BRONX,241 ST-WAKEFIELD,8,8,416:8,Wakefield-241 St,<50:8,416,rule,,,,,matched
+MANHATTAN,LEXINGTON AVE - 63 ST,8,8,223:8,Lexington Av/63 St,<400:2 <50:6,223,rule,,,,,matched
+MANHATTAN,175 STREET,7,7,147:7,175 St,<150:7,147,rule,,,,,matched
+MANHATTAN,191 STREET,7,7,300:7,191 St,<50:7,300,rule,,,,,matched
+MANHATTAN,207 STREET,7,7,298:7,207 St,<50:7,143;298,rule,,,,,matched
+BROOKLYN,20 AVENUE,7,7,75:5;67:2,20 Av | 20 Av,<50:7,67;75,rule,,,,,matched
+BRONX,219 STREET,7,7,420:7,219 St,<50:7,420,rule,,,,,matched
+BRONX,225 STREET,7,7,419:7,225 St,<50:7,419,rule,,,,,matched
+BRONX,238 ST.-NEREID AVE.,7,7,417:7,Nereid Av,<50:7,294;417,rule,,,,,matched
+QUEENS,40 STREET,7,7,459:7,40 St-Lowery St,<50:7,459,rule,,,,,matched
+BROOKLYN,45 STREET,7,7,33:7,45 St,<50:7,33,rule,,,,,matched
+QUEENS,63 DRIVE-REGO PARK,7,7,263:7,63 Dr-Rego Park,<150:7,263,rule,,,,,matched
+QUEENS,67 AVENUE,7,7,262:7,67 Av,<150:7,262,rule,,,,,matched
+MANHATTAN,86TH STREET,7,7,476:7,86 St,<50:7,158;311;397;476,rule,,,,,matched
+QUEENS,88 STREET,7,7,191:7,88 St,<150:7,191,rule,,,,,matched
+BROOKLYN,BAY 50 STREET,7,7,70:7,Bay 50 St,<50:7,61;70,rule,,,,,matched
+QUEENS,BEACH 36 STREET,7,0,,,,207;272,rule,too_far:7,209,Far Rockaway-Mott Av,A,unmatched
+QUEENS,BEACH 44 STREET,7,7,206:7,Beach 44 St,<150:7,206,rule,,,,,matched
+QUEENS,BEACH 67 STREET,7,7,204:7,Beach 67 St,<150:7,204,rule,,,,,matched
+BRONX,BURKE AVENUE,7,7,422:7,Burke Av,<50:7,422,rule,,,,,matched
+BROOKLYN,BUSHWICK AVE.-ABERDEEN ST.,7,7,131:7,Bushwick Av-Aberdeen St,<150:7,131,rule,,,,,matched
+BROOKLYN,CLARK STREET,7,7,334:7,Clark St,<50:7,334,rule,,,,,matched
+BROOKLYN,GRAHAM AVENUE,7,7,122:7,Graham Av,<50:7,122,rule,,,,,matched
+BROOKLYN,GRAND ARMY PLAZA,7,7,340:7,Grand Army Plaza,<50:7,340,rule,,,,,matched
+MANHATTAN,HOUSTON STREET,7,7,324:7,Houston St,<50:7,324,rule,,,,,matched
+BROOKLYN,KINGSTON-THROOP AVENUES,7,6,180:6,Kingston-Throop Avs,<50:6,180,rule,too_far:1,288,Myrtle-Willoughby Avs,G,partial
+BROOKLYN,KNICKERBOCKER AVENUE,7,7,113:7,Knickerbocker Av,<150:7,113,rule,,,,,matched
+BROOKLYN,LAFAYETTE AVENUE,7,7,176:7,Lafayette Av,<50:7,176,rule,,,,,matched
+BROOKLYN,(NULL),7,0,,,,,rule,no_name_match:7,58,Coney Island-Stillwell Av,D F N Q,placeholder
+BROOKLYN,SARATOGA AVENUE,7,7,347:7,Saratoga Av,<150:7,347,rule,,,,,matched
+QUEENS,74 ST-BROADWAY,7,7,616:7,74 St-Broadway / Jackson Hts-Roosevelt Av,<50:7,616,rule,,,,,matched
+QUEENS,82 ST-JACKSON HEIGHTS,7,7,453:7,82 St-Jackson Hts,<50:7,453,rule,,,,,matched
+BROOKLYN,UTICA AVE-CROWN HEIGHTS,7,7,345:7,Crown Hts-Utica Av,<400:7,345,rule,,,,,matched
+MANHATTAN,18 STREET,6,6,321:6,18 St,<50:6,321,rule,,,,,matched
+BRONX,238 STREET,6,6,294:6,238 St,<150:6,294,rule,,,,,matched
+QUEENS,30 AVENUE,6,6,3:6,30 Av,<50:6,3,rule,,,,,matched
+QUEENS,52 STREET,6,6,457:6,52 St,<50:6,457,rule,,,,,matched
+QUEENS,65 STREET,6,6,268:6,65 St,<150:6,268,rule,,,,,matched
+BROOKLYN,7TH AVENUE,6,6,41:6,7 Av,<150:6,240;41,rule,,,,,matched
+MANHATTAN,8 ST.-NYU,6,6,16:6,8 St-NYU,<50:6,16,rule,,,,,matched
+BROOKLYN,9TH STREET,6,6,608:6,4 Av-9 St,<150:6,238;608,rule,,,,,matched
+MANHATTAN,ASTOR PLACE,6,6,407:6,Astor Pl,<50:6,407,rule,,,,,matched
+BROOKLYN,"AVENUE ""M""",6,6,50:6,Avenue M,<150:6,50,rule,,,,,matched
+BROOKLYN,BROADWAY,6,6,286:6,Broadway,<150:6,286;621,rule,,,,,matched
+BRONX,CASTLE HILL AVENUE,6,6,365:6,Castle Hill Av,<50:6,365,rule,,,,,matched
+MANHATTAN,CORTLANDT STREET,6,6,624:6,Chambers St / Cortlandt St / Park Place / World Trade Center,<400:1 <50:5,624,rule,,,,,matched
+BROOKLYN,DISTRICT 33 OFFICE,6,0,,,,,reject,rejected:6,621,Broadway Junction,A C J L Z,reviewed_reject
+BROOKLYN,DITMAS AVENUE,6,6,244:6,Ditmas Av,<150:6,244,rule,,,,,matched
+BRONX,DYRE AVE.-EASTCHESTER,6,6,442:6,Eastchester-Dyre Av,<150:6,442,rule,,,,,matched
+BROOKLYN,EASTERN PKWY-BROOKLYN MUSEUM,6,6,341:6,Eastern Pkwy-Brooklyn Museum,<400:6,341,rule,,,,,matched
+BROOKLYN,HEWES STREET,6,6,100:6,Hewes St,<50:6,100,rule,,,,,matched
+BROOKLYN,LAWRENCE STREET,6,6,636:6,Jay St-MetroTech,<50:6,636,accept,,,,,matched
+BRONX,LONGWOOD AVENUE,6,6,372:6,Longwood Av,<50:6,372,rule,,,,,matched
+BROOKLYN,NEPTUNE AVENUE,6,6,253:6,Neptune Av,<150:6,253,rule,,,,,matched
+BRONX,(NULL),6,0,,,,,rule,no_name_match:6,434,3 Av-149 St,2 5,placeholder
+MANHATTAN,(NULL),6,0,,,,,rule,no_name_match:6,622,Brooklyn Bridge-City Hall / Chambers St,4 5 6 J Z,placeholder
+BROOKLYN,PARKSIDE AVENUE,6,6,43:6,Parkside Av,<150:6,43,rule,,,,,matched
+QUEENS,PARSONS BLVD.,6,6,256:6,Parsons Blvd,<50:6,256;278,rule,,,,,matched
+MANHATTAN,PRINCE STREET,6,6,17:6,Prince St,<50:6,17,rule,,,,,matched
+MANHATTAN,ROOSEVELT ISLAND,6,3,222:3,Roosevelt Island,<400:3,222,rule,too_far:3,2,Astoria Blvd,N W,partial
+QUEENS,SENECA AVENUE,6,5,111:5,Seneca Av,<50:5,111,rule,too_far:1,109,Fresh Pond Rd,M,partial
+BRONX,ST. LAWRENCE AVENUE,6,6,367:6,St Lawrence Av,<50:6,367,rule,,,,,matched
+BROOKLYN,SUTTER AVENUE-RUTLAND ROAD,6,6,346:6,Sutter Av-Rutland Rd,<150:6,346,rule,,,,,matched
+QUEENS,VAN WYCK BLVD.-BRIARWOOD,6,6,258:6,Briarwood,<150:6,258,rule,,,,,matched
+BROOKLYN,WEST 8 STREET-NY AQUARIUM,6,6,57:6,W 8 St-NY Aquarium,<150:6,57,rule,,,,,matched
+BROOKLYN,WINTHROP STREET,6,6,355:6,Winthrop St,<50:6,355,rule,,,,,matched
+MANHATTAN,110 ST-CENTRAL PARK NORTH,6,6,155:6,Cathedral Pkwy (110 St),<800:6,155;308;394,rule,,,,,matched
+BRONX,174 STREET,6,6,428:6,174 St,<50:6,216;428,rule,,,,,matched
+MANHATTAN,207 ST-INWOOD,6,6,143:6,Inwood-207 St,<150:6,143,rule,,,,,matched
+BRONX,BEDFORD PK BLVD,6,6,211:6,Bedford Park Blvd,<150:6,211;380,rule,,,,,matched
+BRONX,DYRE AVE-EASTCHESTER,6,6,442:6,Eastchester-Dyre Av,<150:6,442,rule,,,,,matched
+BRONX,EAST 177 ST-PARKCHESTER,6,6,366:6,Parkchester,<150:6,366,rule,,,,,matched
+BRONX,FORDHAM RD/GRAND CONCOURSE,6,6,213:6,Fordham Rd,<50:6,213;382,rule,,,,,matched
+QUEENS,GRAND AVE-NEWTON,6,6,265:6,Grand Av-Newtown,<50:6,265,accept,,,,,matched
+QUEENS,PARSONS BLVD,6,6,256:6,Parsons Blvd,<50:6,256;278,rule,,,,,matched
+MANHATTAN,190 STREET,5,5,145:5,190 St,<400:5,145,rule,,,,,matched
+QUEENS,21 STREET,5,5,282:5,21 St,<150:5,221;282,rule,,,,,matched
+BROOKLYN,55 STREET,5,5,62:5,55 St,<50:5,62,rule,,,,,matched
+QUEENS,75 ST.-ELDERTS LANE,5,5,85:5,75 St-Elderts Ln,<150:5,85,rule,,,,,matched
+BROOKLYN,ALABAMA AVENUE,5,5,91:5,Alabama Av,<150:5,91,rule,,,,,matched
+BROOKLYN,"AVENUE ""X""",5,5,252:5,Avenue X,<150:5,252,rule,,,,,matched
+QUEENS,BEACH 60 STREET,5,5,205:5,Beach 60 St,<50:5,205,rule,,,,,matched
+BROOKLYN,BEDFORD-NOSTRAND AVENUES,5,5,289:5,Bedford-Nostrand Avs,<150:5,289,rule,,,,,matched
+BROOKLYN,BEVERLY ROAD,5,5,357:5,Beverly Rd,<50:5,357,rule,,,,,matched
+BROOKLYN,CENTRAL AVENUE,5,5,114:5,Central Av,<400:5,114,rule,,,,,matched
+MANHATTAN,CHRISTOPHER ST.-SHERIDAN SQ.,5,5,323:5,Christopher St-Stonewall,<400:1 <50:4,323,accept,,,,,matched
+BROOKLYN,CYPRESS HILLS,5,5,86:5,Cypress Hills,<150:5,86,rule,,,,,matched
+BRONX,EAST TREMONT AV.-WESTCHESTER S,5,5,363:5,Westchester Sq-E Tremont Av,<400:1 <50:4,363,rule,,,,,matched
+BROOKLYN,HALSEY STREET,5,4,94:4,Halsey St,<150:4,94,rule,too_far:1,183,Rockaway Av,C,partial
+BROOKLYN,HIGH STREET,5,5,173:5,High St,<150:5,173,rule,,,,,matched
+QUEENS,METROPOLITAN AVENUE,5,0,,,,108,rule,too_far:5,109,Fresh Pond Rd,M,unmatched
+BROOKLYN,MONTROSE AVENUE,5,4,124:4,Montrose Av,<50:4,124,rule,too_far:1,286,Broadway,G,partial
+BRONX,MOSHOLU PKWY.,5,5,379:5,Mosholu Pkwy,<50:5,379,rule,,,,,matched
+BROOKLYN,NEW UTRECHT AVENUE,5,5,615:5,62 St / New Utrecht Av,<50:5,615,rule,,,,,matched
+QUEENS,NORTHERN BLVD.,5,5,269:5,Northern Blvd,<150:5,269,rule,,,,,matched
+BROOKLYN,OCEAN PKWY,5,5,56:5,Ocean Pkwy,<50:5,56,rule,,,,,matched
+BROOKLYN,PENNSYLVANIA AVENUE,5,5,350:5,Pennsylvania Av,<150:5,350,rule,,,,,matched
+MANHATTAN,RECTOR STREET,5,5,22:3;329:2,Rector St | Rector St,<150:5,22;329,rule,,,,,matched
+QUEENS,ROOSEVELT ISLAND,5,0,,,,,rule,no_name_match:5,2,Astoria Blvd,N W,unmatched
+BROOKLYN,SHEPHERD AVENUE,5,5,187:5,Shepherd Av,<400:2 <50:3,187,rule,,,,,matched
+BROOKLYN,UNION STREET,5,5,28:5,Union St,<50:5,28,rule,,,,,matched
+BRONX,ZEREGA AVENUE,5,5,364:5,Zerega Av,<50:5,364,rule,,,,,matched
+BRONX,205 ST-NORWOOD,5,5,210:5,Norwood-205 St,<150:5,210,rule,,,,,matched
+QUEENS,23 STREET,5,5,606:5,Court Sq / Court Sq-23 St,<150:5,606,rule,,,,,matched
+BRONX,242 ST-VAN CORTLANDT PARK,5,5,293:5,Van Cortlandt Park-242 St,<50:5,293,rule,,,,,matched
+BROOKLYN,AVENUE U,5,4,52:3;251:1,Avenue U | Avenue U,<150:4,251;52;78,rule,too_far:1,76,Bay Pkwy,N,partial
+QUEENS,ELMHURST AVE,5,5,266:5,Elmhurst Av,<150:5,266;452,rule,,,,,matched
+QUEENS,FAR ROCKAWAY - MOTT AVE,5,5,209:5,Far Rockaway-Mott Av,<150:5,209,rule,,,,,matched
+QUEENS,JUNCTION BLVD,5,5,451:5,Junction Blvd,<50:5,451,rule,,,,,matched
+MANHATTAN,116 ST.-COLUMBIA UNIVERSITY,4,3,307:3,116 St-Columbia University,<50:3,307,rule,too_far:1,306,125 St,1,partial
+MANHATTAN,157 STREET,4,4,303:4,157 St,<50:4,303,rule,,,,,matched
+BROOKLYN,15 ST.-PROSPECT PARK,4,4,241:4,15 St-Prospect Park,<150:4,241,rule,,,,,matched
+MANHATTAN,68 ST.-HUNTER COLLEGE,4,4,399:4,68 St-Hunter College,<50:4,399,rule,,,,,matched
+QUEENS,69 STREET,4,4,455:4,69 St,<50:4,455,rule,,,,,matched
+MANHATTAN,81 ST.-MUSEUM OF NATURAL HISTO,4,4,159:4,81 St-Museum of Natural History,<150:4,159,rule,,,,,matched
+BROOKLYN,95 STREET-BAY RIDGE,4,4,39:4,Bay Ridge-95 St,<150:4,39,rule,,,,,matched
+QUEENS,AQUEDUCT-NORTH CONDUIT AVE.,4,4,197:4,Aqueduct-N Conduit Av,<150:4,197,rule,,,,,matched
+BROOKLYN,"AVENUE ""P""",4,4,249:4,Avenue P,<50:4,249,rule,,,,,matched
+BRONX,BAYCHESTER AVENUE,4,0,,,,443,rule,too_far:4,442,Eastchester-Dyre Av,5,unmatched
+BROOKLYN,BAY RIDGE AVENUE,4,4,36:4,Bay Ridge Av,<50:4,36;39,rule,,,,,matched
+QUEENS,BEACH 90 STREET,4,4,200:4,Beach 90 St,<150:4,200;452,rule,,,,,matched
+MANHATTAN,CITY HALL,4,4,20:4,City Hall,<50:4,20;622,rule,,,,,matched
+BROOKLYN,CLEVELAND STREET,4,4,89:4,Cleveland St,<150:4,89,rule,,,,,matched
+BROOKLYN,COURT STREET,4,4,620:4,Borough Hall / Court St,<150:4,620,rule,,,,,matched
+QUEENS,FOREST AVENUE,4,4,110:4,Forest Av,<150:3 <800:1,110,rule,,,,,matched
+MANHATTAN,FRANKLIN STREET,4,4,326:4,Franklin St,<50:4,326,rule,,,,,matched
+BRONX,FREEMAN STREET,4,4,429:4,Freeman St,<50:4,429,rule,,,,,matched
+BROOKLYN,FULTON STREET,4,4,292:4,Fulton St,<150:4,292,rule,,,,,matched
+BROOKLYN,GREENPOINT AVENUE,4,4,283:4,Greenpoint Av,<150:4,283,rule,,,,,matched
+BROOKLYN,HOYT STREET,4,4,336:4,Hoyt St,<50:4,175;336,rule,,,,,matched
+BROOKLYN,LIVONIA AVENUE,4,4,135:4,Livonia Av,<50:4,135,rule,,,,,matched
+BRONX,MORRIS PARK,4,4,446:4,Morris Park,<50:4,446,rule,,,,,matched
+BROOKLYN,NORWOOD AVENUE,4,4,88:4,Norwood Av,<150:4,88,rule,,,,,matched
+BROOKLYN,WILSON AVENUE,4,4,130:4,Wilson Av,<150:4,130,rule,,,,,matched
+QUEENS,111 ST-ROOSEVELT AVE,4,4,449:4,111 St,<50:4,194;449;81,rule,,,,,matched
+BRONX,138 ST-GRAND CONCOURSE,4,4,391:4,138 St-Grand Concourse,<50:4,391,rule,,,,,matched
+QUEENS,21 ST-QUEENSBRIDGE,4,4,221:4,21 St-Queensbridge,<50:4,221,rule,,,,,matched
+MANHATTAN,34 ST-HUDSON YARDS,4,4,471:4,34 St-Hudson Yards,<50:4,471,rule,,,,,matched
+MANHATTAN,68 ST-HUNTER COLLEGE,4,4,399:4,68 St-Hunter College,<50:4,399,rule,,,,,matched
+BROOKLYN,AVENUE M,4,4,50:4,Avenue M,<150:4,50,rule,,,,,matched
+MANHATTAN,CHRISTOPHER ST-SHERIDAN SQ,4,4,323:4,Christopher St-Stonewall,<50:4,323,accept,,,,,matched
+BROOKLYN,NEWKIRK PLAZA,4,4,47:4,Newkirk Plaza,<150:4,47,rule,,,,,matched
+MANHATTAN,WHITEHALL ST-SOUTH FERRY,4,4,635:4,South Ferry / Whitehall St-South Ferry,<150:4,635,rule,,,,,matched
+QUEENS,104 STREET,3,3,193:2;82:1,104 St | 104 St,<150:3,193;82,rule,,,,,matched
+MANHATTAN,163 ST.-AMSTERDAM AVE.,3,3,149:3,163 St-Amsterdam Av,<150:3,149,rule,,,,,matched
+MANHATTAN,215 STREET,3,3,297:3,215 St,<50:3,297,rule,,,,,matched
+QUEENS,39 AVENUE,3,3,6:3,39 Av-Dutch Kills,<50:3,6,rule,,,,,matched
+BROOKLYN,62 STREET,3,3,615:3,62 St / New Utrecht Av,<50:3,615,rule,,,,,matched
+BROOKLYN,71 STREET,3,3,64:3,71 St,<150:3,64,rule,,,,,matched
+MANHATTAN,72ND STREET,3,3,477:3,72 St,<50:3,160;313;477,rule,,,,,matched
+BROOKLYN,7 AVENUE,3,3,240:3,7 Av,<150:3,240;41,rule,,,,,matched
+BROOKLYN,"AVENUE ""H""",3,3,48:3,Avenue H,<150:3,48,rule,,,,,matched
+BROOKLYN,"AVENUE ""J""",3,3,49:3,Avenue J,<150:1 <50:2,49,rule,,,,,matched
+BRONX,BEDFORD PK. BLVD.-LEHMAN COLLE,3,3,380:3,Bedford Park Blvd-Lehman College,<150:3,380,rule,,,,,matched
+BRONX,BUHRE AVENUE,3,3,361:3,Buhre Av,<50:3,361,rule,,,,,matched
+BROOKLYN,CLASSON AVENUE,3,3,290:3,Classon Av,<50:3,290,rule,,,,,matched
+QUEENS,COURT SQUARE,3,3,606:3,Court Sq / Court Sq-23 St,<50:3,606,rule,,,,,matched
+MANHATTAN,DISTRICT 1 OFFICE,3,0,,,,,reject,rejected:3,614,59 St-Columbus Circle,1 A B C D,reviewed_reject
+QUEENS,FRESH POND ROAD,3,3,109:3,Fresh Pond Rd,<150:3,109,rule,,,,,matched
+BROOKLYN,GATES AVENUE,3,3,95:3,Gates Av,<50:3,95,rule,,,,,matched
+BROOKLYN,GRAND STREET,3,3,123:3,Grand St,<50:3,123,rule,,,,,matched
+QUEENS,LEFFERTS BLVD.,3,3,195:3,Ozone Park-Lefferts Blvd,<150:3,195,rule,,,,,matched
+BROOKLYN,PROSPECT AVENUE,3,3,30:3,Prospect Av,<50:3,30,rule,,,,,matched
+QUEENS,ROCKAWAY PARK-BEACH 116 ST.,3,3,203:3,Rockaway Park-Beach 116 St,<400:3,203,rule,,,,,matched
+MANHATTAN,110 ST-CATHEDRAL PKWY,3,2,308:2,Cathedral Pkwy (110 St),<50:2,155;308,rule,too_far:1,311,86 St,1,partial
+MANHATTAN,137 ST-CITY COLLEGE,3,3,305:3,137 St-City College,<150:3,305,rule,,,,,matched
+MANHATTAN,200 ST-DYCKMAN ST,3,3,299:2;144:1,Dyckman St | Dyckman St,<150:2 <50:1,144;299,rule,,,,,matched
+BROOKLYN,4 AVE - 9 STREET,3,3,608:3,4 Av-9 St,<150:3,608,rule,,,,,matched
+QUEENS,90 ST-ELMHURST AVE,3,3,452:3,90 St-Elmhurst Av,<50:3,452,rule,,,,,matched
+QUEENS,DITMARS BLVD-ASTORIA,3,3,1:3,Astoria-Ditmars Blvd,<400:3,1,rule,,,,,matched
+BRONX,EAST TREMONT AV-WESTCHESTER SQ,3,3,363:3,Westchester Sq-E Tremont Av,<50:3,363,rule,,,,,matched
+MANHATTAN,LEXINGTON AVE - 53 ST,3,3,612:3,51 St / Lexington Av/53 St,<400:3,612,rule,,,,,matched
+MANHATTAN,LEXINGTON AVE - 59 ST,3,3,613:3,59 St / Lexington Av/59 St,<50:3,613,rule,,,,,matched
+BRONX,PELHAM PKWY,3,3,445:2;424:1,Pelham Pkwy | Pelham Pkwy,<150:1 <400:2,424;445,rule,,,,,matched
+QUEENS,ROCKAWAY BLVD,3,3,192:3,Rockaway Blvd,<150:3,192,rule,,,,,matched
+BRONX,ST LAWRENCE AVENUE,3,3,367:3,St Lawrence Av,<50:3,367,rule,,,,,matched
+QUEENS,102 STREET,2,0,,,,,rule,no_name_match:2,82,104 St,J Z,unmatched
+QUEENS,121 STREET,2,2,80:2,121 St,<50:2,80,rule,,,,,matched
+BROOKLYN,25 AVENUE,2,2,69:2,25 Av,<50:2,69,rule,,,,,matched
+QUEENS,85 ST.-FOREST PKWY.,2,2,84:2,85 St-Forest Pkwy,<150:2,84,rule,,,,,matched
+BROOKLYN,8 AVENUE,2,2,71:2,8 Av,<150:2,71,rule,,,,,matched
+QUEENS,ASTORIA BLVD.,2,2,2:2,Astoria Blvd,<50:2,1;2,rule,,,,,matched
+BROOKLYN,"AVENUE ""I""",2,2,246:2,Avenue I,<150:2,246,rule,,,,,matched
+BROOKLYN,BEVERLEY ROAD,2,2,45:2,Beverley Rd,<150:2,45,rule,,,,,matched
+QUEENS,BROADWAY,2,2,4:2,Broadway,<50:2,4;616,rule,,,,,matched
+BROOKLYN,CHAUNCEY STREET,2,2,93:2,Chauncey St,<50:2,93,rule,,,,,matched
+BROOKLYN,CORTELYOU ROAD,2,2,46:2,Cortelyou Rd,<150:2,46,rule,,,,,matched
+BRONX,DISTRICT 11 OFFICE,2,0,,,,,reject,rejected:2,604,161 St-Yankee Stadium,4 B D,reviewed_reject
+QUEENS,DISTRICT 20 OFFICE,2,0,,,,,reject,rejected:2,258,Briarwood,E F,reviewed_reject
+BROOKLYN,DISTRICT 32 OFFICE,2,0,,,,,reject,rejected:2,626,Botanic Garden / Franklin Av-Medgar Evers College,2 3 4 5 S,reviewed_reject
+MANHATTAN,DISTRICT 4 OFFICE,2,0,,,,,reject,rejected:2,602,14 St-Union Sq,4 5 6 L N Q R W,reviewed_reject
+BROOKLYN,MYRTLE-WILLOUGHBY AVENUES,2,2,288:2,Myrtle-Willoughby Avs,<150:2,288,rule,,,,,matched
+BROOKLYN,NASSAU AVENUE,2,2,284:2,Nassau Av,<150:2,284,rule,,,,,matched
+BROOKLYN,NECK ROAD,2,2,53:2,Neck Rd,<50:2,53,rule,,,,,matched
+BROOKLYN,STERLING STREET,2,2,354:2,Sterling St,<50:2,354,rule,,,,,matched
+QUEENS,103 ST-CORONA PLAZA,2,2,450:2,103 St-Corona Plaza,<50:2,450,rule,,,,,matched
+BRONX,238 ST-NEREID AVE,2,2,417:2,Nereid Av,<50:2,294;417,rule,,,,,matched
+MANHATTAN,57 STREET - 6 AVE,2,2,224:2,57 St,<50:2,224;601,rule,,,,,matched
+MANHATTAN,8 ST-NYU,2,2,16:2,8 St-NYU,<50:2,16,rule,,,,,matched
+BROOKLYN,AVENUE H,2,2,48:2,Avenue H,<150:2,48,rule,,,,,matched
+BRONX,BEDFORD PK BLVD-LEHMAN COLLEGE,2,2,380:2,Bedford Park Blvd-Lehman College,<150:2,380,rule,,,,,matched
+QUEENS,HOWARD BEACH -JFK AIRPORT,2,2,198:2,Howard Beach-JFK Airport,<50:2,198,rule,,,,,matched
+BRONX,MORRISON AVE SOUNDVIEW,2,2,368:2,Morrison Av-Soundview,<50:2,368,rule,,,,,matched
+QUEENS,STEINWAY ST,2,2,271:2,Steinway St,<50:2,271,rule,,,,,matched
+MANHATTAN,WTC CORTLANDT,2,2,328:2,WTC Cortlandt,<150:2,328,rule,,,,,matched
+MANHATTAN,148 ST.-HARLEM,1,1,436:1,Harlem-148 St,<150:1,436,rule,,,,,matched
+BRONX,225 ST.-MARBLE HILL,1,0,,,,419,rule,too_far:1,296,Marble Hill-225 St,1,unmatched
+MANHATTAN,225 ST.-MARBLE HILL,1,1,296:1,Marble Hill-225 St,<50:1,296,rule,,,,,matched
+BRONX,231 STREET,1,1,295:1,231 St,<50:1,295,rule,,,,,matched
+BROOKLYN,50 STREET,1,1,61:1,50 St,<150:1,61;70,rule,,,,,matched
+BROOKLYN,77 STREET,1,1,37:1,77 St,<50:1,37,rule,,,,,matched
+(NULL),96 STREET,1,0,,,,,rule,no_name_match:1,309,103 St,1,unmatched
+QUEENS,AQUEDUCT-RACETRACK,1,1,196:1,Aqueduct Racetrack,<150:1,196,rule,,,,,matched
+QUEENS,BEACH 105 STREET,1,1,202:1,Beach 105 St,<150:1,202,rule,,,,,matched
+BROOKLYN,BOTANIC GARDEN,1,1,626:1,Botanic Garden / Franklin Av-Medgar Evers College,<50:1,626,rule,,,,,matched
+MANHATTAN,DISTRICT 2 OFFICE,1,0,,,,,reject,rejected:1,169,Canal St,A C E,reviewed_reject
+(NULL),GRAND ARMY PLAZA,1,0,,,,,rule,no_name_match:1,339,Bergen St,2 3,unmatched
+BROOKLYN,KINGSTON AVENUE,1,1,344:1,Kingston Av,<50:1,180;344,rule,,,,,matched
+BRONX,MIDDLETOWN ROAD,1,1,362:1,Middletown Rd,<150:1,362,rule,,,,,matched
+BROOKLYN,PARK PLACE,1,1,141:1,Park Pl,<150:1,141,rule,,,,,matched
+MANHATTAN,116 ST-COLUMBIA UNIVERSITY,1,1,307:1,116 St-Columbia University,<50:1,307,rule,,,,,matched
+MANHATTAN,148 ST-HARLEM,1,1,436:1,Harlem-148 St,<150:1,436,rule,,,,,matched
+BROOKLYN,15 ST-PROSPECT PARK,1,1,241:1,15 St-Prospect Park,<150:1,241,rule,,,,,matched
+MANHATTAN,163 ST-AMSTERDAM AVE,1,1,149:1,163 St-Amsterdam Av,<150:1,149,rule,,,,,matched
+MANHATTAN,5 AVENUE - 53 ST,1,1,276:1,5 Av/53 St,<150:1,276,rule,,,,,matched
+MANHATTAN,5 AVENUE - 59 ST,1,1,8:1,5 Av/59 St,<150:1,8,rule,,,,,matched
+QUEENS,61 ST-WOODSIDE,1,1,456:1,61 St-Woodside,<50:1,456,rule,,,,,matched
+MANHATTAN,66 ST-LINCOLN CENTER,1,1,314:1,66 St-Lincoln Center,<50:1,314,rule,,,,,matched
+QUEENS,85 ST-FOREST PKWY,1,1,84:1,85 St-Forest Pkwy,<150:1,84,rule,,,,,matched
+BROOKLYN,AVENUE J,1,1,49:1,Avenue J,<50:1,49,rule,,,,,matched
+BROOKLYN,AVENUE P,1,1,249:1,Avenue P,<50:1,249,rule,,,,,matched
+QUEENS,BEACH 25 STREET,1,1,208:1,Beach 25 St,<50:1,208,rule,,,,,matched
+BROOKLYN,BUSHWICK AVE-ABERDEEN ST,1,1,131:1,Bushwick Av-Aberdeen St,<150:1,131,rule,,,,,matched
+MANHATTAN,DISTRICT 3 OFFICE,1,0,,,,,reject,rejected:1,151,145 St,A B C D,reviewed_reject
+BRONX,EAST 143-ST MARY'S ST,1,1,374:1,E 143 St-St Mary's St,<150:1,374,rule,,,,,matched
+BRONX,EAST TREMONT AVE-WEST FARMS SQ,1,1,427:1,West Farms Sq-E Tremont Av,<50:1,427,rule,,,,,matched
+BROOKLYN,FLATBUSH AVE-BROOKLYN COLLEGE,1,1,359:1,Flatbush Av-Brooklyn College,<50:1,359,rule,,,,,matched
+BRONX,MT EDEN AVENUE,1,1,386:1,Mt Eden Av,<50:1,386,rule,,,,,matched
+QUEENS,NORTHERN BLVD,1,1,269:1,Northern Blvd,<150:1,269,rule,,,,,matched
+QUEENS,(NULL),1,0,,,,,rule,no_name_match:1,83,Woodhaven Blvd,J Z,placeholder
+QUEENS,ROCKAWAY PARK - BEACH 116 ST,1,1,203:1,Rockaway Park-Beach 116 St,<400:1,203,rule,,,,,matched
+QUEENS,VAN WYCK BLVD-BRIARWOOD,1,1,258:1,Briarwood,<150:1,258,rule,,,,,matched
+QUEENS,VERNON BLVD-JACKSON AVE,1,1,464:1,Vernon Blvd-Jackson Av,<50:1,464,rule,,,,,matched
+QUEENS,WILLETS POINT-CITI FIELD,1,1,448:1,Mets-Willets Point,<400:1,448,accept,,,,,matched
+QUEENS,WOODHAVEN BLVD,1,1,83:1,Woodhaven Blvd,<150:1,264;83,rule,,,,,matched

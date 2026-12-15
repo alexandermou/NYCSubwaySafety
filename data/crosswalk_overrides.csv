@@ -1,0 +1,25 @@
+borough,nypd_station_name,complex_ids,decision,reason
+BRONX,DISTRICT 11 OFFICE,,reject,Report taken at a Transit District office; the incident station is not recorded
+BROOKLYN,DISTRICT 32 OFFICE,,reject,Report taken at a Transit District office; the incident station is not recorded
+BROOKLYN,DISTRICT 33 OFFICE,,reject,Report taken at a Transit District office; the incident station is not recorded
+BROOKLYN,KOSCIUSKO STREET,96,accept,Spelling of Kosciuszko St
+BROOKLYN,LAWRENCE STREET,636,accept,Lawrence St (R) is part of the Jay St-MetroTech complex
+BROOKLYN,PACIFIC STREET,617,accept,Pacific St (D/N/R) is part of the Atlantic Av-Barclays Ctr complex
+MANHATTAN,BROADWAY/NASSAU,628,accept,"Former name of Fulton St (A/C), Fulton St complex"
+MANHATTAN,CHRISTOPHER ST-SHERIDAN SQ,323,accept,Renamed Christopher St-Stonewall
+MANHATTAN,CHRISTOPHER ST.-SHERIDAN SQ.,323,accept,Renamed Christopher St-Stonewall
+MANHATTAN,DISTRICT 1 OFFICE,,reject,Report taken at a Transit District office; the incident station is not recorded
+MANHATTAN,DISTRICT 2 OFFICE,,reject,Report taken at a Transit District office; the incident station is not recorded
+MANHATTAN,DISTRICT 3 OFFICE,,reject,Report taken at a Transit District office; the incident station is not recorded
+MANHATTAN,DISTRICT 4 OFFICE,,reject,Report taken at a Transit District office; the incident station is not recorded
+QUEENS,23 STREET-ELY AVENUE,606,accept,Former name of Court Sq-23 St (E/M)
+QUEENS,DISTRICT 20 OFFICE,,reject,Report taken at a Transit District office; the incident station is not recorded
+QUEENS,GRAND AVE-NEWTON,265,accept,Spelling of Grand Av-Newtown
+QUEENS,GRAND AVE.-NEWTON,265,accept,Spelling of Grand Av-Newtown
+QUEENS,WILLETS POINT-CITI FIELD,448,accept,Former name of Mets-Willets Point
+QUEENS,WILLETS POINT-SHEA STADIUM,448,accept,Former name of Mets-Willets Point
+BRONX,149 ST.-GRAND CONCOURSE,603,accept,149 St-Grand Concourse (2/4/5); the MTA stops dataset lists this complex as 149 St-Hostos
+BRONX,149 ST-GRAND CONCOURSE,603,accept,149 St-Grand Concourse (2/4/5); the MTA stops dataset lists this complex as 149 St-Hostos
+BRONX,EAST 174 STREET,428,accept,174 St (2/5) is at E 174 St
+MANHATTAN,WEST 34 STREET/HUDSON YARDS,471,accept,34 St-Hudson Yards (7)
+QUEENS,MYRTLE/WYCKOFF AVENUES,630,accept,Myrtle-Wyckoff Avs sits on the Brooklyn-Queens line; MTA files the complex under Brooklyn

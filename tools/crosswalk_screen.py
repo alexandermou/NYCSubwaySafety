@@ -1,0 +1,227 @@
+"""Screen NYPD Transit station names against MTA station complexes (issue #9).
+
+Rule: each report location is assigned to the nearest complex, within 800 m, among
+the same-borough complexes whose name matches the NYPD station name (order-insensitive
+segments, common abbreviations). Reviewed overrides in data/crosswalk_overrides.csv
+replace or reject that set. Writes data/crosswalk_candidates.csv, one row per NYPD
+(borough, station_name), for review. Police coordinates never leave this script:
+only complex IDs, names, distance bands and shares are written.
+
+Run in GitHub Actions (data portals are reachable there):
+    python3 -IB tools/crosswalk_screen.py data/crosswalk_candidates.csv
+"""
+import csv
+import math
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import refresh  # noqa: E402  (shared retrying reader)
+from pipeline import BORO, query, MTA  # noqa: E402
+
+NYPD = "https://data.cityofnewyork.us"
+CODES = "101,104,105,106,107,109,110"
+NEAR_M = 150
+PLACEHOLDER = {"", "(NULL)", "NULL", "UNKNOWN", "N/A", "NONE", "(NONE)"}
+ALIASES = {
+    "STREET": "ST", "STREETS": "ST", "STS": "ST", "AVENUES": "AV", "AVENUE": "AV", "AVE": "AV", "AVS": "AV", "BOULEVARD": "BLVD",
+    "ROAD": "RD", "PARKWAY": "PKWY", "SQUARE": "SQ", "PLACE": "PL", "PLAZA": "PLZ",
+    "EAST": "E", "WEST": "W", "NORTH": "N", "SOUTH": "S", "HEIGHTS": "HTS", "HTS.": "HTS",
+    "TERMINAL": "TERM", "TERMINUS": "TERM", "CENTER": "CTR", "CENTRE": "CTR", "JUNCTION": "JCT",
+    "PARK": "PK", "BEACH": "BCH", "BRIDGE": "BR", "COURT": "CT", "HOUSE": "HSE", "LANE": "LN",
+    "MOUNT": "MT", "FORT": "FT", "SAINT": "ST", "UNIVERSITY": "UNIV", "COLLEGE": "COL",
+    "HIGHWAY": "HWY", "EXPRESSWAY": "EXPY", "TURNPIKE": "TPKE", "DRIVE": "DR", "GARDENS": "GDNS",
+}
+STOP = {"THE", "OF", "AND", "STATION", "STA", "SUBWAY", "LINE"}
+
+
+def segments(name):
+    """Canonical token set per hyphen/slash segment, order-insensitive across segments."""
+    name = re.sub(r"\b(\d+)(ST|ND|RD|TH)\b", r"\1", " ".join(name.upper().split()))
+    out = []
+    for part in re.split(r"\s*[-/–]\s*", name):
+        toks = [ALIASES.get(t, t) for t in re.findall(r"[A-Z0-9]+", part)]
+        toks = frozenset(t for t in toks if t not in STOP)
+        if toks:
+            out.append(toks)
+    return out
+
+
+DIRECTIONS = {"E", "W", "N", "S"}
+
+
+def seg_match(x, y):
+    """Segments match if equal, or one contains the other with no extra direction word
+    (so 149 St matches 149 St, but not E 149 St)."""
+    if x == y:
+        return True
+    small, big = (x, y) if len(x) <= len(y) else (y, x)
+    return small <= big and not (big - small) & DIRECTIONS
+
+
+def score_parts(nypd, mta):
+    """Return (all_short_segments_match, number_of_nypd_segments_matched)."""
+    nypd = " ".join(nypd.upper().split())
+    if len(nypd) >= 30:  # NYPD station_name is cut at 30 characters: let the last word be a prefix
+        m = re.search(r"([A-Z0-9]+)\W*$", nypd)
+        if m:
+            full = [w for w in re.findall(r"[A-Z0-9]+", mta.upper()) if w.startswith(m.group(1))]
+            if full:
+                nypd = nypd[:m.start(1)] + full[0]
+    sa, sb = segments(nypd), segments(mta)
+    if not sa or not sb:
+        return False, 0
+    matched = sum(1 for x in sa if any(seg_match(x, y) for y in sb))
+    short_ok = all(any(seg_match(x, y) for y in (sb if len(sa) <= len(sb) else sa))
+                   for x in (sa if len(sa) <= len(sb) else sb))
+    return short_ok, matched
+
+
+def score(a, b):
+    """1.0 when every segment of the shorter name matches a segment of the other."""
+    ok, _ = score_parts(a, b)
+    if ok:
+        return 1.0
+    sa, sb = segments(a), segments(b)
+    if not sa or not sb:
+        return 0.0
+    ta, tb = frozenset().union(*sa), frozenset().union(*sb)
+    return min(0.9, round(len(ta & tb) / len(ta | tb), 2))  # same words in other segments is not a match
+
+
+def meters(a, b):
+    (y1, x1), (y2, x2) = a, b
+    return 6371000 * math.hypot(y1 - y2, (x1 - x2) * math.cos((y1 + y2) / 2))
+
+
+def complexes():
+    rows = query(MTA, "39hk-dx4f", "complex_id,stop_name,borough,daytime_routes,gtfs_latitude,gtfs_longitude")
+    cx = {}
+    for r in rows:
+        c = cx.setdefault(r["complex_id"], {"names": set(), "borough": BORO[r["borough"]], "pts": [], "routes": set()})
+        c["names"].add(" ".join(r["stop_name"].split()))
+        c["routes"].update(r["daytime_routes"].split())
+        c["pts"].append((math.radians(float(r["gtfs_latitude"])), math.radians(float(r["gtfs_longitude"]))))
+    return cx
+
+
+def police_groups():
+    groups = []
+    for source in refresh.SOURCES:
+        where = ("rpt_dt >= '2024-01-01T00:00:00' AND juris_desc='N.Y. TRANSIT POLICE' "
+                 f"AND ky_cd IN ({CODES})")
+        groups += query(NYPD, source, "station_name,boro_nm,latitude,longitude,count(distinct cmplnt_num) as n",
+                        where=where, group="station_name,boro_nm,latitude,longitude")
+    return groups
+
+
+def band(d):
+    return "<50" if d < 50 else "<150" if d < 150 else "<400" if d < 400 else "<800" if d < 800 else "800+"
+
+
+MAX_M = 800  # a name-matched complex farther than this from the report is not accepted
+
+
+def overrides(path="data/crosswalk_overrides.csv"):
+    """Reviewed decisions: borough,nypd_station_name,complex_ids,decision,reason.
+    decision=accept replaces the spelling-matched set; decision=reject assigns nothing."""
+    out = {}
+    if Path(path).is_file():
+        for r in csv.DictReader(open(path, newline="")):
+            ids = {i for i in r["complex_ids"].split(";") if i}
+            out[r["borough"].strip().upper(), " ".join(r["nypd_station_name"].upper().split())] = (r["decision"].strip(), ids, r["reason"])
+    return out
+
+
+def main(out):
+    cx = complexes()
+    over = overrides()
+    by_boro = defaultdict(list)
+    for cid, c in cx.items():
+        by_boro[c["borough"]].append(cid)
+    allowed_cache = {}
+
+    def allowed(boro, name):
+        key = (boro, name)
+        if key not in allowed_cache:
+            if key in over:
+                dec, ids, _ = over[key]
+                allowed_cache[key] = (dec, ids if dec == "accept" else set())
+            elif name in PLACEHOLDER or boro not in by_boro:
+                allowed_cache[key] = ("rule", set())
+            else:
+                spec = {}
+                for cid in by_boro[boro]:
+                    parts = [score_parts(name, m) for m in cx[cid]["names"]]
+                    best = max((k for ok_, k in parts if ok_), default=0)
+                    if best:
+                        spec[cid] = best
+                top = max(spec.values(), default=0)
+                # Most specific matches only: 116 St-Columbia University beats other 116 St stations.
+                allowed_cache[key] = ("rule", {c for c, k in spec.items() if k == top})
+        return allowed_cache[key]
+
+    pairs = defaultdict(lambda: {"n": 0, "assigned": Counter(), "why": Counter(), "near_un": Counter(), "dist": Counter()})
+    for g in police_groups():
+        name = " ".join((g.get("station_name") or "").upper().split())
+        boro = " ".join((g.get("boro_nm") or "").upper().split())
+        n = int(g["n"])
+        p = pairs[boro, name]
+        p["n"] += n
+        source, ok = allowed(boro, name)
+        try:
+            y, x = math.radians(float(g["latitude"])), math.radians(float(g["longitude"]))
+        except (TypeError, ValueError, KeyError):
+            p["why"]["no_point"] += n
+            continue
+        dists = {cid: min(meters((y, x), q) for q in c["pts"]) for cid, c in cx.items()}
+        nearest = min(dists, key=dists.get)
+        if not ok:
+            p["why"]["no_name_match" if source == "rule" else "rejected"] += n
+            p["near_un"][nearest] += n
+            continue
+        best = min(ok, key=lambda c: dists[c])
+        if dists[best] > MAX_M:
+            p["why"]["too_far"] += n
+            p["near_un"][nearest] += n
+            continue
+        p["assigned"][best] += n
+        p["dist"][band(dists[best])] += n
+    rows = []
+    for (boro, name), p in sorted(pairs.items(), key=lambda kv: -kv[1]["n"]):
+        source, ok = allowed(boro, name)
+        a = sum(p["assigned"].values())
+        share = a / p["n"] if p["n"] else 0
+        un_id = (p["near_un"].most_common(1) or [("", 0)])[0][0]
+        status = ("placeholder" if name in PLACEHOLDER else "reviewed_reject" if source == "reject"
+                  else "matched" if share >= 0.9 else "partial" if share > 0 else "unmatched")
+        rows.append({
+            "borough": boro, "nypd_station_name": name, "reports": p["n"], "assigned": a,
+            "assigned_complexes": ";".join(f"{c}:{k}" for c, k in p["assigned"].most_common()),
+            "assigned_names": " | ".join(" / ".join(sorted(cx[c]["names"])) for c, _ in p["assigned"].most_common(3)),
+            "assigned_dist_bands": " ".join(f"{k}:{v}" for k, v in sorted(p["dist"].items())),
+            "name_matched_ids": ";".join(sorted(ok)), "source": source,
+            "unassigned_reasons": " ".join(f"{k}:{v}" for k, v in sorted(p["why"].items())),
+            "unassigned_nearest_id": un_id,
+            "unassigned_nearest_name": " / ".join(sorted(cx[un_id]["names"])) if un_id else "",
+            "unassigned_nearest_routes": " ".join(sorted(cx[un_id]["routes"])) if un_id else "",
+            "status": status,
+        })
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    total = sum(r["reports"] for r in rows)
+    assigned = sum(r["assigned"] for r in rows)
+    by = Counter()
+    for r in rows:
+        by[r["status"]] += 1
+    print(f"::notice::Crosswalk screen: {assigned}/{total} reports assigned ({assigned / total:.1%}); "
+          f"pairs " + ", ".join(f"{k} {v}" for k, v in sorted(by.items())))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "data/crosswalk_candidates.csv")
