@@ -140,7 +140,9 @@ def main(out, years):
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "public"
-    yrs = [int(y) for y in sys.argv[2:]] or [date.today().year - 1]
+    # Wait until March before switching to a newly finished year, so late reports can arrive.
+    today = date.today()
+    yrs = [int(y) for y in sys.argv[2:]] or [today.year - (1 if today.month >= 3 else 2)]
     if min(yrs) < 2025:
         sys.exit("Hourly ridership (5wq4-mkjj) starts in 2025")
     main(out, yrs)
