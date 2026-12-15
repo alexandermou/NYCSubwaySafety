@@ -31,6 +31,12 @@
       </label>
     </form>
     <p class="period-note" id="period-note"></p>
+    <div class="share-row">
+      <button type="button" id="download">Download image</button>
+      <button type="button" id="share">Share link</button>
+      <span class="fine" id="share-status" role="status"></span>
+    </div>
+    <p class="fine">The image shows the offense and measure selected above. The exact numbers are in the tables under each chart.</p>
 
     <section aria-labelledby="grid-h">
       <h2 id="grid-h">Hour and day of week</h2>
@@ -105,6 +111,7 @@
 
 <div class="tooltip" id="tooltip" role="presentation" hidden></div>
 <script src="vendor/d3.v7.9.2.min.js"></script>
+<script src="share-card.js"></script>
 <script src="patterns.js"></script>
 </body>
 </html>
