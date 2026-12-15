@@ -46,6 +46,23 @@ class PatternsFeed(unittest.TestCase):
         self.assertEqual(p.last_complete("2026-10-15T00:00:00.000"), (2026, 9))
         self.assertEqual(p.last_complete("2026-01-03"), (2025, 12))
 
+    def test_station_counts(self):
+        rows = [  # 2026-01-05 is a Monday
+            {"cmplnt_fr_dt": "2026-01-05T00:00:00", "cmplnt_fr_tm": "08:10:00", "ky_cd": "105", "n": "2",
+             "station_name": "TIMES SQUARE", "boro_nm": "MANHATTAN", "latitude": "40.75", "longitude": "-73.98"},
+            {"cmplnt_fr_dt": "2026-01-05T00:00:00", "cmplnt_fr_tm": None, "ky_cd": "109", "n": "1",
+             "station_name": "TIMES SQUARE", "boro_nm": "MANHATTAN", "latitude": "40.75", "longitude": "-73.98"},
+            {"cmplnt_fr_dt": "2026-01-06T00:00:00", "cmplnt_fr_tm": "09:00:00", "ky_cd": "106", "n": "4",
+             "station_name": None, "boro_nm": "BRONX", "latitude": None, "longitude": None},
+        ]
+        assign = lambda boro, name, lat, lon: ("611", "name", None, 0)  # noqa: E731
+        t, m, seen = p.build_stations(rows, p.window((2026, 9)), assign)
+        self.assertEqual(seen, {"total": 7, "matched": 3})
+        self.assertIn(("611", "major_felony", 1, 8, 2), t)
+        self.assertIn(("611", "robbery", 1, 8, 2), t)
+        self.assertEqual(sum(n for *_, n in t if _[1] == "major_felony"), 2)  # no time: month only
+        self.assertIn(("611", "major_felony", 2026, 1, 3), m)
+
 
 if __name__ == "__main__":
     unittest.main()

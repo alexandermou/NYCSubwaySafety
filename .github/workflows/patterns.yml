@@ -1,6 +1,7 @@
 name: Time patterns
 # Alex approved 2026-12-15: publish the #24 time-pattern files from Actions for the
-# latest full year. Aggregate counts and ridership sums only.
+# latest 12 complete months, system-wide and per station complex (Alex, 2026-12-15).
+# Aggregate counts and ridership sums only.
 on:
   schedule:
     - cron: '27 13 * * 1'   # after the weekly refresh
@@ -61,7 +62,7 @@ jobs:
           cp "$RUNNER_TEMP"/patterns/* .
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- time_patterns.csv month_patterns.csv entries_patterns.csv month_entries.csv patterns_meta.json
+          git add -- time_patterns.csv month_patterns.csv entries_patterns.csv month_entries.csv patterns_meta.json station_patterns.csv station_month_patterns.csv
           if git diff --cached --quiet; then echo "No change" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           git commit -m "Time patterns from ${GITHUB_SHA::7}"
           git push origin HEAD:gh-pages

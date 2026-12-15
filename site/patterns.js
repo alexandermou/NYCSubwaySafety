@@ -25,7 +25,8 @@
   var RATE_MIN = 20;      // complaints a cell needs before a rate is shown
   var LEAD_MIN = 100;     // below this, the lead names no peak hour or day
   var el = function (id) { return document.getElementById(id); };
-  var state = { offense: "major_felony", measure: "count" };
+  var state = { offense: "major_felony", measure: "count", line: "", station: "" };
+  var STATION_OFFENSES = ["major_felony", "robbery", "felony_assault", "grand_larceny", "burglary", "grand_larceny_auto"];
 
   function hourLabel(h, short) {
     var ap = h < 12 ? (short ? "a" : " AM") : (short ? "p" : " PM");
@@ -70,6 +71,25 @@
     Object.keys(by).forEach(function (o) { by[o].sort(function (a, b) { return a.y - b.y || a.m - b.m; }); });
     return by;
   }
+  // Station files (optional): stations.csv, station_patterns.csv, station_month_patterns.csv.
+  function parseStations(st, tp, mp) {
+    var stationById = new Map(), lines = new Set();
+    st.forEach(function (r) {
+      var routes = String(r.routes || "").trim().split(/\s+/).filter(Boolean);
+      routes.forEach(function (l) { lines.add(l); });
+      stationById.set(String(r.complex_id), { id: String(r.complex_id), name: String(r.name), routes: routes });
+    });
+    var stTime = tp.map(function (r) {
+      var d = int(r.weekday, "weekday"), h = int(r.hour, "hour");
+      if (d < 1 || d > 7 || h > 23) throw new Error("Bad station slot");
+      return { id: String(r.complex_id), o: String(r.offense), k: (d - 1) * 24 + h, n: int(r.complaints, "complaints") };
+    });
+    var stMonth = mp.map(function (r) {
+      return { id: String(r.complex_id), o: String(r.offense), y: int(r.year, "year"), m: int(r.month, "month"), n: int(r.complaints, "complaints") };
+    });
+    var stationList = Array.from(stationById.values()).sort(function (a, b) { return a.name.localeCompare(b.name, "en", { numeric: true }); });
+    return { stationById: stationById, stationList: stationList, lines: Array.from(lines).sort(lineOrder), stTime: stTime, stMonth: stMonth };
+  }
   function parseEntries(rows) {
     var e = [];
     rows.forEach(function (r) {
@@ -92,10 +112,10 @@
 
   // ---------- Measures ----------
   function cells() {
-    var c = D.time[state.offense];
+    var c = V.time[state.offense];
     return c.map(function (n, k) {
       var d = Math.floor(k / 24), h = k % 24;
-      var rate = D.entries && n >= RATE_MIN ? n / D.entries[k] * 1e6 : null;
+      var rate = V.entries && n >= RATE_MIN ? n / V.entries[k] * 1e6 : null;
       return { k: k, day: d, hour: h, n: n, rate: rate };
     });
   }
@@ -103,7 +123,7 @@
     return d3.range(key === "hour" ? 24 : 7).map(function (i) {
       var sub = list.filter(function (c) { return c[key] === i; });
       var n = d3.sum(sub, function (c) { return c.n; });
-      var ent = D.entries ? d3.sum(sub, function (c) { return D.entries[c.k]; }) : null;
+      var ent = V.entries ? d3.sum(sub, function (c) { return V.entries[c.k]; }) : null;
       return { i: i, n: n, rate: ent && n >= RATE_MIN ? n / ent * 1e6 : null };
     });
   }
@@ -286,12 +306,48 @@
   }
 
   // ---------- Render ----------
-  var D;
+  var D, V;
+  // The data for the selected line or station, or the whole system. Station and line figures are
+  // counts only: hourly ridership by station isn't published here, and a station's counts are too
+  // small for steady hourly rates.
+  function scopeIds() {
+    if (state.station) return [state.station];
+    if (state.line) return D.stationList.filter(function (s) { return s.routes.indexOf(state.line) >= 0; }).map(function (s) { return s.id; });
+    return null;
+  }
+  function scopeName() {
+    if (state.station) { var s = D.stationById.get(state.station); return s.name + " (" + s.routes.join(" ") + ")"; }
+    if (state.line) return "stations on the " + state.line + " line";
+    return "";
+  }
+  function view() {
+    var ids = scopeIds();
+    if (!ids) return D.sys;
+    var keep = new Set(ids), time = {}, month = {};
+    var months = (D.sys.month.major_felony || []).map(function (r) { return { y: r.y, m: r.m }; });
+    STATION_OFFENSES.forEach(function (o) {
+      time[o] = new Array(168).fill(0);
+      month[o] = months.map(function (r) { return { y: r.y, m: r.m, n: 0 }; });
+    });
+    D.stTime.forEach(function (r) { if (keep.has(r.id) && time[r.o]) time[r.o][r.k] += r.n; });
+    D.stMonth.forEach(function (r) {
+      if (!keep.has(r.id) || !month[r.o]) return;
+      var t = month[r.o].find(function (x) { return x.y === r.y && x.m === r.m; }); if (t) t.n += r.n;
+    });
+    return { time: time, month: month, entries: null, monthEntries: null, scoped: true };
+  }
   function render() {
     untip();
+    V = view();
+    if (V.scoped && STATION_OFFENSES.indexOf(state.offense) < 0) { state.offense = "major_felony"; el("offense").value = state.offense; }
+    var sysRate = state.measure === "rate";
+    if (V.scoped) state.measure = "count";
+    Array.from(el("offense").options).forEach(function (op) { op.disabled = !!V.scoped && STATION_OFFENSES.indexOf(op.value) < 0; });
+    el("measure").disabled = !!V.scoped;
+    el("measure").value = state.measure;
     var list = cells();
     var total = d3.sum(list, function (c) { return c.n; });
-    var name = OFFENSES[state.offense];
+    var name = (V.scoped && state.offense === "major_felony" ? "Major felonies" : OFFENSES[state.offense]) + (V.scoped ? " at " + scopeName() : "");
     var hours = rollup(list, "hour"), days = rollup(list, "day");
     var period = D.meta.start && D.meta.end ? fmtSpan(D.meta.start, D.meta.end) : "the period shown";
     var unit = state.measure === "rate" ? "complaints per million entries" : "complaints";
@@ -317,7 +373,7 @@
     el("grid-small").hidden = !small;
     el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week, " + period + " combined. The stronger the color, the more " + unit + ".";
     if (small) {
-      el("grid-small").textContent = "There are too few " + name.toLowerCase() + " complaints (" + fmtInt(total) +
+      el("grid-small").textContent = "There are too few " + (V.scoped && state.offense === "major_felony" ? "major felonies" : OFFENSES[state.offense]).toLowerCase() + " complaints" + (V.scoped ? " at " + scopeName() : "") + " (" + fmtInt(total) +
         ") to split across 168 hour-and-day squares without showing noise. See the hour and day charts below.";
     } else {
       drawGrid(list); fillGridTable(list);
@@ -338,15 +394,15 @@
     fillSimple("day-table", days, function (i) { return DAYS[i]; });
     el("day-caption").textContent = value(peakD) == null ? "Too few complaints on each day for a rate." : "Highest: " + DAYS[peakD.i] + ", " + fmtValue(peakD) + ".";
 
-    var mrows = (D.month[state.offense] || []).map(function (r, i) {
-      var ent = D.monthEntries ? D.monthEntries[r.y + "-" + r.m] : null;
+    var mrows = (V.month[state.offense] || []).map(function (r, i) {
+      var ent = V.monthEntries ? V.monthEntries[r.y + "-" + r.m] : null;
       return { i: i, y: r.y, m: r.m, n: r.n, rate: ent && r.n >= RATE_MIN ? r.n / ent * 1e6 : null, ent: ent };
     });
-    var monthRate = state.measure === "rate" && D.monthEntries;
+    var monthRate = state.measure === "rate" && V.monthEntries;
     var keep = state.measure; if (!monthRate) state.measure = "count";
     mrows.forEach(function (r) { r.label = state.measure === "rate" ? fmtValue(r) : fmtInt(r.n) + " complaints"; });
     drawBars("month-plot", mrows, function (i, s) { return monthName(mrows[i], s); }, function (r) { return monthName(r); });
-    fillMonthTable(mrows, !!D.monthEntries);
+    fillMonthTable(mrows, !!V.monthEntries);
     var pm = mrows.length ? mrows.reduce(function (a, r) { return (value(r) || 0) > (value(a) || 0) ? r : a; }) : null;
     var lm = mrows.length ? mrows.reduce(function (a, r) { return value(r) != null && value(r) < (value(a) == null ? Infinity : value(a)) ? r : a; }) : null;
     var fmtM = function (r) { return state.measure === "rate" ? fmtRate(r.rate) + " per million entries" : fmtInt(r.n); };
@@ -358,10 +414,19 @@
       " Months differ in length, and ridership changes with summer and holidays.";
     state.measure = keep;
 
-    var miss = D.meta.missing_time && D.meta.missing_time[state.offense];
+    var miss = V.scoped ? null : D.meta.missing_time && D.meta.missing_time[state.offense];
     el("missing-text").textContent = miss != null
       ? fmtInt(miss) + " complaints for this offense in this period had no usable time and are left out of the hour charts."
       : "Complaints without a usable time are left out of the hour charts.";
+    var sm = D.meta.station_match;
+    el("scope-note").hidden = !V.scoped;
+    el("scope-note").textContent = V.scoped
+      ? "Station and line figures are complaint counts only. They include only complaints NYPD tied to a subway station" +
+        (sm && sm.total ? " (" + Math.round(sm.matched / sm.total * 100) + "% of major felonies in this period)" : "") +
+        ". Murder, rape and theft of services have no station in the public data. A station served by several lines counts under each." +
+        (sysRate ? " Per million entries is shown for the whole system only." : "")
+      : "";
+    if (V.scoped && sysRate) state.measure = "rate";
     writeHash();
   }
 
@@ -380,26 +445,56 @@
   }
   function readHash() {
     var p = new URLSearchParams(location.hash.slice(1));
-    if (p.get("offense") && D.time[p.get("offense")]) state.offense = p.get("offense");
-    if (p.get("measure") === "rate" && D.entries) state.measure = "rate";
+    if (p.get("offense") && D.sys.time[p.get("offense")]) state.offense = p.get("offense");
+    if (p.get("measure") === "rate" && D.sys.entries) state.measure = "rate";
+    if (D.stationList && p.get("line") && D.lines.indexOf(p.get("line")) >= 0) state.line = p.get("line");
+    if (D.stationList && p.get("station") && D.stationById.has(p.get("station"))) state.station = p.get("station");
   }
   function writeHash() {
-    var h = "#offense=" + state.offense + (state.measure === "rate" ? "&measure=rate" : "");
+    var h = "#offense=" + state.offense + (state.measure === "rate" ? "&measure=rate" : "") +
+      (state.line ? "&line=" + encodeURIComponent(state.line) : "") + (state.station ? "&station=" + encodeURIComponent(state.station) : "");
     if (location.hash !== h) history.replaceState(null, "", h);
   }
 
+  function fillStations() {
+    var ss = el("station");
+    ss.innerHTML = "";
+    var all = document.createElement("option"); all.value = ""; all.textContent = state.line ? "All " + state.line + " stations" : "All stations"; ss.appendChild(all);
+    D.stationList.filter(function (s) { return !state.line || s.routes.indexOf(state.line) >= 0; }).forEach(function (s) {
+      var o = document.createElement("option"); o.value = s.id; o.textContent = s.name + " (" + s.routes.join(" ") + ")"; ss.appendChild(o);
+    });
+    ss.value = state.station;
+  }
+  function lineOrder(a, b) {
+    var na = /^\d/.test(a), nb = /^\d/.test(b);
+    return na !== nb ? (na ? -1 : 1) : a.localeCompare(b, "en", { numeric: true });
+  }
   function start(data) {
     D = data;
     var sel = el("offense");
-    Object.keys(OFFENSES).filter(function (o) { return D.time[o]; }).forEach(function (o) {
+    Object.keys(OFFENSES).filter(function (o) { return D.sys.time[o]; }).forEach(function (o) {
       var opt = document.createElement("option"); opt.value = o; opt.textContent = OFFENSES[o]; sel.appendChild(opt);
     });
     readHash();
     sel.value = state.offense;
-    el("measure-label").hidden = !D.entries;
+    el("measure-label").hidden = !D.sys.entries;
+    if (D.stationList) {
+      el("line-label").hidden = false; el("station-label").hidden = false;
+      var ls = el("line");
+      D.lines.forEach(function (l) { var o = document.createElement("option"); o.value = l; o.textContent = l; ls.appendChild(o); });
+      ls.value = state.line;
+      fillStations();
+      ls.onchange = function () {
+        state.line = ls.value;
+        var s = state.station && D.stationById.get(state.station);
+        if (s && state.line && s.routes.indexOf(state.line) < 0) state.station = "";
+        fillStations(); render();
+      };
+      el("station").onchange = function () { state.station = el("station").value; render(); };
+    }
     el("measure").value = state.measure;
     sel.onchange = function () { state.offense = sel.value; render(); };
-    el("measure").onchange = function () { state.measure = D.entries ? el("measure").value : "count"; el("measure").value = state.measure; render(); };
+    el("measure").onchange = function () { state.measure = D.sys.entries ? el("measure").value : "count"; el("measure").value = state.measure; render(); };
     el("app").hidden = false;
     render();
     if (window.ShareCard) {
@@ -416,7 +511,7 @@
         }
         var spec = {
           title: "When subway complaints happen",
-          subtitle: el("lead").textContent + " " + el("period-note").textContent,
+          subtitle: el("lead").textContent + " " + el("period-note").textContent + (V.scoped ? " " + el("scope-note").textContent : ""),
           sections: [
             sec("grid-plot", "grid-h", "grid-sub", (function () {
               var t = Array.from(el("grid-legend").children).map(function (n) { return n.textContent; }).filter(Boolean);
@@ -429,7 +524,7 @@
           footer: ["Complaints are reports to police, not convictions. Times are the earliest possible start recorded by NYPD.",
                    "Sources: NYPD complaint data and MTA ridership, NYC and NY State Open Data."]
         };
-        ShareCard.download(spec, "nyc-subway-patterns-" + state.offense + (state.measure === "rate" ? "-per-million" : "") + ".png", status);
+        ShareCard.download(spec, "nyc-subway-patterns-" + state.offense + (state.station ? "-station-" + state.station : state.line ? "-line-" + state.line : "") + (state.measure === "rate" && !V.scoped ? "-per-million" : "") + ".png", status);
       }
       el("share").onclick = function () { ShareCard.share("When subway complaints happen", status); };
     }
@@ -443,7 +538,8 @@
     d3.csv("month_patterns.csv").then(parseMonth),
     d3.json("patterns_meta.json"),
     d3.csv("entries_patterns.csv").then(parseEntries),
-    d3.csv("month_entries.csv").then(parseMonthEntries)
+    d3.csv("month_entries.csv").then(parseMonthEntries),
+    Promise.all([d3.csv("stations.csv"), d3.csv("station_patterns.csv"), d3.csv("station_month_patterns.csv")])
   ]).then(function (r) {
     if (r[0].status !== "fulfilled" || r[1].status !== "fulfilled") {
       var err = r[0].reason || r[1].reason; if (err && !/^404\b/.test(err.message)) console.error(err);
@@ -453,8 +549,14 @@
         : "The pattern data couldn't be read, so nothing is shown rather than something wrong.";
       return;
     }
-    start({ time: r[0].value, month: r[1].value, meta: r[2].status === "fulfilled" && r[2].value ? r[2].value : {},
-            entries: r[3].status === "fulfilled" ? r[3].value : null,
-            monthEntries: r[4].status === "fulfilled" ? r[4].value : null });
+    var data = { sys: { time: r[0].value, month: r[1].value,
+                        entries: r[3].status === "fulfilled" ? r[3].value : null,
+                        monthEntries: r[4].status === "fulfilled" ? r[4].value : null },
+                 meta: r[2].status === "fulfilled" && r[2].value ? r[2].value : {} };
+    if (r[5].status === "fulfilled") {
+      try { Object.assign(data, parseStations(r[5].value[0], r[5].value[1], r[5].value[2])); }
+      catch (e) { console.error(e); }
+    }
+    start(data);
   });
 })();

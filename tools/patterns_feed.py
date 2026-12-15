@@ -6,7 +6,11 @@ complete months, the same window as the home page and the summary):
   month_patterns.csv    offense,year,month,complaints
   entries_patterns.csv  weekday,hour,entries   SUM of subway entries in that slot, same months
   month_entries.csv     year,month,entries
-  patterns_meta.json    start, end, missing_time per offense, midnight_check, generated_at
+  patterns_meta.json    start, end, missing_time per offense, midnight_check, station_match, generated_at
+  station_patterns.csv        complex_id,offense,weekday,hour,complaints   non-zero cells only
+  station_month_patterns.csv  complex_id,offense,year,month,complaints     non-zero cells only
+Station files cover major felonies matched to a station complex with the same crosswalk as the
+station explorer (murder and rape complaints carry no station in the public data).
 
 Complaints: Transit Police, by NYPD's earliest possible occurrence date and time
 (cmplnt_fr_dt, cmplnt_fr_tm), from the historic source plus later reports in the current-year
@@ -26,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import refresh  # noqa: E402
 from pipeline import MTA, query  # noqa: E402
+from crosswalk_screen import complexes, make_matcher, overrides  # noqa: E402
 
 NYPD = "https://data.cityofnewyork.us"
 HOURLY = "5wq4-mkjj"
@@ -79,6 +84,52 @@ def complaints(months):
                              f"cmplnt_fr_dt >= '{lo}' AND cmplnt_fr_dt < '{hi}'{extra}"),
                       group="cmplnt_fr_dt,cmplnt_fr_tm,ky_cd")
     return rows
+
+
+def station_complaints(months):
+    """Major felony complaints by occurrence date, time and reported station."""
+    hist, cur = refresh.SOURCES
+    hist_last = query(NYPD, hist, "max(rpt_dt) as last")[0]["last"]
+    (y0, m0), (y1, m1) = months[0], next_month(*months[-1])
+    lo, hi = f"{y0}-{m0:02d}-01T00:00:00", f"{y1}-{m1:02d}-01T00:00:00"
+    rows = []
+    for source, extra in ((hist, ""), (cur, f" AND rpt_dt > '{hist_last}'")):
+        meta = refresh.read(f"{NYPD}/api/views/{source}.json")
+        types = {c["fieldName"]: c["dataTypeName"] for c in meta["columns"]}
+        codes = ",".join(str(k) if types["ky_cd"] == "number" else f"'{k}'" for k in MAJOR)
+        rows += query(NYPD, source, "cmplnt_fr_dt,cmplnt_fr_tm,ky_cd,station_name,boro_nm,latitude,longitude,"
+                      "count(distinct cmplnt_num) as n",
+                      where=(f"juris_desc='N.Y. TRANSIT POLICE' AND ky_cd IN ({codes}) AND "
+                             f"cmplnt_fr_dt >= '{lo}' AND cmplnt_fr_dt < '{hi}'{extra}"),
+                      group="cmplnt_fr_dt,cmplnt_fr_tm,ky_cd,station_name,boro_nm,latitude,longitude")
+    return rows
+
+
+def build_stations(rows, period, assign):
+    """Per-complex weekday-hour and month counts (non-zero only), and how many matched."""
+    keep = set(period)
+    slots, months, seen = Counter(), Counter(), Counter()
+    for r in rows:
+        d = datetime.fromisoformat(r["cmplnt_fr_dt"][:10]).date()
+        if (d.year, d.month) not in keep:
+            continue
+        n = int(r["n"])
+        name = " ".join((r.get("station_name") or "").upper().split())
+        boro = " ".join((r.get("boro_nm") or "").upper().split())
+        cid = assign(boro, name, r.get("latitude"), r.get("longitude"))[0] if name else None
+        seen["total"] += n
+        if cid is None:
+            continue
+        seen["matched"] += n
+        h = hour_of(r.get("cmplnt_fr_tm"))
+        for o in offenses_for(int(float(r["ky_cd"]))):
+            months[cid, o, d.year, d.month] += n
+            if h is not None:
+                slots[cid, o, d.isoweekday(), h] += n
+    order = lambda k: (len(k[0]), k[0]) + k[1:]  # noqa: E731
+    time_rows = [k + (v,) for k, v in sorted(slots.items(), key=lambda kv: order(kv[0])) if v]
+    month_rows = [k + (v,) for k, v in sorted(months.items(), key=lambda kv: order(kv[0])) if v]
+    return time_rows, month_rows, seen
 
 
 def offenses_for(code):
@@ -163,15 +214,20 @@ def main(out, months):
     out.mkdir(parents=True, exist_ok=True)
     time_rows, month_rows, missing, flags = build(complaints(months), months)
     slot_e, month_e = entries(months)
+    _, assign = make_matcher(complexes(), overrides())
+    st_time, st_month, seen = build_stations(station_complaints(months), months, assign)
     write(out / "time_patterns.csv", ["offense", "weekday", "hour", "complaints"], time_rows)
     write(out / "month_patterns.csv", ["offense", "year", "month", "complaints"], month_rows)
     write(out / "entries_patterns.csv", ["weekday", "hour", "entries"], slot_e)
     write(out / "month_entries.csv", ["year", "month", "entries"], month_e)
+    write(out / "station_patterns.csv", ["complex_id", "offense", "weekday", "hour", "complaints"], st_time)
+    write(out / "station_month_patterns.csv", ["complex_id", "offense", "year", "month", "complaints"], st_month)
     (y0, m0), (y1, m1) = months[0], months[-1]
     end = date(*next_month(y1, m1), 1).toordinal() - 1
     meta = {"start": f"{y0}-{m0:02d}-01", "end": date.fromordinal(end).isoformat(), "months": len(months),
             "missing_time": {o: missing[o] for o in OFFENSES},
             "midnight_check": "flagged: " + ", ".join(flags) if flags else "ok",
+            "station_match": {"matched": seen["matched"], "total": seen["total"]},
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     (out / "patterns_meta.json").write_text(json.dumps(meta, indent=2))
     total = sum(n for o, _, _, n in time_rows if o == "major_felony")

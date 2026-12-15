@@ -23,6 +23,12 @@
       <label>Offense
         <select id="offense"></select>
       </label>
+      <label id="line-label" hidden>Line
+        <select id="line"><option value="">All lines</option></select>
+      </label>
+      <label id="station-label" hidden>Station
+        <select id="station"></select>
+      </label>
       <label id="measure-label" hidden>Measure
         <select id="measure">
           <option value="count">Complaints</option>
@@ -31,12 +37,13 @@
       </label>
     </form>
     <p class="period-note" id="period-note"></p>
+    <p class="fine" id="scope-note" hidden></p>
     <div class="share-row">
       <button type="button" id="download">Download image</button>
       <button type="button" id="share">Share link</button>
       <span class="fine" id="share-status" role="status"></span>
     </div>
-    <p class="fine">The image shows the offense and measure selected above. The exact numbers are in the tables under each chart.</p>
+    <p class="fine">The image shows the offense, line or station, and measure selected above. The exact numbers are in the tables under each chart.</p>
 
     <section aria-labelledby="grid-h">
       <h2 id="grid-h">Hour and day of week</h2>
