@@ -206,3 +206,13 @@ tr.selected td { background: var(--accent-bg); font-weight: 600; }
 .grid-2 > section { min-width: 0; }
 @media (forced-colors: active) { .bar-mark { fill: CanvasText; } .cell { stroke: CanvasText; } }
 .controls label[hidden] { display: none; }
+
+/* ---------- At a glance (one shareable image) ---------- */
+.summary header.site, .summary main, .summary footer.site { max-width: 72rem; }
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 0 0 1rem; }
+.share-row button { font: inherit; font-size: .95rem; min-height: 44px; padding: .4rem 1rem; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface-1); color: var(--text-primary); cursor: pointer; }
+.share-row button:first-child { background: var(--series-1); border-color: var(--series-1); color: #fff; font-weight: 600; }
+.share-row button:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.card-figure { margin: 0; }
+.card-host svg { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.summary details { margin: .4rem 0; }
