@@ -63,6 +63,23 @@ class PatternsFeed(unittest.TestCase):
         self.assertEqual(sum(n for *_, n in t if _[1] == "major_felony"), 2)  # no time: month only
         self.assertIn(("611", "major_felony", 2026, 1, 3), m)
 
+    def test_station_hour_entries_pages(self):
+        calls = []
+        def fake(url):
+            calls.append(url)
+            if "offset=0" in url:
+                return [{"station_complex_id": "611", "dow": "0", "hh": "8", "e": "10.4"},
+                        {"station_complex_id": "1", "dow": "1", "hh": "9", "e": "5"}]
+            return [{"station_complex_id": "611", "dow": "0", "hh": "8", "e": "1"}]
+        old = p.refresh.read
+        p.refresh.read = fake
+        try:
+            rows = p.station_hour_entries([(2026, 1)], page=2)
+        finally:
+            p.refresh.read = old
+        self.assertEqual(len(calls), 2)  # second page fetched, then stopped
+        self.assertEqual(rows, [("1", 1, 9, 5), ("611", 7, 8, 11)])  # Sunday is 7
+
 
 if __name__ == "__main__":
     unittest.main()

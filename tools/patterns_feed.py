@@ -9,6 +9,7 @@ complete months, the same window as the home page and the summary):
   patterns_meta.json    start, end, missing_time per offense, midnight_check, station_match, generated_at
   station_patterns.csv        complex_id,offense,weekday,hour,complaints   non-zero cells only
   station_month_patterns.csv  complex_id,offense,year,month,complaints     non-zero cells only
+  station_hour_entries.csv    complex_id,weekday,hour,entries   SUM over the window, for station rates
 Station files cover major felonies matched to a station complex with the same crosswalk as the
 station explorer (murder and rape complaints carry no station in the public data).
 
@@ -24,6 +25,7 @@ import csv
 import json
 import sys
 from collections import Counter
+from urllib.parse import urlencode
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -202,6 +204,33 @@ def entries(period):
             [(y, m, mon[y, m]) for y, m in sorted(period)])
 
 
+def station_hour_entries(period, page=50000):
+    """Subway entries by station complex, weekday and hour, summed over the window. A month has
+    about 71,000 complex-hour groups, more than one request returns, so each month is paged."""
+    tot = Counter()
+    for y, m in sorted(period):
+        lo = f"{y}-{m:02d}-01T00:00:00"
+        hi = "{}-{:02d}-01T00:00:00".format(*next_month(y, m))
+        where = f"transit_mode='subway' AND transit_timestamp >= '{lo}' AND transit_timestamp < '{hi}'"
+        offset = 0
+        while True:
+            rows = refresh.read(f"{MTA}/resource/{HOURLY}.json?" + urlencode({
+                "$select": "station_complex_id,date_extract_dow(transit_timestamp) as dow,"
+                           "date_extract_hh(transit_timestamp) as hh,sum(ridership) as e",
+                "$where": where, "$group": "station_complex_id,dow,hh",
+                "$order": "station_complex_id,dow,hh", "$limit": page, "$offset": offset}))
+            for r in rows:
+                dow = int(r["dow"])
+                tot[str(r["station_complex_id"]), 7 if dow == 0 else dow, int(r["hh"])] += float(r["e"])
+            if len(rows) < page:
+                break
+            offset += page
+    if not tot:
+        raise ValueError("No station-hour entries")
+    order = lambda k: (len(k[0]), k[0], k[1], k[2])  # noqa: E731
+    return [(c, wd, h, round(v)) for (c, wd, h), v in sorted(tot.items(), key=lambda kv: order(kv[0])) if round(v) > 0]
+
+
 def write(path, header, rows):
     with open(path, "w", newline="") as f:
         w = csv.writer(f)
@@ -222,6 +251,12 @@ def main(out, months):
     write(out / "month_entries.csv", ["year", "month", "entries"], month_e)
     write(out / "station_patterns.csv", ["complex_id", "offense", "weekday", "hour", "complaints"], st_time)
     write(out / "station_month_patterns.csv", ["complex_id", "offense", "year", "month", "complaints"], st_month)
+    st_ent = station_hour_entries(months)
+    st_total = sum(e for *_, e in st_ent)
+    sys_total = sum(e for *_, e in slot_e)
+    if abs(st_total - sys_total) > 0.01 * sys_total:
+        raise ValueError(f"Station-hour entries {st_total:,} differ from the system total {sys_total:,} by over 1%")
+    write(out / "station_hour_entries.csv", ["complex_id", "weekday", "hour", "entries"], st_ent)
     (y0, m0), (y1, m1) = months[0], months[-1]
     end = date(*next_month(y1, m1), 1).toordinal() - 1
     meta = {"start": f"{y0}-{m0:02d}-01", "end": date.fromordinal(end).isoformat(), "months": len(months),

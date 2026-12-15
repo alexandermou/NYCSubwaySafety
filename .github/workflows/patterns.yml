@@ -47,6 +47,13 @@ jobs:
           if not 1500 <= major <= 3500:
               sys.exit("Major felony total outside the expected range; not publishing")
           PY
+      - name: Keep the files for a preview (branches only, aggregate data)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: patterns-preview
+          path: ${{ runner.temp }}/patterns
+          retention-days: 3
       - uses: actions/checkout@v6
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -62,7 +69,7 @@ jobs:
           cp "$RUNNER_TEMP"/patterns/* .
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- time_patterns.csv month_patterns.csv entries_patterns.csv month_entries.csv patterns_meta.json station_patterns.csv station_month_patterns.csv
+          git add -- time_patterns.csv month_patterns.csv entries_patterns.csv month_entries.csv patterns_meta.json station_patterns.csv station_month_patterns.csv station_hour_entries.csv
           if git diff --cached --quiet; then echo "No change" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           git commit -m "Time patterns from ${GITHUB_SHA::7}"
           git push origin HEAD:gh-pages
