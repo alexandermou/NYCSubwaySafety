@@ -1,0 +1,22 @@
+{
+  "start": "2025-10-01",
+  "end": "2026-09-30",
+  "months": 12,
+  "missing_time": {
+    "major_felony": 0,
+    "burglary": 0,
+    "felony_assault": 0,
+    "grand_larceny": 0,
+    "grand_larceny_auto": 0,
+    "murder": 0,
+    "rape": 0,
+    "robbery": 0,
+    "theft_of_services": 0
+  },
+  "midnight_check": "ok",
+  "station_match": {
+    "matched": 2089,
+    "total": 2167
+  },
+  "generated_at": "2026-12-15T16:14:42+00:00"
+}
