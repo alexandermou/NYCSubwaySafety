@@ -55,7 +55,7 @@
     var lines = new Map();
     st12.forEach(function (x) { x.s.routes.forEach(function (r) { lines.set(r, (lines.get(r) || 0) + x.n); }); });
     var lineRows = Array.from(lines, function (kv) { return { line: kv[0], n: kv[1] }; })
-      .sort(function (a, b) { return (/^\d/.test(a.line) ? 0 : 1) - (/^\d/.test(b.line) ? 0 : 1) || d3.ascending(a.line, b.line); });
+      .sort(function (a, b) { return b.n - a.n || d3.ascending(a.line, b.line); }); // highest first
     var matched = d3.sum(cur, function (m) { return cov.has(m) ? cov.get(m).matched : 0; });
     var covTotal = d3.sum(cur, function (m) { return cov.has(m) ? cov.get(m).total : 0; });
     return { end: end, cur: cur, monthly: monthly, total: total, prevTotal: prevTotal, top: top, offenses: offenses,
@@ -188,7 +188,7 @@
 
     // Lines
     var lh = 290;
-    g = panel(svg, PAD, y, inner, lh, "By line", "Complaints at the stations each line serves");
+    g = panel(svg, PAD, y, inner, lh, "By line", "Complaints at the stations each line serves, highest first");
     var lx = d3.scaleBand().domain(D.lines.map(function (d) { return d.line; })).range([70, inner - 24]).padding(0.25);
     var ly = d3.scaleLinear().domain([0, d3.max(D.lines, function (d) { return d.n; }) || 1]).nice().range([lh - 54, 96]);
     ly.ticks(4).forEach(function (t) {
