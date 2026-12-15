@@ -84,11 +84,13 @@
   }
 
   // ---------- Card ----------
-  function change(now, before) {
+  // Compares the 12 months ending `end` with the 12 months just before them, and names that earlier window.
+  function priorLabel(end) { return mYear(parseM(shift(end, -23))) + " to " + mYear(parseM(shift(end, -12))); }
+  function change(now, before, end) {
     if (before == null || !before) return "";
     var c = now / before - 1;
-    if (Math.abs(c) < 0.005) return "about the same as the year before";
-    return (c > 0 ? "up " : "down ") + fmtPct(Math.abs(c)) + " from the year before";
+    if (Math.abs(c) < 0.005) return "same as " + priorLabel(end);
+    return (c > 0 ? "up " : "down ") + fmtPct(Math.abs(c)) + " vs " + priorLabel(end);
   }
   function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
   function roundTop(x, y, w, h) {
@@ -129,10 +131,10 @@
 
     // Headline numbers
     var A = D.arrests, tiles = [
-      { label: "Major felony complaints", value: fmtInt(D.total), note: change(D.total, D.prevTotal) }
+      { label: "Major felony complaints", value: fmtInt(D.total), note: change(D.total, D.prevTotal, D.end) }
     ];
     if (A) {
-      tiles.push({ label: "Arrests by Transit Police", value: fmtInt(A.felony + A.lesser), note: (A.end === D.end ? "" : "to " + mYear(parseM(A.end)) + ", ") + change(A.felony + A.lesser, A.prevMain) });
+      tiles.push({ label: "Arrests by Transit Police", value: fmtInt(A.felony + A.lesser), note: (A.end === D.end ? "" : "to " + mYear(parseM(A.end)) + ", ") + change(A.felony + A.lesser, A.prevMain, A.end) });
       tiles.push({ label: "Theft-of-services arrests", value: fmtInt(A.fare), note: "mostly fare evasion, counted apart" });
     }
     var tw = (inner - 16 * (tiles.length - 1)) / tiles.length;
@@ -293,8 +295,9 @@
   function lead(D) {
     var A = D.arrests;
     var s = "From " + mLong(parseM(D.cur[0])) + " to " + mLong(parseM(D.end)) + ", NYPD Transit Police recorded " + fmtInt(D.total) +
-      " major felony complaints in the subway" + (D.prevTotal ? ", " + change(D.total, D.prevTotal) : "") + ".";
-    if (A) s += " Transit Police made " + fmtInt(A.felony + A.lesser) + " arrests, not counting " + fmtInt(A.fare) + " for theft of services.";
+      " major felony complaints in the subway" + (D.prevTotal ? ", " + change(D.total, D.prevTotal, D.end).replace(" vs ", " compared with ") : "") + ".";
+    if (A) s += " Transit Police made " + fmtInt(A.felony + A.lesser) + " arrests" + (A.prevMain ? ", " + change(A.felony + A.lesser, A.prevMain, A.end).replace(" vs ", " compared with ") : "") +
+      ", not counting " + fmtInt(A.fare) + " for theft of services" + (A.end === D.end ? "" : " (arrest data runs to " + mLong(parseM(A.end)) + ")") + ".";
     return s;
   }
 
