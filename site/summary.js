@@ -10,7 +10,8 @@
   // Murder and rape complaints carry no station in the public data, so station-based charts leave them out.
   var OFFENSES = { robbery: "Robbery", felony_assault: "Felony assault", grand_larceny: "Grand larceny",
     burglary: "Burglary", grand_larceny_auto: "Vehicle theft" };
-  var TOP = 10;
+  var TOP = 10, BUSIEST = 0.75;
+  var fmtRate = d3.format(",.2f");
   var fmtInt = d3.format(","), fmtPct = d3.format(".0%");
   var mLong = d3.utcFormat("%B %Y"), mShort = d3.utcFormat("%b"), mYear = d3.utcFormat("%b %Y"), parseM = d3.utcParse("%Y-%m");
   function el(id) { return document.getElementById(id); }
@@ -19,7 +20,7 @@
   function num(v) { return v === "" || v == null ? null : +v; }
 
   // ---------- Data ----------
-  function prepare(st, cp, cv, ar) {
+  function prepare(st, cp, cv, ar, en) {
     var stations = new Map();
     st.forEach(function (r) {
       stations.set(String(r.complex_id), { id: String(r.complex_id), name: r.name, routes: String(r.routes || "").split(/\s+/).filter(Boolean) });
@@ -47,19 +48,44 @@
     }
     var monthly = prev.concat(cur).map(function (m, i) { return { m: m, n: monthTotal(m), current: i >= 12 }; });
     var total = d3.sum(cur, monthTotal), prevTotal = prev.every(function (m) { return monthTotal(m) != null; }) ? d3.sum(prev, monthTotal) : null;
-    var st12 = Array.from(stations.values()).map(function (s) { return { s: s, n: stationSum(s.id, cur) }; });
+    var ent = new Map();
+    (en || []).forEach(function (r) { var v = num(r.entries); if (v != null) ent.set(r.complex_id + "|" + r.month, v); });
+    function entries12(id) {   // entries for every month of the period, or unknown
+      var t = 0;
+      for (var i = 0; i < cur.length; i++) { var v = ent.get(id + "|" + cur[i]); if (v == null) return null; t += v; }
+      return t;
+    }
+    var st12 = Array.from(stations.values()).map(function (s) {
+      var n = stationSum(s.id, cur), e = entries12(s.id);
+      return { s: s, n: n, e: e, rate: e ? n * 1e6 / e : null };
+    });
     var top = st12.slice().sort(function (a, b) { return b.n - a.n || d3.ascending(a.s.name, b.s.name); }).slice(0, TOP);
+    // Same rule as the explorer default (#43): busiest ceil(75%) of complexes with full ridership, ties kept.
+    var known = st12.filter(function (x) { return x.e; }).sort(function (a, b) { return b.e - a.e; });
+    var cutoff = known.length ? known[Math.ceil(BUSIEST * known.length) - 1].e : null;
+    var busy = known.filter(function (x) { return x.e >= cutoff; });
+    var topRate = busy.slice().sort(function (a, b) { return b.rate - a.rate || d3.ascending(a.s.name, b.s.name); }).slice(0, TOP);
     var offenses = Object.keys(OFFENSES).map(function (o) {
       return { key: o, label: OFFENSES[o], n: d3.sum(cur, function (m) { return byOffMonth.get(o + "|" + m) || 0; }) };
     }).sort(function (a, b) { return b.n - a.n; });
     var lines = new Map();
-    st12.forEach(function (x) { x.s.routes.forEach(function (r) { lines.set(r, (lines.get(r) || 0) + x.n); }); });
-    var lineRows = Array.from(lines, function (kv) { return { line: kv[0], n: kv[1] }; })
-      .sort(function (a, b) { return b.n - a.n || d3.ascending(a.line, b.line); }); // highest first
+    st12.forEach(function (x) {
+      x.s.routes.forEach(function (r) {
+        var l = lines.get(r) || { line: r, n: 0, members: 0, rn: 0, re: 0, withE: 0 };
+        l.n += x.n; l.members += 1;
+        if (x.e) { l.rn += x.n; l.re += x.e; l.withE += 1; }
+        lines.set(r, l);
+      });
+    });
+    var lineRows = Array.from(lines.values());
+    lineRows.forEach(function (l) { l.rate = l.re ? l.rn * 1e6 / l.re : null; });
+    lineRows.sort(function (a, b) { return b.n - a.n || d3.ascending(a.line, b.line); }); // highest first
+    var lineRate = lineRows.filter(function (l) { return l.rate != null; })
+      .sort(function (a, b) { return b.rate - a.rate || d3.ascending(a.line, b.line); });
     var matched = d3.sum(cur, function (m) { return cov.has(m) ? cov.get(m).matched : 0; });
     var covTotal = d3.sum(cur, function (m) { return cov.has(m) ? cov.get(m).total : 0; });
     return { end: end, cur: cur, monthly: monthly, total: total, prevTotal: prevTotal, top: top, offenses: offenses,
-             lines: lineRows, matchedShare: covTotal ? matched / covTotal : null, arrests: arrests(ar, end) };
+             topRate: topRate, busy: { n: busy.length, of: known.length, cutoff: cutoff }, lines: lineRows, lineRate: lineRate, matchedShare: covTotal ? matched / covTotal : null, arrests: arrests(ar, end) };
   }
 
   function arrests(rows, end) {
@@ -164,46 +190,58 @@
     g.append("line").attr("x1", 70).attr("x2", inner - 24).attr("y1", my(0)).attr("y2", my(0)).attr("stroke", C.sub);
     y += ph + 24;
 
-    // Top stations and offenses side by side
-    var half = (inner - 24) / 2, rowH = 34, sh = 96 + TOP * rowH + 20;
-    g = panel(svg, PAD, y, half, sh, "Stations with the most", "Major felony complaints, top " + TOP);
-    var sx = d3.scaleLinear().domain([0, d3.max(D.top, function (d) { return d.n; }) || 1]).range([0, half - 370]);
-    D.top.forEach(function (d, i) {
-      var ry = 92 + i * rowH;
-      text(g, 24, ry + 21, trunc(d.s.name, 27), { size: 17 });
-      g.append("path").attr("d", roundRight(300, ry + 6, sx(d.n), rowH - 12)).attr("fill", C.s1)
-        .append("title").text(d.s.name + " (" + d.s.routes.join(" ") + "): " + fmtInt(d.n) + " complaints");
-      text(g, 300 + sx(d.n) + 8, ry + 21, fmtInt(d.n), { size: 16, weight: 600 });
+    // Rankings: two measures side by side, stations then lines
+    var half = (inner - 24) / 2;
+    function hbars(x0, y0, title, subt, rows, rowH, labelW, note) {
+      var h = 92 + rows.length * rowH + (note ? 44 : 16);
+      var gg = panel(svg, x0, y0, half, h, title, subt);
+      var bx = 24 + labelW, sx = d3.scaleLinear().domain([0, d3.max(rows, function (d) { return d.v; }) || 1]).range([0, half - bx - 80]);
+      rows.forEach(function (d, i) {
+        var ry = 88 + i * rowH;
+        text(gg, 24, ry + rowH / 2 + 6, d.label, { size: 17, weight: d.bold ? 650 : 400 });
+        gg.append("path").attr("d", roundRight(bx, ry + 5, sx(d.v), rowH - 10)).attr("fill", C.s1).append("title").text(d.tip);
+        text(gg, bx + sx(d.v) + 8, ry + rowH / 2 + 6, d.txt, { size: 16, weight: 600 });
+      });
+      if (note) text(gg, 24, h - 22, note, { size: 15, fill: C.sub });
+      return h;
+    }
+    var stCount = D.top.map(function (d) {
+      return { label: trunc(d.s.name, 22), v: d.n, txt: fmtInt(d.n), tip: d.s.name + " (" + d.s.routes.join(" ") + "): " + fmtInt(d.n) + " complaints" };
     });
-    g = panel(svg, PAD + half + 24, y, half, sh, "By offense", "At matched stations");
-    text(g, 24, sh - 24, "Murder and rape have no station in the public data.", { size: 15, fill: C.sub });
-    var ox = d3.scaleLinear().domain([0, d3.max(D.offenses, function (d) { return d.n; }) || 1]).range([0, half - 300]);
-    var oRow = (sh - 140) / D.offenses.length;
-    D.offenses.forEach(function (d, i) {
-      var ry = 92 + i * oRow;
-      text(g, 24, ry + oRow / 2 + 6, trunc(d.label, 20), { size: 17 });
-      g.append("path").attr("d", roundRight(236, ry + oRow / 2 - 11, ox(d.n), 22)).attr("fill", C.s1)
-        .append("title").text(d.label + ": " + fmtInt(d.n) + " complaints");
-      text(g, 236 + ox(d.n) + 8, ry + oRow / 2 + 6, fmtInt(d.n), { size: 16, weight: 600 });
+    var stRate = D.topRate.map(function (d) {
+      return { label: trunc(d.s.name, 22), v: d.rate, txt: fmtRate(d.rate),
+               tip: d.s.name + " (" + d.s.routes.join(" ") + "): " + fmtRate(d.rate) + " per million entries (" + fmtInt(d.n) + " complaints, " + fmtInt(d.e) + " entries)" };
     });
-    y += sh + 24;
+    var rowH = 34;
+    var h1 = hbars(PAD, y, "Stations: complaints", "Major felony complaints, top " + TOP, stCount, rowH, 236, "All matched stations");
+    var h2 = D.topRate.length ? hbars(PAD + half + 24, y, "Stations: per million entries", "Complaints per million entries, top " + TOP, stRate, rowH, 236,
+      "Busiest 75%: " + D.busy.n + " stations, each with " + fmtInt(D.busy.cutoff) + "+ entries") : 0;
+    y += Math.max(h1, h2) + 24;
 
-    // Lines
-    var lh = 290;
-    g = panel(svg, PAD, y, inner, lh, "By line", "Complaints at the stations each line serves, highest first");
-    var lx = d3.scaleBand().domain(D.lines.map(function (d) { return d.line; })).range([70, inner - 24]).padding(0.25);
-    var ly = d3.scaleLinear().domain([0, d3.max(D.lines, function (d) { return d.n; }) || 1]).nice().range([lh - 54, 96]);
-    ly.ticks(4).forEach(function (t) {
-      g.append("line").attr("x1", 70).attr("x2", inner - 24).attr("y1", ly(t)).attr("y2", ly(t)).attr("stroke", C.grid);
-      text(g, 60, ly(t) + 6, d3.format("~s")(t), { size: 16, fill: C.sub, anchor: "end" });
+    var lnCount = D.lines.map(function (l) {
+      return { label: l.line, bold: true, v: l.n, txt: fmtInt(l.n), tip: l.line + " line: " + fmtInt(l.n) + " complaints at " + l.members + " stations" };
     });
-    D.lines.forEach(function (d) {
-      g.append("path").attr("d", roundTop(lx(d.line), ly(d.n), lx.bandwidth(), ly(0) - ly(d.n))).attr("fill", C.s1)
-        .append("title").text(d.line + " line stations: " + fmtInt(d.n) + " complaints");
-      text(g, lx(d.line) + lx.bandwidth() / 2, lh - 24, d.line, { size: 16, weight: 600, anchor: "middle" });
+    var lnRate = D.lineRate.map(function (l) {
+      return { label: l.line, bold: true, v: l.rate, txt: fmtRate(l.rate),
+               tip: l.line + " line: " + fmtRate(l.rate) + " per million entries" + (l.withE < l.members ? " (" + l.withE + " of " + l.members + " stations have ridership)" : "") };
     });
-    g.append("line").attr("x1", 70).attr("x2", inner - 24).attr("y1", ly(0)).attr("y2", ly(0)).attr("stroke", C.sub);
-    y += lh + 24;
+    var lrow = 27;
+    var h3 = hbars(PAD, y, "Lines: complaints", "At the stations each line serves", lnCount, lrow, 60, "A station on several lines counts for each");
+    var h4 = hbars(PAD + half + 24, y, "Lines: per million entries", "Complaints per million entries at its stations", lnRate, lrow, 60, "Stations without ridership are left out");
+    y += Math.max(h3, h4) + 24;
+
+    // Offenses
+    var oh = 92 + D.offenses.length * 34 + 44;
+    g = panel(svg, PAD, y, inner, oh, "By offense", "Major felony complaints at matched stations");
+    var ox = d3.scaleLinear().domain([0, d3.max(D.offenses, function (d) { return d.n; }) || 1]).range([0, inner - 360]);
+    D.offenses.forEach(function (d, i) {
+      var ry = 88 + i * 34;
+      text(g, 24, ry + 23, d.label, { size: 17 });
+      g.append("path").attr("d", roundRight(260, ry + 6, ox(d.n), 22)).attr("fill", C.s1).append("title").text(d.label + ": " + fmtInt(d.n) + " complaints");
+      text(g, 260 + ox(d.n) + 8, ry + 23, fmtInt(d.n), { size: 16, weight: 600 });
+    });
+    text(g, 24, oh - 22, "Murder and rape have no station in the public data, so they are not in the station, line or offense charts.", { size: 15, fill: C.sub });
+    y += oh + 24;
 
     // Arrests
     if (A) {
@@ -262,7 +300,8 @@
     fill("t-month", D.monthly.filter(function (d) { return d.current; }).map(function (d) { return [mLong(parseM(d.m)), d.n == null ? "Unknown" : d.n]; }));
     fill("t-station", D.top.map(function (d) { return [d.s.name, d.s.routes.join(" "), d.n]; }));
     fill("t-offense", D.offenses.map(function (d) { return [d.label, d.n]; }));
-    fill("t-line", D.lines.map(function (d) { return [d.line, d.n]; }));
+    fill("t-line", D.lines.map(function (d) { return [d.line, d.n, d.rate == null ? "Not available" : fmtRate(d.rate)]; }));
+    fill("t-station-rate", D.topRate.map(function (d) { return [d.s.name, d.s.routes.join(" "), fmtRate(d.rate), d.n, d.e]; }));
     if (D.arrests) fill("t-arrest", D.arrests.rows.map(function (d) { return [mLong(parseM(d.m)), d.felony, d.lesser, d.fare]; }));
   }
 
@@ -302,9 +341,9 @@
   }
 
   Promise.all([d3.csv("stations.csv"), d3.csv("station_complaints.csv"), d3.csv("station_coverage.csv").catch(function () { return []; }),
-    d3.csv("transit_arrests_monthly.csv").catch(function () { return null; })])
+    d3.csv("transit_arrests_monthly.csv").catch(function () { return null; }), d3.csv("station_entries.csv").catch(function () { return []; })])
     .then(function (r) {
-      var D = prepare(r[0], r[1], r[2], r[3]);
+      var D = prepare(r[0], r[1], r[2], r[3], r[4]);
       el("app").hidden = false;
       var info = draw(D);
       tables(D);
