@@ -53,16 +53,20 @@
     return arrow + dir + " " + Math.abs(Math.round(c.pct * 100)) + "% from " + prevTxt;
   }
 
-  function renderAnnual(rows) {
+  function renderAnnual(rows, official) {
     var cur = rows[rows.length - 1];
     var prev = rows.length > 1 ? rows[rows.length - 2] : null;
-    el("annual-period").textContent = prev ? "· " + prev.year + " to " + cur.year : "· " + cur.year;
+    var rollingView = !!official;
+    el("annual-period").textContent = rollingView ? "· last 12 months (" + cur.year + ") vs the 12 months before (" + prev.year + ")"
+      : prev ? "· " + prev.year + " to " + cur.year : "· " + cur.year;
 
+    var unitTxt = rollingView ? "in the last 12 months" : "in " + cur.year;
+    var prevTxt = rollingView ? "the 12 months before" : prev && prev.year;
     var tiles = [
-      { key: "major", title: "Major felonies reported", value: fmtInt(cur.major), unit: "in " + cur.year, primary: true },
-      { key: "rate", title: "Major felonies per million entries", value: fmtRate(cur.rate), unit: "in " + cur.year, primary: true, rate: true },
-      { key: "robberies", title: "Robberies", value: fmtInt(cur.robberies), unit: "in " + cur.year },
-      { key: "murders", title: "Murders", value: fmtInt(cur.murders), unit: "in " + cur.year }
+      { key: "major", title: "Major felonies reported", value: fmtInt(cur.major), unit: unitTxt, primary: true },
+      { key: "rate", title: "Major felonies per million entries", value: fmtRate(cur.rate), unit: unitTxt, primary: true, rate: true },
+      { key: "robberies", title: "Robberies", value: fmtInt(cur.robberies), unit: unitTxt },
+      { key: "murders", title: "Murders", value: fmtInt(cur.murders), unit: unitTxt }
     ];
     var box = el("tiles");
     box.textContent = "";
@@ -78,8 +82,8 @@
       if (prev) {
         var p = document.createElement("p"); p.className = "change";
         p.textContent = t.rate
-          ? changeText(+fmtRate(cur.rate), +fmtRate(prev.rate), prev.year, { prevFmt: fmtRate, small: true })
-          : changeText(cur[t.key], prev[t.key], prev.year, { small: prev[t.key] < SMALL_COUNT });
+          ? changeText(+fmtRate(cur.rate), +fmtRate(prev.rate), prevTxt, { prevFmt: fmtRate, small: true })
+          : changeText(cur[t.key], prev[t.key], prevTxt, { small: prev[t.key] < SMALL_COUNT });
         div.appendChild(p);
       }
       box.appendChild(div);
@@ -93,14 +97,43 @@
         " to " + fmtInt(cur.major) + " in " + cur.year + ", while ridership went " +
         (ct.diff < 0 ? "down " : "up ") + Math.abs(Math.round(ct.pct * 100)) + "%. " +
         "That is " + fmtRate(cur.rate) + " major felonies per million subway entries, compared with " +
-        fmtRate(prev.rate) + " a year earlier.";
+        fmtRate(prev.rate) + (rollingView ? " in the 12 months before." : " a year earlier.");
     } else {
       lead = "In " + cur.year + ", " + fmtInt(cur.major) + " major felonies were reported in the subway, " +
         fmtRate(cur.rate) + " per million entries.";
     }
     el("lead").textContent = lead;
-    el("annual-note").textContent = "Official calendar-year totals from the NYPD and MTA. Subway entries: " +
-      rows.map(function (r) { return fmtInt(r.trips) + " in " + r.year; }).join(", ") + ".";
+    el("annual-note").textContent = rollingView
+      ? "Provisional NYPD Open Data (Transit Police complaints by the month they were reported) and MTA hourly ridership. Subway entries: " +
+        rows.map(function (r) { return fmtInt(r.trips) + " in " + r.year; }).join(", ") + ". Official calendar-year totals from the NYPD: " +
+        official.map(function (r) { return fmtInt(r.major) + " major felonies in " + r.year; }).join(", ") + "."
+      : "Official calendar-year totals from the NYPD and MTA. Subway entries: " +
+        rows.map(function (r) { return fmtInt(r.trips) + " in " + r.year; }).join(", ") + ".";
+  }
+
+  // ---------- Last 12 months vs the 12 before (Alex, 2026-12-15) ----------
+  // Uses system_offenses.csv (all Transit Police complaints by report month and offense) and
+  // station_entries.csv (MTA entries per complex and month). Falls back to the calendar years if missing.
+  function shiftMonth(m, k) { var d = parseMonth(m); d.setUTCMonth(d.getUTCMonth() + k); return d3.utcFormat("%Y-%m")(d); }
+  function rolling(offRows, entRows) {
+    var off = new Map(), months = new Set(), ent = new Map();
+    offRows.forEach(function (r) { off.set(r.month + "|" + r.offense, wholeNumber(r.complaints, "complaints")); months.add(r.month); });
+    entRows.forEach(function (r) { if (r.entries !== "") ent.set(r.month, (ent.get(r.month) || 0) + wholeNumber(r.entries, "entries")); });
+    var end = Array.from(months).sort().pop();
+    if (!end) throw new Error("No months");
+    function win(e) { return d3.range(11, -1, -1).map(function (k) { return shiftMonth(e, -k); }); }
+    function sum(ms, o) {
+      return ms.reduce(function (t, m) { var v = off.get(m + "|" + o); if (v == null) throw new Error("Missing " + o + " " + m); return t + v; }, 0);
+    }
+    function trips(ms) {
+      return ms.reduce(function (t, m) { var v = ent.get(m); if (!v || v < 50e6) throw new Error("Missing entries " + m); return t + v; }, 0);
+    }
+    function label(ms) { return fmtMonthShort(parseMonth(ms[0])) + "–" + fmtMonthShort(parseMonth(ms[11])); }
+    function row(ms) {
+      var r = { year: label(ms), major: sum(ms, "all_major"), robberies: sum(ms, "robbery"), murders: sum(ms, "murder"), trips: trips(ms) };
+      r.rate = r.major * 1e6 / r.trips; return r;
+    }
+    return [row(win(shiftMonth(end, -12))), row(win(end))];
   }
 
   function annualFailed() {
@@ -299,8 +332,15 @@
   window.__renderFreshness = renderFreshness; // test hook
 
   // ---------- Load ----------
-  d3.csv("annual.csv").then(parseAnnual).then(renderAnnual).catch(function (err) {
-    console.error(err); annualFailed();
+  Promise.allSettled([d3.csv("annual.csv").then(parseAnnual), d3.csv("system_offenses.csv"), d3.csv("station_entries.csv")]).then(function (res) {
+    var annual = res[0].status === "fulfilled" ? res[0].value : null;
+    try {
+      if (res[1].status !== "fulfilled" || res[2].status !== "fulfilled") throw new Error("Rolling data not published");
+      renderAnnual(rolling(res[1].value, res[2].value), annual || []);
+    } catch (err) {
+      if (!/not published|^404/.test(err.message)) console.error(err);
+      if (annual) renderAnnual(annual); else { console.error(res[0].reason); annualFailed(); }
+    }
   });
 
   Promise.allSettled([d3.csv("monthly.csv").then(parseMonthly), d3.json("freshness.json")]).then(function (res) {
