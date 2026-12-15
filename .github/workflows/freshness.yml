@@ -1,0 +1,24 @@
+name: Freshness check
+# Alex asked 2026-12-15 that the data and every page's time period move with time, at least
+# monthly. The feeds run weekly; this checks after them that every published file ends on the
+# same recent month, and fails loudly if one lags. Read-only.
+on:
+  schedule:
+    - cron: '7 15 * * 1'   # Mondays, after the refresh, station, arrests and pattern jobs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: gh-pages
+          path: public
+          persist-credentials: false
+      - run: python3 -IB tools/freshness_check.py public
