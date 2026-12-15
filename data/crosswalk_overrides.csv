@@ -18,5 +18,8 @@ QUEENS,GRAND AVE-NEWTON,265,accept,Spelling of Grand Av-Newtown
 QUEENS,GRAND AVE.-NEWTON,265,accept,Spelling of Grand Av-Newtown
 QUEENS,WILLETS POINT-CITI FIELD,448,accept,Former name of Mets-Willets Point
 QUEENS,WILLETS POINT-SHEA STADIUM,448,accept,Former name of Mets-Willets Point
-BRONX,149 ST.-GRAND CONCOURSE,603,accept,149 St-Grand Concourse (2/4/5); MTA stop name now reads 149 St-Hostos
-BRONX,149 ST-GRAND CONCOURSE,603,accept,149 St-Grand Concourse (2/4/5); MTA stop name now reads 149 St-Hostos
+BRONX,149 ST.-GRAND CONCOURSE,603,accept,149 St-Grand Concourse (2/4/5); the MTA stops dataset lists this complex as 149 St-Hostos
+BRONX,149 ST-GRAND CONCOURSE,603,accept,149 St-Grand Concourse (2/4/5); the MTA stops dataset lists this complex as 149 St-Hostos
+BRONX,EAST 174 STREET,428,accept,174 St (2/5) is at E 174 St
+MANHATTAN,WEST 34 STREET/HUDSON YARDS,471,accept,34 St-Hudson Yards (7)
+QUEENS,MYRTLE/WYCKOFF AVENUES,630,accept,Myrtle-Wyckoff Avs sits on the Brooklyn-Queens line; MTA files the complex under Brooklyn
