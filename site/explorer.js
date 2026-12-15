@@ -35,7 +35,8 @@
   function checkMonth(m) { if (!/^\d{4}-\d{2}$/.test(m)) throw new Error("Bad month: " + m); return m; }
 
   // ---------- State ----------
-  var S = { lines: new Set(), station: null, metric: "count", offense: "all_major", period: 12, order: "desc" };
+  var S = { lines: new Set(), station: null, metric: "count", offense: "all_major", period: 12, order: "desc", scope: "all" };
+  var BUSIEST_SHARE = 0.75; // issue #43: "Busiest 75% by entries" keeps the top ceil(0.75 × N) complexes, ties included
   function readHash() {
     var p = new URLSearchParams(location.hash.slice(1));
     if (p.get("lines")) p.get("lines").split(",").forEach(function (l) { if (l) S.lines.add(l); });
@@ -44,6 +45,7 @@
     if (p.get("offense")) S.offense = p.get("offense");
     if (["1", "3", "12"].indexOf(p.get("period")) >= 0) S.period = +p.get("period");
     if (p.get("order") === "asc") S.order = "asc";
+    if (p.get("stations") === "top75") S.scope = "top75";
   }
   function writeHash() {
     var p = new URLSearchParams();
@@ -53,6 +55,7 @@
     if (S.offense !== "all_major") p.set("offense", S.offense);
     if (S.period !== 12) p.set("period", S.period);
     if (S.order !== "desc") p.set("order", S.order);
+    if (S.scope !== "all") p.set("stations", S.scope);
     history.replaceState(null, "", p.toString() ? "#" + p.toString() : location.pathname + location.search);
   }
 
@@ -141,6 +144,19 @@
   function value(st) { return S.metric === "count" ? st.count : S.metric === "rate" ? st.rate : st.change; }
   function fmtValue(v) { return v == null ? "Unknown" : S.metric === "rate" ? fmtRate(v) : S.metric === "change" ? fmtSigned(v) : fmtInt(v); }
 
+  // Systemwide entries cutoff for the active period, computed before line, search and offense filters.
+  // Only complexes with entries for every month of the period count; boundary ties are all kept.
+  function busiest(all) {
+    var known = all.filter(function (st) { return st.entries != null; })
+      .sort(function (a, b) { return b.entries - a.entries; });
+    if (!known.length) return { ids: new Set(), cutoff: null, eligible: 0, known: 0, missing: all.length };
+    var k = Math.ceil(BUSIEST_SHARE * known.length), cutoff = known[k - 1].entries;
+    var keep = known.filter(function (st) { return st.entries >= cutoff; });
+    return { ids: new Set(keep.map(function (st) { return st.s.id; })), cutoff: cutoff, eligible: keep.length,
+             known: known.length, missing: all.length - known.length };
+  }
+  function inScope(st) { return S.scope === "all" || (cache.B && cache.B.ids.has(st.s.id)); }
+
   function inSelection(s) {
     if (!S.lines.size) return true;
     return s.routes.some(function (r) { return S.lines.has(r); });
@@ -194,8 +210,8 @@
       var o = document.createElement("option"); o.value = k; o.textContent = OFFENSES[k]; off.appendChild(o);
     });
     if (!D.offenses.has(S.offense)) S.offense = "all_major";
-    off.value = S.offense; el("metric").value = S.metric; el("period").value = String(S.period); el("order").value = S.order;
-    ["metric", "offense", "period", "order"].forEach(function (id) {
+    off.value = S.offense; el("metric").value = S.metric; el("period").value = String(S.period); el("order").value = S.order; el("scope").value = S.scope;
+    ["metric", "offense", "period", "order", "scope"].forEach(function (id) {
       el(id).addEventListener("change", function () { S[id] = id === "period" ? +this.value : this.value; update(); });
     });
 
@@ -230,11 +246,13 @@
     el("clear-lines").hidden = !S.lines.size;
 
     var all = Array.from(D.stations.values()).map(stationStats);
-    var sel = all.filter(function (st) { return inSelection(st.s); });
+    var B = S.scope === "top75" ? busiest(all) : null;
+    cache.B = B;
+    var sel = all.filter(function (st) { return inSelection(st.s) && inScope(st); });
     var R = rankList(sel, value);
     var lines = D.routes.map(function (r) { return lineStats(r, all); });
     var LR = rankList(lines, value);
-    cache = { all: all, sel: sel, R: R, LR: LR, lines: lines };
+    cache = { all: all, sel: sel, R: R, LR: LR, lines: lines, B: B };
 
     var cur = periodMonths(S.period, 0), prev = periodMonths(S.period, 12);
     var periodTxt = S.period === 1 ? fmtMonth(parseMonth(cur[0])) : fmtMonthShort(parseMonth(cur[0])) + " to " + fmtMonthShort(parseMonth(cur[cur.length - 1]));
@@ -370,7 +388,11 @@
     var selIdx = list.findIndex(function (st) { return st.s.id === S.station; });
     if (selIdx >= TOP_N) rows = rows.concat([{ gapRow: true }], [list[selIdx]]);
     var orderTxt = S.order === "desc" ? "highest" : "lowest";
-    el("rank-st-sub").textContent = METRICS[S.metric].label + ", " + orderTxt + " first. Showing " + Math.min(TOP_N, list.length) + " of " + list.length + " ranked stations" + (selIdx >= TOP_N ? ", plus the selected station" : "") + ".";
+    var B = cache.B;
+    el("rank-st-sub").textContent = METRICS[S.metric].label + ", " + orderTxt + " first. Showing " + Math.min(TOP_N, list.length) + " of " + list.length + " ranked stations" + (selIdx >= TOP_N ? ", plus the selected station" : "") + "." +
+      (B ? (B.cutoff == null ? " Ridership isn't available for this period, so the busiest stations can't be picked."
+        : " Busiest 75% by entries: " + B.eligible + " of " + B.known + " stations with ridership, each with at least " + fmtInt(B.cutoff) + " entries in the period" +
+          (B.missing ? "; " + B.missing + " without full ridership are left out" : "") + ". This choice affects the station ranking only, not line totals.") : "");
     bars(el("rank-stations"), rows, {
       value: value, label: function (st) { return st.s.name + (st.s.routes.length ? " · " + st.s.routes.join(" ") : ""); },
       unstable: function (st) { return S.metric === "rate" && st.unstable; },
@@ -446,7 +468,8 @@
     if (!st) return;
     el("st-name").textContent = st.s.name + (st.s.borough ? ", " + st.s.borough : "");
     el("st-routes").textContent = (st.s.routes.length > 1 ? "Shared station, served by lines " : "Served by line ") + (st.s.routes.join(", ") || "unknown") +
-      (inSelection(st.s) ? "" : ". Not served by the selected lines, so it isn't ranked in the current view.");
+      (inSelection(st.s) ? "" : ". Not served by the selected lines, so it isn't ranked in the current view.") +
+      (inSelection(st.s) && !inScope(st) ? ". Not among the busiest 75% of stations by entries, so it isn't ranked in the current view." : "");
     var inRank = cache.R.ranked.indexOf(st) >= 0;
     var tiles = [
       ["Complaints", st.count == null ? "Unknown" : fmtInt(st.count)],
