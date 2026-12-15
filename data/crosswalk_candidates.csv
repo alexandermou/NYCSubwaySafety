@@ -132,7 +132,7 @@ MANHATTAN,33 STREET,14,14,403:14,33 St,<50:14,403,rule,,,,,matched
 QUEENS,46 STREET,14,13,270:7;458:6,46 St | 46 St-Bliss St,<150:7 <50:6,270;458,rule,too_far:1,464,Vernon Blvd-Jackson Av,7,matched
 BROOKLYN,4 AVENUE-9 STREET,14,14,608:14,4 Av-9 St,<150:14,608,rule,,,,,matched
 MANHATTAN,6 AVENUE,14,14,601:14,14 St / 6 Av,<50:14,601,rule,,,,,matched
-BRONX,EAST 174 STREET,14,0,,,,,rule,no_name_match:14,428,174 St,2 5,unmatched
+BRONX,EAST 174 STREET,14,14,428:14,174 St,<50:14,428,accept,,,,,matched
 BRONX,EAST 177 ST.-PARKCHESTER,14,14,366:14,Parkchester,<150:14,366,rule,,,,,matched
 QUEENS,FAR ROCKAWAY-MOTT AVE.,14,14,209:14,Far Rockaway-Mott Av,<150:14,209,rule,,,,,matched
 BROOKLYN,NEWKIRK AVENUE,14,9,358:9,Newkirk Av-Little Haiti,<50:9,358,rule,too_far:5,47,Newkirk Plaza,B Q,partial
@@ -151,7 +151,7 @@ BROOKLYN,NEVINS STREET,13,13,337:13,Nevins St,<150:13,337,rule,,,,,matched
 QUEENS,ROCKAWAY BLVD.,13,13,192:13,Rockaway Blvd,<150:13,192,rule,,,,,matched
 BRONX,TREMONT AVENUE,13,13,215:13,Tremont Av,<150:13,215,rule,,,,,matched
 QUEENS,VERNON BLVD.-JACKSON AVE.,13,13,464:13,Vernon Blvd-Jackson Av,<50:13,464,rule,,,,,matched
-MANHATTAN,WEST 34 STREET/HUDSON YARDS,13,0,,,,,rule,no_name_match:13,471,34 St-Hudson Yards,7,unmatched
+MANHATTAN,WEST 34 STREET/HUDSON YARDS,13,13,471:13,34 St-Hudson Yards,<400:1 <50:12,471,accept,,,,,matched
 BRONX,161 ST-YANKEE STADIUM,13,13,604:13,161 St-Yankee Stadium,<50:13,604,rule,,,,,matched
 MANHATTAN,42 STREET - BRYANT PK,13,13,609:13,42 St-Bryant Pk / 5 Av,<150:13,609,rule,,,,,matched
 MANHATTAN,110 ST.-CENTRAL PARK NORTH,12,11,155:11,Cathedral Pkwy (110 St),<800:11,155;308;394,rule,too_far:1,153,125 St,A B C D,matched
@@ -230,7 +230,7 @@ QUEENS,ELMHURST AVE.,8,8,266:8,Elmhurst Av,<150:8,266;452,rule,,,,,matched
 BROOKLYN,GRANT AVENUE,8,8,189:8,Grant Av,<150:8,189,rule,,,,,matched
 BROOKLYN,JUNIUS STREET,8,8,349:8,Junius St,<150:8,349,rule,,,,,matched
 BROOKLYN,METROPOLITAN AVENUE,8,8,629:8,Lorimer St / Metropolitan Av,<150:8,629,rule,,,,,matched
-QUEENS,MYRTLE/WYCKOFF AVENUES,8,0,,,,,rule,no_name_match:8,630,Myrtle-Wyckoff Avs,L M,unmatched
+QUEENS,MYRTLE/WYCKOFF AVENUES,8,8,630:8,Myrtle-Wyckoff Avs,<150:8,630,accept,,,,,matched
 MANHATTAN,PARK PLACE,8,8,624:8,Chambers St / Cortlandt St / Park Place / World Trade Center,<150:8,624,rule,,,,,matched
 BROOKLYN,PRESIDENT STREET,8,8,353:8,President St-Medgar Evers College,<50:8,353,rule,,,,,matched
 BROOKLYN,SHEEPSHEAD BAY,8,8,54:8,Sheepshead Bay,<150:8,54,rule,,,,,matched
