@@ -151,7 +151,7 @@
     var y = PAD + 8, inner = W - 2 * PAD;
 
     text(svg, PAD, y, "NYC SUBWAY SAFETY", { size: 17, weight: 650, fill: C.sub });
-    text(svg, PAD, y + 54, "The last 12 months at a glance", { size: 44, weight: 750 });
+    text(svg, PAD, y + 54, "NYC subway crime: the last 12 months", { size: 44, weight: 750 });
     text(svg, PAD, y + 92, period + " · NYPD Transit Police data", { size: 21, fill: C.sub });
     y += 128;
 
