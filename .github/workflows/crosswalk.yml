@@ -1,0 +1,36 @@
+name: Station crosswalk screen
+# Issue #9. Alex asked Claude (2026-12-15) to use Actions to pull NYPD and MTA data for
+# station matching. Writes only data/crosswalk_candidates.csv to the PR branch:
+# complex IDs, names, counts, shares and distance bands. No police coordinates.
+on:
+  pull_request:
+    paths:
+      - 'tools/crosswalk_screen.py'
+      - '.github/workflows/crosswalk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: crosswalk-${{ github.head_ref || github.ref }}
+jobs:
+  screen:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+      - run: python3 -IB tools/crosswalk_screen.py data/crosswalk_candidates.csv
+      - name: Commit the candidate sheet to this branch
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/crosswalk_candidates.csv
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Update station crosswalk candidates [screen]"
+          git push origin "HEAD:$BRANCH"
