@@ -128,7 +128,7 @@
 
   // ---------- Heatmap ----------
   function seqRange() {
-    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var dark = !document.documentElement.classList.contains("force-light") && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     return dark ? ["#1b3a5c", "#b6d5f8"] : ["#e3effd", "#0e3d7e"]; // low recedes toward the surface
   }
   function drawGrid(list) {
@@ -400,6 +400,37 @@
     el("measure").onchange = function () { state.measure = D.entries ? el("measure").value : "count"; el("measure").value = state.measure; render(); };
     el("app").hidden = false;
     render();
+    if (window.ShareCard) {
+      var status = el("share-status");
+      el("download").onclick = function () {
+        // Draw the image in the light theme, whatever the page theme, then restore the page.
+        document.documentElement.classList.add("force-light"); render();
+        try { makeImage(); } finally { document.documentElement.classList.remove("force-light"); render(); }
+      };
+      function makeImage() {
+        function sec(id, title, sub, note, half) {
+          var svg = el(id).querySelector("svg");
+          return svg ? { title: el(title).textContent, sub: sub ? el(sub).textContent : "", note: note, svg: svg, half: half } : null;
+        }
+        var spec = {
+          title: "When subway complaints happen",
+          subtitle: el("lead").textContent + " " + el("period-note").textContent,
+          sections: [
+            sec("grid-plot", "grid-h", "grid-sub", (function () {
+              var t = Array.from(el("grid-legend").children).map(function (n) { return n.textContent; }).filter(Boolean);
+              return "Lighter to darker: " + t[0] + " to " + t[1] + "." + (t[2] ? " " + t[2] + "." : "");
+            })() + " " + el("grid-caption").textContent.split(" The table")[0]),
+            sec("hour-plot", "hour-h", null, el("hour-caption").textContent, true),
+            sec("day-plot", "day-h", null, el("day-caption").textContent, true),
+            sec("month-plot", "month-h", "month-sub", el("month-caption").textContent)
+          ].filter(Boolean),
+          footer: ["Complaints are reports to police, not convictions. Times are the earliest possible start recorded by NYPD.",
+                   "Sources: NYPD complaint data and MTA ridership, NYC and NY State Open Data."]
+        };
+        ShareCard.download(spec, "nyc-subway-patterns-" + state.offense + (state.measure === "rate" ? "-per-million" : "") + ".png", status);
+      }
+      el("share").onclick = function () { ShareCard.share("When subway complaints happen", status); };
+    }
     var pending;
     window.addEventListener("resize", function () { cancelAnimationFrame(pending); pending = requestAnimationFrame(render); });
   }
