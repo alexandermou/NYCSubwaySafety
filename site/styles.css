@@ -251,3 +251,6 @@ details.fold > summary::after { content: "Show"; margin-left: auto; font-size: .
 details.fold[open] > summary::after { content: "Hide"; }
 details.fold > summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
 details.more > summary { cursor: pointer; font-size: .9rem; color: var(--link); min-height: 32px; }
+.tier .tick-label { fill: var(--text-secondary); font-size: 12px; }
+.tier .bar-value { fill: var(--text-primary); font-size: 13px; font-weight: 600; }
+#tiers .axis-line { stroke: var(--rule); }
