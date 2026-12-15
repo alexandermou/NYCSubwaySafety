@@ -14,7 +14,7 @@ class PatternsFeed(unittest.TestCase):
             {"cmplnt_fr_dt": "2025-03-03T00:00:00.000", "cmplnt_fr_tm": "17:00:00", "ky_cd": "343", "n": "5"},
             {"cmplnt_fr_dt": "2024-12-31T00:00:00.000", "cmplnt_fr_tm": "10:00:00", "ky_cd": "105", "n": "9"},
         ]
-        t, m, missing, flags = p.build(rows, {2025})
+        t, m, missing, flags = p.build(rows, p.window((2025, 12)))
         cell = {(o, wd, h): n for o, wd, h, n in t}
         self.assertEqual(cell["major_felony", 6, 2], 3)
         self.assertEqual(cell["robbery", 6, 2], 3)
@@ -29,7 +29,22 @@ class PatternsFeed(unittest.TestCase):
     def test_midnight_spike_flagged(self):
         rows = [{"cmplnt_fr_dt": "2025-01-06T00:00:00", "cmplnt_fr_tm": "00:00:00", "ky_cd": "109", "n": "30"},
                 {"cmplnt_fr_dt": "2025-01-06T00:00:00", "cmplnt_fr_tm": "01:00:00", "ky_cd": "109", "n": "5"}]
-        self.assertIn("grand_larceny:00", p.build(rows, {2025})[3])
+        self.assertIn("grand_larceny:00", p.build(rows, p.window((2025, 12)))[3])
+
+    def test_rolling_window(self):
+        w = p.window((2026, 9))
+        self.assertEqual((w[0], w[-1], len(w)), ((2025, 10), (2026, 9), 12))
+        rows = [{"cmplnt_fr_dt": "2025-09-30T00:00:00", "cmplnt_fr_tm": "10:00:00", "ky_cd": "105", "n": "4"},
+                {"cmplnt_fr_dt": "2025-10-01T00:00:00", "cmplnt_fr_tm": "10:00:00", "ky_cd": "105", "n": "2"},
+                {"cmplnt_fr_dt": "2026-09-30T00:00:00", "cmplnt_fr_tm": "10:00:00", "ky_cd": "105", "n": "3"}]
+        t, m, _, _ = p.build(rows, w)
+        self.assertEqual(sum(n for o, *_, n in t if o == "robbery"), 5)  # September 2025 is outside
+        self.assertEqual([(y, mm) for o, y, mm, _ in m if o == "robbery"], w)  # chronological rows
+
+    def test_last_complete(self):
+        self.assertEqual(p.last_complete("2026-09-30T00:00:00.000"), (2026, 9))
+        self.assertEqual(p.last_complete("2026-10-15T00:00:00.000"), (2026, 9))
+        self.assertEqual(p.last_complete("2026-01-03"), (2025, 12))
 
 
 if __name__ == "__main__":
