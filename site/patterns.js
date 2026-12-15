@@ -392,6 +392,10 @@
   }
   function render() {
     untip();
+    // Single stations are offered with complaint counts only: no station has the 20 complaints a
+    // rate bar needs in any hour, day or month (Alex, 2026-12-15).
+    if (state.measure === "rate" && state.station) { state.station = ""; if (D.stationList) fillStations(); }
+    if (D.stationList) el("station-label").hidden = state.measure === "rate";
     V = view();
     if (V.scoped && STATION_OFFENSES.indexOf(state.offense) < 0) { state.offense = "major_felony"; el("offense").value = state.offense; }
     var sysRate = state.measure === "rate";
