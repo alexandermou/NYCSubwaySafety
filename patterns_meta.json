@@ -14,5 +14,9 @@
     "theft_of_services": 0
   },
   "midnight_check": "ok",
-  "generated_at": "2026-12-15T09:38:53+00:00"
+  "station_match": {
+    "matched": 2089,
+    "total": 2167
+  },
+  "generated_at": "2026-12-15T15:29:17+00:00"
 }
