@@ -78,5 +78,7 @@ within 5 m of being equally close to two allowed complexes are flagged; neither 
 assigned. Status `all_matched` means every report of that name was assigned;
 `most_matched` means at least 90%. The screen uses the same complete report months as
 `station_feed.py`, and `stations.yml` refuses to publish if any month's system total
-differs from `monthly.csv` by more than 1%.
+differs from `monthly.csv` by more than 1%. Held locations appear in the candidate sheet
+as `review_400_800` or `equidistant` under `unassigned_reasons`, with the nearest allowed
+complex in `unassigned_nearest_id`, so a reviewer can add an override.
 Unmatched reports stay unknown, never zero. No police coordinates are written.
