@@ -162,11 +162,12 @@
     var known = members.every(function (st) { return st.count != null; });
     var withRate = members.filter(function (st) { return st.count != null && st.entries; });
     var ent = d3.sum(withRate, function (st) { return st.entries; });
+    var rateCount = d3.sum(withRate, function (st) { return st.count; });
     var count = known ? d3.sum(members, function (st) { return st.count; }) : null;
     var changeKnown = members.every(function (st) { return st.change != null; });
     return {
       name: route, members: members.length, count: count,
-      rate: withRate.length ? d3.sum(withRate, function (st) { return st.count; }) * 1e6 / ent : null,
+      rateCount: rateCount, rate: withRate.length ? rateCount * 1e6 / ent : null,
       rateCoverage: withRate.length, entries: ent, unstable: withRate.length > 0 && ent < UNSTABLE_ENTRIES,
       change: changeKnown ? d3.sum(members, function (st) { return st.change; }) : null
     };
@@ -180,7 +181,7 @@
     tip.hidden = false;
     var w = tip.offsetWidth, h = tip.offsetHeight;
     tip.style.left = Math.min(Math.max(8, x + 12), innerWidth - w - 8) + "px";
-    tip.style.top = (y - h - 12 < 8 ? y + 16 : y - h - 12) + "px";
+    tip.style.top = Math.max(8, Math.min(y - h - 12 < 8 ? y + 16 : y - h - 12, innerHeight - h - 8)) + "px";
   }
   function hideTip() { tip.hidden = true; }
   function tipAtNode(node, lines) { var b = node.getBoundingClientRect(); showTip(lines, b.left + b.width / 2, b.top); }
@@ -309,11 +310,16 @@
       e.preventDefault(); S.station = list[i].s.id; update(); el("map").focus();
     };
   }
+  function addRate(t, item) {
+    t.push("Per million entries: " + (item.rate == null ? "not available" : fmtRate(item.rate)));
+    if (item.unstable) t.push("Rate may fluctuate with fewer than " + fmtInt(UNSTABLE_ENTRIES) + " entries.");
+  }
+
   function stationTip(st) {
     var t = [st.s.name + (st.s.borough ? ", " + st.s.borough : ""), "Lines: " + (st.s.routes.join(" ") || "unknown")];
     t.push("Complaints: " + (st.count == null ? "unknown" : fmtInt(st.count)));
-    if (st.rate != null) t.push("Per million entries: " + fmtRate(st.rate) + (st.unstable ? " (few entries, unstable)" : ""));
-    else t.push("Per million entries: not available");
+    t.push("Total entries: " + (st.entries == null ? "not available" : fmtInt(st.entries)));
+    addRate(t, st);
     if (st.change != null) t.push("Change from a year earlier: " + fmtSigned(st.change));
     if (st.rank) t.push("Rank " + st.rank + " of " + cache.R.ranked.length);
     return t;
@@ -354,7 +360,7 @@
       .on("pointerleave", hideTip)
       .on("click", function (ev, d) { opts.onClick(d); })
       .attr("tabindex", 0).attr("role", "button")
-      .attr("aria-label", function (d) { return "Rank " + d.rank + ", " + opts.label(d) + ", " + fmtValue(opts.value(d)); })
+      .attr("aria-label", function (d) { return "Rank " + d.rank + ", " + opts.label(d) + ", " + fmtValue(opts.value(d)) + ". " + opts.tip(d).slice(1).join(". "); })
       .on("keydown", function (ev, d) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); opts.onClick(d); } })
       .on("focus", function (ev, d) { tipAtNode(this, opts.tip(d)); }).on("blur", hideTip);
   }
@@ -400,7 +406,13 @@
       isDim: function (l) { return S.lines.size > 0 && !S.lines.has(l.name); },
       tip: function (l) {
         var t = ["Line " + l.name, l.members + " stations served", "Complaints: " + (l.count == null ? "unknown" : fmtInt(l.count))];
-        t.push("Per million entries: " + (l.rate == null ? "not available" : fmtRate(l.rate) + " (" + l.rateCoverage + " of " + l.members + " stations have ridership)"));
+        if (l.rateCoverage && l.rateCoverage < l.members) {
+          t.push("Rate uses " + l.rateCoverage + " of " + l.members + " stations");
+          t.push(fmtInt(l.rateCount) + " complaints / " + fmtInt(l.entries) + " entries");
+        } else {
+          t.push("Total entries: " + (l.rateCoverage ? fmtInt(l.entries) : "not available"));
+        }
+        addRate(t, l);
         if (l.change != null) t.push("Change from a year earlier: " + fmtSigned(l.change));
         return t;
       },
