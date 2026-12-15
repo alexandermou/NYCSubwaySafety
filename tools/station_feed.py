@@ -4,7 +4,6 @@ Writes into OUT_DIR:
   stations.csv            complex_id,name,borough,lat,lon,routes
   station_complaints.csv  month,complex_id,offense,complaints   (0 = none matched to that complex)
   station_coverage.csv    month,matched,unmatched,system_total
-  station_entries.csv     month,complex_id,entries   (blank = no ridership rows that month)
   system_offenses.csv     month,offense,complaints   (all Transit Police complaints, matched or not)
 
 Transit Police major felonies by report month since 2024-01, historic data first and
@@ -176,7 +175,8 @@ def main(out):
         raise ValueError("system_offenses all_major does not match station_coverage system_total")
     write(out / "system_offenses.csv", ["month", "offense", "complaints"], sysoff)
     ent = entries([r[0] for r in coverage], cx)
-    write(out / "station_entries.csv", ["month", "complex_id", "entries"], ent)
+    # station_entries.csv belongs to the subway data job (refresh.yml / pipeline.py). Writing it here
+    # too made that job's history check fail on 2026-12-15, so this feed only uses the entries.
     a = sum(r[1] for r in coverage)
     t = sum(r[3] for r in coverage)
     print(f"::notice::Station feed {coverage[0][0]}..{coverage[-1][0]}: {a}/{t} complaints matched ({a / t:.1%}), "

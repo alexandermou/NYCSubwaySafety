@@ -1,7 +1,7 @@
 name: Station counts
 # Alex approved 2026-12-15: publish station-level counts from Actions using the reviewed
 # crosswalk (#9, PR #29). Writes stations.csv, station_complaints.csv and
-# station_coverage.csv and station_entries.csv to gh-pages. No police coordinates are published.
+# station_coverage.csv and system_offenses.csv to gh-pages. No police coordinates are published.
 on:
   schedule:
     - cron: '47 12 * * 1'   # after the weekly refresh
@@ -77,7 +77,12 @@ jobs:
           cp "$RUNNER_TEMP"/stations/*.csv .
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- stations.csv station_complaints.csv station_coverage.csv station_entries.csv system_offenses.csv
+          # station_entries.csv is published by refresh.yml. Remove the copy this job used to write,
+          # once, so refresh.yml can publish its own (its check rejects rows that disappear).
+          if [ -f station_entries.csv ] && git log -1 --format=%s -- station_entries.csv | grep -q '^Station counts'; then
+            git rm -q station_entries.csv
+          fi
+          git add -- stations.csv station_complaints.csv station_coverage.csv system_offenses.csv
           if git diff --cached --quiet; then echo "No change" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           git commit -m "Station counts from ${GITHUB_SHA::7}"
           git push origin HEAD:gh-pages
