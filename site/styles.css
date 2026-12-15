@@ -238,3 +238,12 @@ html.force-light {
 }
 .controls label { max-width: 100%; }
 .controls select { max-width: 100%; text-overflow: ellipsis; }
+
+/* Static notes fold away so the charts come first (Alex, 2026-12-15: built for repeat visits). */
+details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary h2 { margin: 0; font-size: 1.1rem; }
+details.fold > summary::after { content: "Show"; margin-left: auto; font-size: .85rem; color: var(--link); white-space: nowrap; }
+details.fold[open] > summary::after { content: "Hide"; }
+details.fold > summary:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+details.more > summary { cursor: pointer; font-size: .9rem; color: var(--link); min-height: 32px; }
