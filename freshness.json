@@ -1,8 +1,13 @@
 {
-  "checked_at": "2026-12-14T11:26:56.735202+00:00",
+  "checked_at": "2026-12-15T21:51:14.071076+00:00",
   "latest_month": "2026-09",
   "source_updated_at": "2026-11-05T21:20:50+00:00",
-  "status": "failed",
-  "last_attempt_at": "2026-12-15T10:07:45.282622+00:00",
-  "last_success_at": "2026-12-14T11:26:56.735202+00:00"
+  "ridership_latest_month": "2026-11",
+  "mta_updated_at": {
+    "39hk-dx4f": "2026-12-15T05:25:06+00:00",
+    "ak4z-sape": "2026-12-11T16:22:37+00:00"
+  },
+  "last_success_at": "2026-12-15T21:51:14.071076+00:00",
+  "last_attempt_at": "2026-12-15T21:51:14.071076+00:00",
+  "status": "no_change"
 }
