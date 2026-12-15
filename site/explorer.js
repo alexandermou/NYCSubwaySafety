@@ -214,6 +214,7 @@
     ["metric", "offense", "period", "scope"].forEach(function (id) {
       el(id).addEventListener("change", function () { S[id] = id === "period" ? +this.value : this.value; update(); });
     });
+    el("heat").addEventListener("change", update);
 
     var dl = el("station-names");
     Array.from(D.stations.values()).sort(function (a, b) { return d3.ascending(a.name, b.name); }).forEach(function (s) {
@@ -297,7 +298,8 @@
     d3.select(host).selectAll("*").remove();
     var noLoc = all.length - pts.length;
     el("map-sub").textContent = (S.lines.size ? "Highlighted: stations served by the selected lines. " : "") +
-      "Dot size shows " + offensePhrase(false) + " in the period." + (noLoc ? " " + noLoc + " stations have no location and are not on the map." : "");
+      (el("heat").checked ? "Heat map of " + offensePhrase(false) + " in the period: the stronger the color, the more complaints nearby. Each dot is a station." :
+        "Dot size shows " + offensePhrase(false) + " in the period.") + (noLoc ? " " + noLoc + " stations have no location and are not on the map." : "");
     if (!pts.length) return;
     var proj = d3.geoMercator().fitExtent([[12, 12], [width - 12, height - 12]], {
       type: "MultiPoint", coordinates: pts.map(function (st) { return [st.s.lon, st.s.lat]; })
@@ -306,19 +308,33 @@
     var r = d3.scaleSqrt().domain([0, maxC]).range([2, Math.max(9, width / 40)]);
     var svg = d3.select(host).append("svg").attr("viewBox", [0, 0, width, height])
       .attr("role", "img").attr("aria-label", "Map of " + pts.length + " station complexes. Use the station ranking table for exact values.");
+    // Heat layer: kernel density of complaint counts, weighted by each station's count.
+    // When lines are picked, only their stations feed it.
+    var heatPts = pts.filter(function (st) { return st.count > 0 && (!S.lines.size || inSelection(st.s)); });
+    var heatOn = el("heat").checked;
+    if (heatOn && heatPts.length) {
+      var dens = d3.contourDensity()
+        .x(function (st) { return proj([st.s.lon, st.s.lat])[0]; })
+        .y(function (st) { return proj([st.s.lon, st.s.lat])[1]; })
+        .weight(function (st) { return st.count; })
+        .size([width, height]).cellSize(2).bandwidth(Math.max(10, width / 28)).thresholds(10)(heatPts);
+      var heatOpacity = d3.scaleLinear().domain([0, dens.length - 1]).range([0.12, 0.85]);
+      svg.append("g").attr("class", "heat").attr("aria-hidden", "true").selectAll("path").data(dens).join("path")
+        .attr("d", d3.geoPath()).attr("fill-opacity", function (d, i) { return heatOpacity(i); });
+    }
     var order = pts.slice().sort(function (a, b) { return (inSelection(a.s) - inSelection(b.s)) || ((b.count || 0) - (a.count || 0)); });
     svg.append("g").selectAll("circle").data(order).join("circle")
-      .attr("class", function (st) { return "stop" + (inSelection(st.s) ? " on" : " off") + (st.count == null ? " unknown" : "") + (st.s.id === S.station ? " selected" : ""); })
+      .attr("class", function (st) { return "stop" + (heatOn ? " heat-on" : "") + (inSelection(st.s) ? " on" : " off") + (st.count == null ? " unknown" : "") + (st.s.id === S.station ? " selected" : ""); })
       .attr("cx", function (st) { return proj([st.s.lon, st.s.lat])[0]; })
       .attr("cy", function (st) { return proj([st.s.lon, st.s.lat])[1]; })
-      .attr("r", function (st) { return st.count == null ? 3.5 : r(st.count); })
+      .attr("r", function (st) { return heatOn ? 2.5 : st.count == null ? 3.5 : r(st.count); })
       .on("pointerenter pointermove", function (ev, st) { showTip(stationTip(st), ev.clientX, ev.clientY); })
       .on("pointerleave", hideTip)
       .on("click", function (ev, st) { S.station = st.s.id; update(); });
     var selSt = pts.find(function (st) { return st.s.id === S.station; });
     if (selSt) {
       var p = proj([selSt.s.lon, selSt.s.lat]);
-      svg.append("circle").attr("class", "ring").attr("cx", p[0]).attr("cy", p[1]).attr("r", (selSt.count == null ? 3.5 : r(selSt.count)) + 4);
+      svg.append("circle").attr("class", "ring").attr("cx", p[0]).attr("cy", p[1]).attr("r", (heatOn ? 2.5 : selSt.count == null ? 3.5 : r(selSt.count)) + 4);
     }
     host.onkeydown = function (e) {
       var list = cache.R.ranked; if (!list.length) return;
