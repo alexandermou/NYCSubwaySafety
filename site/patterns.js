@@ -63,11 +63,11 @@
       if (!OFFENSES[o]) throw new Error("Unknown offense: " + o);
       var y = int(r.year, "year"), m = int(r.month, "month");
       if (m < 1 || m > 12) throw new Error("Bad month " + m);
-      var g = by[o] || (by[o] = {});
-      var yr = g[y] || (g[y] = []);
-      if (yr[m - 1] != null) throw new Error("Duplicate month " + o + " " + y + "-" + m);
-      yr[m - 1] = int(r.complaints, "complaints");
+      var g = by[o] || (by[o] = []);
+      if (g.some(function (x) { return x.y === y && x.m === m; })) throw new Error("Duplicate month " + o + " " + y + "-" + m);
+      g.push({ y: y, m: m, n: int(r.complaints, "complaints") });
     });
+    Object.keys(by).forEach(function (o) { by[o].sort(function (a, b) { return a.y - b.y || a.m - b.m; }); });
     return by;
   }
   function parseEntries(rows) {
@@ -85,7 +85,7 @@
     rows.forEach(function (r) {
       var y = int(r.year, "year"), m = int(r.month, "month");
       if (m < 1 || m > 12) throw new Error("Bad month " + m);
-      (by[y] || (by[y] = []))[m - 1] = int(r.entries, "entries");
+      by[y + "-" + m] = int(r.entries, "entries");
     });
     return by;
   }
@@ -207,7 +207,7 @@
       .call(d3.axisLeft(y).ticks(4).tickSize(-(width - m.left - m.right)).tickFormat(""))
       .call(function (g) { g.select(".domain").remove(); });
     svg.append("g").attr("class", "axis").attr("transform", "translate(" + m.left + ",0)")
-      .call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("~s")).tickSize(0).tickPadding(6))
+      .call(d3.axisLeft(y).ticks(4).tickFormat(d3.format(vmax >= 1000 ? "~s" : "~g")).tickSize(0).tickPadding(6))
       .call(function (g) { g.select(".domain").remove(); });
     var step = Math.ceil(rows.length / Math.max(4, Math.floor((width - m.left) / 44)));
     svg.append("g").attr("class", "axis").attr("transform", "translate(0," + (height - m.bottom) + ")")
@@ -268,19 +268,20 @@
       });
     });
   }
-  function fillMonthTable(byYear, years, avg, multi) {
+  function monthName(r, short) { return short ? MONTHS[r.m - 1].slice(0, 3) : MONTHS[r.m - 1] + " " + r.y; }
+  function fillMonthTable(rows, withRate) {
     var t = d3.select("#month-table");
     t.select("thead").html("");
     var hr = t.select("thead").append("tr");
     hr.append("th").attr("scope", "col").text("Month");
-    years.forEach(function (y) { hr.append("th").attr("scope", "col").attr("class", "num").text(y); });
-    if (multi) hr.append("th").attr("scope", "col").attr("class", "num").text("Average");
+    hr.append("th").attr("scope", "col").attr("class", "num").text("Complaints");
+    if (withRate) hr.append("th").attr("scope", "col").attr("class", "num").text("Per million entries");
     var tb = t.select("tbody"); tb.selectAll("tr").remove();
-    d3.range(12).forEach(function (m) {
+    rows.forEach(function (r) {
       var tr = tb.append("tr");
-      tr.append("th").attr("scope", "row").text(MONTHS[m]);
-      years.forEach(function (y) { var v = byYear[y][m]; tr.append("td").attr("class", "num").text(v == null ? "—" : fmtInt(v)); });
-      if (multi) tr.append("td").attr("class", "num").text(d3.format(",.1f")(avg[m].n));
+      tr.append("th").attr("scope", "row").text(monthName(r));
+      tr.append("td").attr("class", "num").text(fmtInt(r.n));
+      if (withRate) tr.append("td").attr("class", "num").text(r.rate == null ? "—" : fmtRate(r.rate));
     });
   }
 
@@ -308,14 +309,13 @@
         " highest hour was " + hourRange(peakH.i) + " and the lowest was " + hourRange(lowH.i) +
         ". The highest day was " + DAYS[peakD.i] + ".";
     }
-    var pooled = period.indexOf("–") > 0;
-    el("period-note").textContent = (pooled ? "Full years " + period + ", combined." : "Full year " + period + ".") + " Times are the earliest possible start recorded by NYPD." +
+    el("period-note").textContent = periodNote() + " Times are the earliest possible start recorded by NYPD." +
       (state.measure === "rate" ? " Overnight rates run high because riders who entered earlier aren't counted in that hour's entries. See \u201cRates late at night\u201d below." : "");
 
     var small = total < GRID_MIN;
     el("grid-figure").hidden = small;
     el("grid-small").hidden = !small;
-    el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week" + (pooled ? ", " + period + " combined" : ", " + period) + ". Darker means more " + unit + ".";
+    el("grid-sub").textContent = small ? "" : "Each square is one hour on one day of the week, " + period + " combined. Darker means more " + unit + ".";
     if (small) {
       el("grid-small").textContent = "There are too few " + name.toLowerCase() + " complaints (" + fmtInt(total) +
         ") to split across 168 hour-and-day squares without showing noise. See the hour and day charts below.";
@@ -334,34 +334,23 @@
     fillSimple("day-table", days, function (i) { return DAYS[i]; });
     el("day-caption").textContent = value(peakD) == null ? "Too few complaints on each day for a rate." : "Highest: " + DAYS[peakD.i] + ", " + fmtValue(peakD) + ".";
 
-    var byYear = D.month[state.offense] || {};
-    var years = Object.keys(byYear).map(Number).sort();
-    var multi = years.length > 1;
+    var mrows = (D.month[state.offense] || []).map(function (r, i) {
+      var ent = D.monthEntries ? D.monthEntries[r.y + "-" + r.m] : null;
+      return { i: i, y: r.y, m: r.m, n: r.n, rate: ent && r.n >= RATE_MIN ? r.n / ent * 1e6 : null, ent: ent };
+    });
     var monthRate = state.measure === "rate" && D.monthEntries;
-    var avg = d3.range(12).map(function (m) {
-      var ys = years.filter(function (y) { return byYear[y][m] != null; });
-      var n = ys.length ? d3.mean(ys, function (y) { return byYear[y][m]; }) : 0;
-      var sumN = d3.sum(ys, function (y) { return byYear[y][m]; });
-      var ent = monthRate ? d3.sum(ys, function (y) { return (D.monthEntries[y] || [])[m] || 0; }) : 0;
-      var rate = monthRate && ent && sumN >= RATE_MIN ? sumN / ent * 1e6 : null;
-      return { i: m, n: n, rate: rate, years: ys.length };
-    });
     var keep = state.measure; if (!monthRate) state.measure = "count";
-    var fmtAvg = multi ? d3.format(",.1f") : fmtInt;
-    avg.forEach(function (a) {
-      a.label = state.measure === "rate" ? fmtValue(a)
-        : fmtAvg(a.n) + (multi ? " complaints a year on average (" + a.years + " years)" : " complaints");
-    });
-    drawBars("month-plot", avg, function (i, s) { return s ? MONTHS[i].slice(0, 3) : MONTHS[i]; }, function (r) { return MONTHS[r.i]; });
-    fillMonthTable(byYear, years, avg, multi);
-    var pm = avg.reduce(function (a, r) { return (value(r) || 0) > (value(a) || 0) ? r : a; });
-    var lm = avg.reduce(function (a, r) { return value(r) != null && value(r) < (value(a) == null ? Infinity : value(a)) ? r : a; });
-    var fmtM = function (r) { return state.measure === "rate" ? fmtRate(r.rate) + " per million entries" : fmtAvg(r.n); };
-    el("month-caption").textContent = !years.length ? "No monthly data for this offense."
+    mrows.forEach(function (r) { r.label = state.measure === "rate" ? fmtValue(r) : fmtInt(r.n) + " complaints"; });
+    drawBars("month-plot", mrows, function (i, s) { return monthName(mrows[i], s); }, function (r) { return monthName(r); });
+    fillMonthTable(mrows, !!D.monthEntries);
+    var pm = mrows.length ? mrows.reduce(function (a, r) { return (value(r) || 0) > (value(a) || 0) ? r : a; }) : null;
+    var lm = mrows.length ? mrows.reduce(function (a, r) { return value(r) != null && value(r) < (value(a) == null ? Infinity : value(a)) ? r : a; }) : null;
+    var fmtM = function (r) { return state.measure === "rate" ? fmtRate(r.rate) + " per million entries" : fmtInt(r.n); };
+    el("month-caption").textContent = !mrows.length ? "No monthly data for this offense."
       : value(pm) == null ? "Too few complaints in each month for a rate."
-      : (multi ? "Highest average: " : "Highest: ") + MONTHS[pm.i] + " (" + fmtM(pm) + "). Lowest: " + MONTHS[lm.i] + " (" + fmtM(lm) + ")." +
+      : "Highest: " + monthName(pm) + " (" + fmtM(pm) + "). Lowest: " + monthName(lm) + " (" + fmtM(lm) + ")." +
         (keep === "rate" && !monthRate ? " Shown as complaint counts because monthly ridership isn't published yet." : "");
-    el("month-sub").textContent = (multi ? "Average complaints per calendar month across the full years shown." : "Complaints in each calendar month of " + years[0] + ".") +
+    el("month-sub").textContent = (mrows.length ? "Each month from " + monthName(mrows[0]) + " to " + monthName(mrows[mrows.length - 1]) + "." : "") +
       " Months differ in length, and ridership changes with summer and holidays.";
     state.measure = keep;
 
@@ -372,9 +361,18 @@
     writeHash();
   }
 
+  function ym(d) { var y = +String(d).slice(0, 4), m = +String(d).slice(5, 7); return { y: y, m: m }; }
   function fmtSpan(a, b) {
-    var y0 = String(a).slice(0, 4), y1 = String(b).slice(0, 4);
-    return y0 === y1 ? y0 : y0 + "–" + y1;
+    var s = ym(a), e = ym(b);
+    if (s.m === 1 && e.m === 12) return s.y === e.y ? String(s.y) : s.y + "–" + e.y;
+    return MONTHS[s.m - 1].slice(0, 3) + " " + s.y + "–" + MONTHS[e.m - 1].slice(0, 3) + " " + e.y;
+  }
+  function periodNote() {
+    if (!D.meta.start || !D.meta.end) return "";
+    var s = ym(D.meta.start), e = ym(D.meta.end);
+    var n = (e.y - s.y) * 12 + e.m - s.m + 1;
+    if (s.m === 1 && e.m === 12) return n === 12 ? "Full year " + s.y + "." : "Full years " + s.y + "–" + e.y + ", combined.";
+    return "The latest " + n + " complete months, " + MONTHS[s.m - 1] + " " + s.y + " to " + MONTHS[e.m - 1] + " " + e.y + ".";
   }
   function readHash() {
     var p = new URLSearchParams(location.hash.slice(1));
