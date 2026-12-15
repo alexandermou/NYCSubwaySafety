@@ -1,6 +1,8 @@
 /* NYC Subway Safety: turn charts already drawn on a page into one shareable image.
    ShareCard.download(spec, filename) composes a single SVG from copies of the page's chart SVGs
-   (with their computed styles written inline, so the image looks like the page) and saves it as a PNG.
+   (with their computed styles written inline, so the image looks like the page), makes a PNG and
+   shows it in a pop-up whose top-right button shares the image (phones) or downloads it.
+   ShareCard.show(svg, w, h, filename, title) does the same for an SVG the page already drew.
    ShareCard.share(title) opens the phone share sheet or copies the page link. No data leaves the browser. */
 (function () {
   "use strict";
@@ -101,22 +103,74 @@
     return { svg: root, w: W, h: H };
   }
 
-  function download(spec, filename, status) {
-    var card = compose(spec), scale = 2;
-    var xml = new XMLSerializer().serializeToString(card.svg);
-    var img = new Image();
+  // Render an SVG to a PNG blob at 2x.
+  function toPng(svg, w, h, done, fail) {
+    var scale = 2, img = new Image();
+    var xml = new XMLSerializer().serializeToString(svg);
     img.onload = function () {
-      var c = document.createElement("canvas"); c.width = card.w * scale; c.height = card.h * scale;
-      var ctx = c.getContext("2d"); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, card.w, card.h);
-      c.toBlob(function (blob) {
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-        if (status) status.textContent = "Image saved.";
-      }, "image/png");
+      var c = document.createElement("canvas"); c.width = w * scale; c.height = h * scale;
+      var ctx = c.getContext("2d"); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, w, h);
+      c.toBlob(function (blob) { if (blob) done(blob); else fail(); }, "image/png");
     };
-    img.onerror = function () { if (status) status.textContent = "The image couldn't be made in this browser."; };
+    img.onerror = fail;
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+  }
+  function save(blob, filename) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function canShareFile(file) {
+    try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); } catch (e) { return false; }
+  }
+
+  // Show the finished image in a pop-up. The button at the top right shares the image file where
+  // the browser can (phones), and otherwise downloads it.
+  function popup(blob, filename, title, status) {
+    var file = new File([blob], filename, { type: "image/png" });
+    var url = URL.createObjectURL(blob);
+    var dlg = document.createElement("dialog");
+    dlg.className = "image-popup";
+    dlg.setAttribute("aria-label", title || "Image");
+    var bar = document.createElement("div"); bar.className = "image-popup-bar";
+    var close = document.createElement("button"); close.type = "button"; close.className = "image-popup-close";
+    close.setAttribute("aria-label", "Close"); close.textContent = "\u2715";
+    var act = document.createElement("button"); act.type = "button"; act.className = "image-popup-share";
+    var sharing = canShareFile(file);
+    act.textContent = sharing ? "Share" : "Download";
+    var msg = document.createElement("span"); msg.className = "image-popup-msg"; msg.setAttribute("role", "status");
+    bar.appendChild(close); bar.appendChild(msg); bar.appendChild(act);
+    var body = document.createElement("div"); body.className = "image-popup-body";
+    var img = document.createElement("img"); img.src = url; img.alt = title || "Shareable image";
+    body.appendChild(img);
+    dlg.appendChild(bar); dlg.appendChild(body);
+    document.body.appendChild(dlg);
+    function shut() { if (dlg.open) dlg.close(); }
+    dlg.addEventListener("close", function () { dlg.remove(); URL.revokeObjectURL(url); });
+    dlg.addEventListener("click", function (ev) { if (ev.target === dlg) shut(); });
+    close.onclick = shut;
+    act.onclick = function () {
+      if (sharing) {
+        navigator.share({ files: [file], title: title }).catch(function (e) {
+          if (e && e.name !== "AbortError") { save(blob, filename); msg.textContent = "Image saved."; }
+        });
+      } else { save(blob, filename); msg.textContent = "Image saved."; }
+    };
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    act.focus();
+    if (status) status.textContent = "";
+  }
+
+  // Turn an SVG into a PNG and show it in the pop-up.
+  function show(svg, w, h, filename, title, status) {
+    if (status) status.textContent = "Making the image…";
+    toPng(svg, w, h, function (blob) { popup(blob, filename, title, status); },
+      function () { if (status) status.textContent = "The image couldn't be made in this browser."; });
+  }
+
+  function download(spec, filename, status) {
+    var card = compose(spec);
+    show(card.svg, card.w, card.h, filename, spec.title, status);
   }
 
   function share(title, status) {
@@ -127,5 +181,5 @@
     else if (status) status.textContent = url;
   }
 
-  window.ShareCard = { compose: compose, download: download, share: share };
+  window.ShareCard = { compose: compose, download: download, show: show, share: share };
 })();

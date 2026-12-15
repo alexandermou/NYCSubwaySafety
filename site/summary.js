@@ -306,22 +306,10 @@
   }
 
   // ---------- Download and share ----------
-  function download(name) {
+  function download(name, title) {
     var svg = el("card").querySelector("svg");
-    var vb = svg.viewBox.baseVal, scale = 2;
-    var xml = new XMLSerializer().serializeToString(svg);
-    var img = new Image();
-    img.onload = function () {
-      var c = document.createElement("canvas"); c.width = vb.width * scale; c.height = vb.height * scale;
-      var ctx = c.getContext("2d"); ctx.scale(scale, scale); ctx.drawImage(img, 0, 0, vb.width, vb.height);
-      c.toBlob(function (blob) {
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-        el("share-status").textContent = "Image saved.";
-      }, "image/png");
-    };
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+    var vb = svg.viewBox.baseVal;
+    ShareCard.show(svg, vb.width, vb.height, name, title, el("share-status"));
   }
   function shareLink(title) {
     var url = location.href.split("#")[0];
@@ -349,7 +337,7 @@
       tables(D);
       el("lead").textContent = lead(D);
       if (D.matchedShare != null) el("coverage-text").textContent = fmtPct(D.matchedShare) + " of complaints in this period were matched to a station complex. The rest could not be matched and are counted only in the monthly total. A line's figure is the complaints at stations it serves, so a station on several lines counts under each. Murder and rape complaints have no station in the public data, so they are in the monthly total but not in the station, offense or line charts.";
-      el("download").onclick = function () { download("nyc-subway-safety-" + D.end + ".png"); };
+      el("download").onclick = function () { download("nyc-subway-safety-" + D.end + ".png", "NYC subway safety: " + info.period); };
       el("share").onclick = function () { shareLink("NYC subway safety: " + info.period); };
     })
     .catch(function (err) {
