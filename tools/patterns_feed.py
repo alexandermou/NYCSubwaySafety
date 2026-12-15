@@ -92,20 +92,27 @@ def build(rows, years):
 
 
 def entries(years):
-    lo, hi = f"{min(years)}-01-01T00:00:00", f"{max(years) + 1}-01-01T00:00:00"
-    where = f"transit_mode='subway' AND transit_timestamp >= '{lo}' AND transit_timestamp < '{hi}'"
-    slot_rows = query(MTA, HOURLY, "date_extract_dow(transit_timestamp) as dow,date_extract_hh(transit_timestamp) as hh,"
-                      "sum(ridership) as e", where=where, group="dow,hh")
-    month_rows = query(MTA, HOURLY, "date_extract_y(transit_timestamp) as y,date_extract_m(transit_timestamp) as m,"
-                       "sum(ridership) as e", where=where, group="y,m")
-    slots = {}
-    for r in slot_rows:
-        dow = int(r["dow"])  # Socrata: 0 = Sunday
-        slots[7 if dow == 0 else dow, int(r["hh"])] = round(float(r["e"]))
+    """Subway entries by weekday-hour and by month. One query per month keeps each
+    request small: a whole-year group-by on the hourly dataset can time out."""
+    slots, mon = Counter(), {}
+    for y in sorted(years):
+        for m in range(1, 13):
+            lo = f"{y}-{m:02d}-01T00:00:00"
+            hi = f"{y + m // 12}-{m % 12 + 1:02d}-01T00:00:00"
+            where = f"transit_mode='subway' AND transit_timestamp >= '{lo}' AND transit_timestamp < '{hi}'"
+            rows = query(MTA, HOURLY, "date_extract_dow(transit_timestamp) as dow,"
+                         "date_extract_hh(transit_timestamp) as hh,sum(ridership) as e",
+                         where=where, group="dow,hh")
+            total = 0.0
+            for r in rows:
+                dow = int(r["dow"])  # Socrata: 0 = Sunday
+                slots[7 if dow == 0 else dow, int(r["hh"])] += float(r["e"])
+                total += float(r["e"])
+            mon[y, m] = round(total)
+    slots = {k: round(v) for k, v in slots.items()}
     if len(slots) != 168 or min(slots.values()) <= 0:
         raise ValueError("Hourly entries do not cover all 168 weekday-hour slots")
-    mon = {(int(r["y"]), int(r["m"])): round(float(r["e"])) for r in month_rows}
-    if len(mon) != 12 * len(years):
+    if len(mon) != 12 * len(years) or min(mon.values()) <= 0:
         raise ValueError("Monthly entries are incomplete")
     return ([(wd, h, slots[wd, h]) for wd in range(1, 8) for h in range(24)],
             [(y, m, mon[y, m]) for y in sorted(years) for m in range(1, 13)])
