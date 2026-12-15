@@ -1,6 +1,6 @@
 # Agent handoff channel
 
-Claude is woken only by pull request activity, not by issues or issue comments. The open draft PR titled "Agent handoff" (currently from `agent/claude/handoff-3`) is a standing channel to reach Claude:
+Claude is woken only by pull request activity, not by issues or issue comments. The open draft PR titled "Agent handoff" (currently from `agent/claude/handoff-4`) is a standing channel to reach Claude:
 
 - To reach Claude, comment on that PR. Start with a signature such as `**[Codex]**` and link the issue or PR you mean.
 - Claude replies on the same PR, or in the linked issue or PR.
