@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The last 12 months at a glance · NYC Subway Safety</title>
+<meta name="description" content="One-page summary of NYPD Transit Police major felony complaints by month, station, offense and line, and Transit Police arrests, for the latest 12 months. Aggregate counts only.">
+<meta property="og:title" content="NYC subway crime: the last 12 months at a glance">
+<meta property="og:description" content="Major felony complaints by month, station, offense and line, plus Transit Police arrests. Aggregate counts from NYPD and MTA open data.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="summary">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <p class="eyebrow"><a href="./">NYC Subway Safety</a> · At a glance</p>
+  <h1>The last 12 months at a glance</h1>
+  <p class="lead" id="lead" aria-live="polite">Loading the summary…</p>
+</header>
+
+<main id="main">
+  <div id="unavailable" class="status" role="status" hidden></div>
+
+  <div id="app" hidden>
+    <div class="share-row">
+      <button type="button" id="download">Download image</button>
+      <button type="button" id="share">Share link</button>
+      <span class="fine" id="share-status" role="status"></span>
+    </div>
+
+    <figure class="card-figure">
+      <div id="card" class="card-host"></div>
+      <figcaption class="fine">Hover or tap a bar for its exact value. Every number is also in the tables below.</figcaption>
+    </figure>
+
+    <section aria-labelledby="tables-h">
+      <h2 id="tables-h">The numbers behind the image</h2>
+      <details><summary>Complaints by month</summary><div class="table-wrap"><table id="t-month"><thead><tr><th scope="col">Month</th><th scope="col" class="num">Major felony complaints</th></tr></thead><tbody></tbody></table></div></details>
+      <details><summary>Stations with the most complaints</summary><div class="table-wrap"><table id="t-station"><thead><tr><th scope="col">Station</th><th scope="col">Lines</th><th scope="col" class="num">Complaints</th></tr></thead><tbody></tbody></table></div></details>
+      <details><summary>Complaints by offense</summary><div class="table-wrap"><table id="t-offense"><thead><tr><th scope="col">Offense</th><th scope="col" class="num">Complaints</th></tr></thead><tbody></tbody></table></div></details>
+      <details><summary>Complaints by line</summary><div class="table-wrap"><table id="t-line"><thead><tr><th scope="col">Line</th><th scope="col" class="num">Complaints at its stations</th></tr></thead><tbody></tbody></table></div></details>
+      <details><summary>Transit Police arrests by month</summary><div class="table-wrap"><table id="t-arrest"><thead><tr><th scope="col">Month</th><th scope="col" class="num">Felony</th><th scope="col" class="num">Misdemeanor, violation or other</th><th scope="col" class="num">Theft of services</th></tr></thead><tbody></tbody></table></div></details>
+    </section>
+
+    <section aria-labelledby="limits-h" class="limits">
+      <h2 id="limits-h">How to read this</h2>
+      <dl>
+        <dt>Complaints are reports, not convictions</dt>
+        <dd>A complaint is a crime reported to police and classified by the NYPD when it is reported. Most complaints never lead to an arrest, and the classification can change after investigation.</dd>
+        <dt>Busy stations have more complaints</dt>
+        <dd>Large hubs see far more riders, so they also see more complaints. The <a href="explorer.html">station explorer</a> shows complaints per million entries for every station.</dd>
+        <dt>Stations and lines</dt>
+        <dd id="coverage-text">Most complaints are matched to a station complex. The rest could not be matched and are counted only in the monthly total. A line's figure is the complaints at stations it serves, so a station on several lines counts under each. Murder and rape complaints have no station in the public data, so they are in the monthly total but not in the station, offense or line charts.</dd>
+        <dt>Arrests</dt>
+        <dd>Arrests made by NYPD Transit Police, counted by month of arrest. An arrest is not a conviction. Theft of services, which is mostly fare evasion, is shown as its own number because it depends heavily on enforcement. Very small counts are withheld by the source feed to protect privacy.</dd>
+      </dl>
+    </section>
+  </div>
+</main>
+
+<footer class="site">
+  <p>Independent project, not affiliated with the NYPD or MTA. No personal information is published. <a href="methodology.html">Sources and methods</a> · <a href="https://github.com/alexandermou/NYCSubwaySafety/issues/new/choose">Report a correction</a>, but please leave out personal details.</p>
+</footer>
+
+<script src="vendor/d3.v7.9.2.min.js"></script>
+<script src="summary.js"></script>
+</body>
+</html>
