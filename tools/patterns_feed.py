@@ -25,7 +25,7 @@ import csv
 import json
 import sys
 from collections import Counter
-from urllib.parse import urlencode
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -204,27 +204,30 @@ def entries(period):
             [(y, m, mon[y, m]) for y, m in sorted(period)])
 
 
-def station_hour_entries(period, page=50000):
-    """Subway entries by station complex, weekday and hour, summed over the window. A month has
-    about 71,000 complex-hour groups, more than one request returns, so each month is paged."""
-    tot = Counter()
+def station_hour_entries(period, workers=6):
+    """Subway entries by station complex, weekday and hour, summed over the window. A whole
+    month grouped by station and hour timed out, so this asks for one day at a time (about
+    10,000 groups each) on a few parallel connections."""
+    days = []
     for y, m in sorted(period):
-        lo = f"{y}-{m:02d}-01T00:00:00"
-        hi = "{}-{:02d}-01T00:00:00".format(*next_month(y, m))
-        where = f"transit_mode='subway' AND transit_timestamp >= '{lo}' AND transit_timestamp < '{hi}'"
-        offset = 0
-        while True:
-            rows = refresh.read(f"{MTA}/resource/{HOURLY}.json?" + urlencode({
-                "$select": "station_complex_id,date_extract_dow(transit_timestamp) as dow,"
-                           "date_extract_hh(transit_timestamp) as hh,sum(ridership) as e",
-                "$where": where, "$group": "station_complex_id,dow,hh",
-                "$order": "station_complex_id,dow,hh", "$limit": page, "$offset": offset}))
+        d = date(y, m, 1)
+        while d.month == m:
+            days.append(d)
+            d = date.fromordinal(d.toordinal() + 1)
+
+    def one(d):
+        nd = date.fromordinal(d.toordinal() + 1)
+        where = (f"transit_mode='subway' AND transit_timestamp >= '{d.isoformat()}T00:00:00' "
+                 f"AND transit_timestamp < '{nd.isoformat()}T00:00:00'")
+        rows = query(MTA, HOURLY, "station_complex_id,date_extract_hh(transit_timestamp) as hh,sum(ridership) as e",
+                     where=where, group="station_complex_id,hh")
+        return d.isoweekday(), rows
+
+    tot = Counter()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for wd, rows in pool.map(one, days):
             for r in rows:
-                dow = int(r["dow"])
-                tot[str(r["station_complex_id"]), 7 if dow == 0 else dow, int(r["hh"])] += float(r["e"])
-            if len(rows) < page:
-                break
-            offset += page
+                tot[str(r["station_complex_id"]), wd, int(r["hh"])] += float(r["e"])
     if not tot:
         raise ValueError("No station-hour entries")
     order = lambda k: (len(k[0]), k[0], k[1], k[2])  # noqa: E731
