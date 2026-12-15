@@ -37,10 +37,13 @@ jobs:
       - name: Build station files
         run: python3 -IB tools/station_feed.py "$RUNNER_TEMP/stations"
       - name: Check before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           d="$RUNNER_TEMP/stations"
           head -3 "$d/station_coverage.csv"
+          gh api -H 'Accept: application/vnd.github.raw' "repos/$GITHUB_REPOSITORY/contents/monthly.csv?ref=gh-pages" > "$RUNNER_TEMP/monthly_published.csv"
           test "$(wc -l < "$d/stations.csv")" -gt 300
           python3 -IB - "$d" <<'PY'
           import csv, sys, pathlib
@@ -50,6 +53,14 @@ jobs:
           print(f"matched share {share:.3f}")
           if share < 0.9:
               sys.exit("Matched share fell below 90%; not publishing")
+          sys.path.insert(0, "tools")
+          from station_feed import reconcile
+          monthly = {r["month"]: int(r["major_complaints"]) for r in csv.DictReader(open(d.parent / "monthly_published.csv"))}
+          rows = [(r["month"], 0, 0, int(r["system_total"])) for r in cov]
+          bad = reconcile(rows, monthly)
+          print(f"reconciled {sum(r[0] in monthly for r in rows)} months against monthly.csv")
+          if bad:
+              sys.exit(f"System totals differ from monthly.csv by more than 1%: {bad}")
           PY
       - uses: actions/checkout@v6
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -1,8 +1,11 @@
 """Screen NYPD Transit station names against MTA station complexes (issue #9).
 
-Rule: each report location is assigned to the nearest complex, within 800 m, among
+Rule: each report location is assigned to the nearest complex, within 400 m, among
 the same-borough complexes whose name matches the NYPD station name (order-insensitive
-segments, common abbreviations). Reviewed overrides in data/crosswalk_overrides.csv
+segments, common abbreviations). Locations 400-800 m from every allowed complex are held
+for review, and locations about equally close to two allowed complexes are flagged, not
+assigned. Only complete report months are screened, historic data first and the
+current-year source only after it ends (same groups as station_feed.py). Reviewed overrides in data/crosswalk_overrides.csv
 replace or reject that set. Writes data/crosswalk_candidates.csv, one row per NYPD
 (borough, station_name), for review. Police coordinates never leave this script:
 only complex IDs, names, distance bands and shares are written.
@@ -108,20 +111,20 @@ def complexes():
 
 
 def police_groups():
-    groups = []
-    for source in refresh.SOURCES:
-        where = ("rpt_dt >= '2024-01-01T00:00:00' AND juris_desc='N.Y. TRANSIT POLICE' "
-                 f"AND ky_cd IN ({CODES})")
-        groups += query(NYPD, source, "station_name,boro_nm,latitude,longitude,count(distinct cmplnt_num) as n",
-                        where=where, group="station_name,boro_nm,latitude,longitude")
-    return groups
+    """Same report-month groups as the published station feed, complete months only."""
+    import station_feed  # local import: station_feed imports this module
+    rows, last_day = station_feed.groups()
+    keep = set(station_feed.complete_months(last_day))
+    return [g for g in rows if g["m"][:7] in keep]
 
 
 def band(d):
     return "<50" if d < 50 else "<150" if d < 150 else "<400" if d < 400 else "<800" if d < 800 else "800+"
 
 
-MAX_M = 800  # a name-matched complex farther than this from the report is not accepted
+MAX_M = 400     # nearest name-matched complex must be this close to be assigned
+REVIEW_M = 800  # 400-800 m: held for review (Codex, #9), not assigned
+TIE_M = 5       # two allowed complexes within this many metres of each other: flagged, not assigned
 
 
 def overrides(path="data/crosswalk_overrides.csv"):
@@ -170,12 +173,17 @@ def make_matcher(cx, over):
         except (TypeError, ValueError):
             return None, "no_point", "", None
         dists = {cid: min(meters((y, x), q) for q in c["pts"]) for cid, c in cx.items()}
-        nearest = min(dists, key=dists.get)
+        nearest = min(sorted(dists), key=dists.get)
         if not ok:
             return None, ("no_name_match" if source == "rule" else "rejected"), nearest, dists[nearest]
-        best = min(ok, key=lambda c: dists[c])
-        if dists[best] > MAX_M:
+        ranked = sorted(ok, key=lambda c: (dists[c], c))
+        best = ranked[0]
+        if dists[best] > REVIEW_M:
             return None, "too_far", nearest, dists[nearest]
+        if dists[best] > MAX_M:
+            return None, "review_400_800", best, dists[best]
+        if len(ranked) > 1 and dists[ranked[1]] - dists[best] <= TIE_M:
+            return None, "equidistant", best, dists[best]
         return best, "assigned", nearest, dists[best]
 
     return allowed, assign
@@ -206,7 +214,7 @@ def main(out):
         share = a / p["n"] if p["n"] else 0
         un_id = (p["near_un"].most_common(1) or [("", 0)])[0][0]
         status = ("placeholder" if name in PLACEHOLDER else "reviewed_reject" if source == "reject"
-                  else "matched" if share >= 0.9 else "partial" if share > 0 else "unmatched")
+                  else "all_matched" if a == p["n"] else "most_matched" if share >= 0.9 else "partial" if share > 0 else "unmatched")
         rows.append({
             "borough": boro, "nypd_station_name": name, "reports": p["n"], "assigned": a,
             "assigned_complexes": ";".join(f"{c}:{k}" for c, k in p["assigned"].most_common()),

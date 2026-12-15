@@ -89,6 +89,21 @@ def build(rows, last_day, cx, assign):
     return complaints, coverage
 
 
+def reconcile(coverage, monthly, tolerance=0.01):
+    """Months where system_total differs from monthly.csv (same filter, by report month)
+    by more than the tolerance, or is missing there. Months after the last month in
+    monthly.csv are skipped (it may not be refreshed yet). Returns (month, ours, theirs)."""
+    bad = []
+    last = max(monthly, default="")
+    for m, _, _, t in coverage:
+        if m > last:
+            continue
+        other = monthly.get(m)
+        if other is None or abs(t - other) > tolerance * other:
+            bad.append((m, t, other))
+    return bad
+
+
 def stations(cx):
     for cid in sorted(cx, key=lambda c: (len(c), c)):
         c = cx[cid]

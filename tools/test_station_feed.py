@@ -36,6 +36,22 @@ class StationFeed(unittest.TestCase):
         self.assertEqual(coverage, [("2024-01", 3, 4, 7)])
         self.assertEqual(len(complaints), 2 * 8)  # every complex and offense, zeros written
 
+    def test_far_and_equidistant_locations_are_held(self):
+        x = cx()
+        _, assign = c.make_matcher(x, {})
+        # about 600 m south of complex 1: held for review, not assigned
+        self.assertEqual(assign("MANHATTAN", "125 STREET", "40.8021", "-73.9454")[:2], (None, "review_400_800"))
+        # midway between the two 125 St complexes on the same line of latitude
+        x["2"]["pts"] = [(math.radians(40.8075), math.radians(-73.9474))]
+        self.assertEqual(assign("MANHATTAN", "125 STREET", "40.8075", "-73.9464")[:2], (None, "equidistant"))
+
+    def test_reconcile_with_monthly_totals(self):
+        cov = [("2024-01", 3, 1, 100), ("2024-02", 3, 1, 200)]
+        self.assertEqual(f.reconcile(cov, {"2024-01": 100, "2024-02": 200}), [])
+        self.assertEqual(f.reconcile(cov, {"2024-01": 100, "2024-02": 210}), [("2024-02", 200, 210)])
+        self.assertEqual(f.reconcile(cov, {"2024-01": 100}), [])  # not refreshed yet
+        self.assertEqual(f.reconcile(cov, {"2024-02": 200}), [("2024-01", 100, None)])
+
 
 if __name__ == "__main__":
     unittest.main()
