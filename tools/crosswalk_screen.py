@@ -135,9 +135,9 @@ def overrides(path="data/crosswalk_overrides.csv"):
     return out
 
 
-def main(out):
-    cx = complexes()
-    over = overrides()
+def make_matcher(cx, over):
+    """Return (allowed, assign). allowed(boro, name) -> (source, complex_ids).
+    assign(boro, name, lat, lon) -> (complex_id or None, reason, nearest_id, metres)."""
     by_boro = defaultdict(list)
     for cid, c in cx.items():
         by_boro[c["borough"]].append(cid)
@@ -163,6 +163,27 @@ def main(out):
                 allowed_cache[key] = ("rule", {c for c, k in spec.items() if k == top})
         return allowed_cache[key]
 
+    def assign(boro, name, lat, lon):
+        source, ok = allowed(boro, name)
+        try:
+            y, x = math.radians(float(lat)), math.radians(float(lon))
+        except (TypeError, ValueError):
+            return None, "no_point", "", None
+        dists = {cid: min(meters((y, x), q) for q in c["pts"]) for cid, c in cx.items()}
+        nearest = min(dists, key=dists.get)
+        if not ok:
+            return None, ("no_name_match" if source == "rule" else "rejected"), nearest, dists[nearest]
+        best = min(ok, key=lambda c: dists[c])
+        if dists[best] > MAX_M:
+            return None, "too_far", nearest, dists[nearest]
+        return best, "assigned", nearest, dists[best]
+
+    return allowed, assign
+
+
+def main(out):
+    cx = complexes()
+    allowed, assign = make_matcher(cx, overrides())
     pairs = defaultdict(lambda: {"n": 0, "assigned": Counter(), "why": Counter(), "near_un": Counter(), "dist": Counter()})
     for g in police_groups():
         name = " ".join((g.get("station_name") or "").upper().split())
@@ -170,25 +191,14 @@ def main(out):
         n = int(g["n"])
         p = pairs[boro, name]
         p["n"] += n
-        source, ok = allowed(boro, name)
-        try:
-            y, x = math.radians(float(g["latitude"])), math.radians(float(g["longitude"]))
-        except (TypeError, ValueError, KeyError):
-            p["why"]["no_point"] += n
+        cid, why, nearest, d = assign(boro, name, g.get("latitude"), g.get("longitude"))
+        if cid is None:
+            p["why"][why] += n
+            if nearest:
+                p["near_un"][nearest] += n
             continue
-        dists = {cid: min(meters((y, x), q) for q in c["pts"]) for cid, c in cx.items()}
-        nearest = min(dists, key=dists.get)
-        if not ok:
-            p["why"]["no_name_match" if source == "rule" else "rejected"] += n
-            p["near_un"][nearest] += n
-            continue
-        best = min(ok, key=lambda c: dists[c])
-        if dists[best] > MAX_M:
-            p["why"]["too_far"] += n
-            p["near_un"][nearest] += n
-            continue
-        p["assigned"][best] += n
-        p["dist"][band(dists[best])] += n
+        p["assigned"][cid] += n
+        p["dist"][band(d)] += n
     rows = []
     for (boro, name), p in sorted(pairs.items(), key=lambda kv: -kv[1]["n"]):
         source, ok = allowed(boro, name)

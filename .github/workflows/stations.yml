@@ -1,0 +1,73 @@
+name: Station counts
+# Alex approved 2026-12-15: publish station-level counts from Actions using the reviewed
+# crosswalk (#9, PR #29). Writes stations.csv, station_complaints.csv and
+# station_coverage.csv to gh-pages. No police coordinates are published.
+on:
+  schedule:
+    - cron: '47 12 * * 1'   # after the weekly refresh
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/station_feed.py'
+      - 'tools/crosswalk_screen.py'
+      - 'data/crosswalk_overrides.csv'
+      - '.github/workflows/stations.yml'
+  pull_request:
+    paths:
+      - 'tools/station_feed.py'
+      - 'tools/crosswalk_screen.py'
+      - 'data/crosswalk_overrides.csv'
+      - '.github/workflows/stations.yml'
+permissions:
+  contents: read
+concurrency: refresh-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -IB -m unittest discover -s tools
+      - name: Build station files
+        run: python3 -IB tools/station_feed.py "$RUNNER_TEMP/stations"
+      - name: Check before publishing
+        run: |
+          set -eu
+          d="$RUNNER_TEMP/stations"
+          head -3 "$d/station_coverage.csv"
+          test "$(wc -l < "$d/stations.csv")" -gt 300
+          python3 -IB - "$d" <<'PY'
+          import csv, sys, pathlib
+          d = pathlib.Path(sys.argv[1])
+          cov = list(csv.DictReader(open(d / "station_coverage.csv")))
+          share = sum(int(r["matched"]) for r in cov) / sum(int(r["system_total"]) for r in cov)
+          print(f"matched share {share:.3f}")
+          if share < 0.9:
+              sys.exit("Matched share fell below 90%; not publishing")
+          PY
+      - uses: actions/checkout@v6
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          ref: gh-pages
+          path: public
+      - name: Publish to gh-pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: public
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cp "$RUNNER_TEMP"/stations/*.csv .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- stations.csv station_complaints.csv station_coverage.csv
+          if git diff --cached --quiet; then echo "No change" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git commit -m "Station counts from ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
