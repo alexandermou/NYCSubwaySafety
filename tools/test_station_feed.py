@@ -45,6 +45,17 @@ class StationFeed(unittest.TestCase):
         x["2"]["pts"] = [(math.radians(40.8075), math.radians(-73.9474))]
         self.assertEqual(assign("MANHATTAN", "125 STREET", "40.8075", "-73.9464")[:2], (None, "equidistant"))
 
+    def test_system_offenses_include_unmatched(self):
+        rows = [{"m": "2024-01-01T00:00:00.000", "ky_cd": "101", "station_name": "", "boro_nm": "", "latitude": None, "longitude": None, "n": "1"},
+                {"m": "2024-01-01T00:00:00.000", "ky_cd": "105", "station_name": "125 STREET", "boro_nm": "MANHATTAN", "latitude": "40.8", "longitude": "-73.9", "n": "3"},
+                {"m": "2024-02-01T00:00:00.000", "ky_cd": "105", "station_name": "X", "boro_nm": "X", "latitude": None, "longitude": None, "n": "9"}]
+        got = {(m, o): n for m, o, n in f.system_offenses(rows, "2024-01-31")}
+        self.assertEqual(got[("2024-01", "all_major")], 4)
+        self.assertEqual(got[("2024-01", "murder")], 1)
+        self.assertEqual(got[("2024-01", "robbery")], 3)
+        self.assertEqual(got[("2024-01", "rape")], 0)
+        self.assertNotIn(("2024-02", "robbery"), got)  # incomplete month left out
+
     def test_month_end(self):
         self.assertEqual(f.month_end("2024-12"), "2025-01")
         self.assertEqual(f.month_end("2025-03"), "2025-04")
