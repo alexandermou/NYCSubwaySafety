@@ -1,0 +1,485 @@
+borough,nypd_station_name,reports,no_point,spelling_match_id,spelling_match_name,spelling_score,spelling_matches_same_borough,nearest_id,nearest_name,nearest_routes,nearest_share,dist_bands,complexes_within_150m,proposed_status
+MANHATTAN,125 STREET,122,0,153,125 St,1.0,4,153,125 St,A B C D,0.36,<50:122,4,review
+MANHATTAN,14 STREET,106,0,618,14 St / 8 Av,1.0,3,618,14 St / 8 Av,A C E L,0.34,400+:1 <150:20 <400:2 <50:83,3,review
+MANHATTAN,CANAL STREET,88,0,623,Canal St,1.0,3,623,Canal St,6 J N Q R W Z,0.72,<400:1 <50:87,3,review
+MANHATTAN,42 ST.-TIMES SQUARE,84,0,611,42 St-Port Authority Bus Terminal / Times Sq-42 St,1.0,1,611,42 St-Port Authority Bus Terminal / Times Sq-42 St,1 2 3 7 A C E N Q R S W,0.77,<150:49 <400:19 <50:16,1,review
+MANHATTAN,42 ST.-GRAND CENTRAL,79,0,610,Grand Central-42 St,1.0,1,610,Grand Central-42 St,4 5 6 7 S,0.99,<150:1 <50:78,2,proposed
+BROOKLYN,STILLWELL AVENUE-CONEY ISLAND,78,0,58,Coney Island-Stillwell Av,1.0,1,58,Coney Island-Stillwell Av,D F N Q,0.97,<150:2 <400:76,1,proposed
+MANHATTAN,96 STREET,65,0,310,96 St,1.0,4,310,96 St,1 2 3,0.65,<150:42 <50:23,4,review
+QUEENS,MAIN ST.-FLUSHING,65,0,447,Flushing-Main St,1.0,1,447,Flushing-Main St,7,1.0,<50:65,1,proposed
+QUEENS,PARSONS/ARCHER-JAMAICA CENTER,62,0,278,Jamaica Center-Parsons/Archer,1.0,2,278,Jamaica Center-Parsons/Archer,E J Z,1.0,<150:62,1,review
+BROOKLYN,ATLANTIC AVENUE,61,0,617,Atlantic Av-Barclays Ctr,1.0,2,617,Atlantic Av-Barclays Ctr,2 3 4 5 B D N Q R,0.66,400+:1 <150:9 <400:13 <50:38,2,review
+MANHATTAN,23 STREET,60,0,165,23 St,1.0,5,165,23 St,C E,0.33,<150:20 <400:1 <50:39,5,review
+QUEENS,ROOSEVELT AVE.-JACKSON HEIGHTS,60,0,616,74 St-Broadway / Jackson Hts-Roosevelt Av,1.0,1,616,74 St-Broadway / Jackson Hts-Roosevelt Av,7 E F M R,1.0,<50:60,1,proposed
+MANHATTAN,59 ST.-COLUMBUS CIRCLE,53,0,614,59 St-Columbus Circle,1.0,2,162,50 St,C E,0.64,<150:19 <400:34,1,review
+MANHATTAN,86 STREET,52,0,397,86 St,1.0,4,397,86 St,4 5 6,0.56,<150:10 <50:42,4,review
+MANHATTAN,145 STREET,51,0,151,145 St,1.0,3,151,145 St,A B C D,0.78,<150:40 <50:11,3,review
+BRONX,149 ST.-GRAND CONCOURSE,51,0,373,E 149 St,1.0,1,603,149 St-Hostos,2 4 5,0.98,<150:1 <50:50,2,review
+MANHATTAN,34 ST.-PENN STATION,51,0,164,34 St-Penn Station,1.0,2,164,34 St-Penn Station,A C E,0.57,<150:22 <50:29,2,review
+BRONX,3 AVENUE-149 STREET,49,0,434,3 Av-149 St,1.0,2,434,3 Av-149 St,2 5,1.0,<50:49,1,review
+MANHATTAN,116 STREET,47,0,393,116 St,1.0,4,393,116 St,6,0.49,<150:6 <50:41,3,review
+MANHATTAN,FULTON STREET,47,0,628,Fulton St,1.0,1,628,Fulton St,2 3 4 5 A C J Z,1.0,<150:2 <50:45,2,proposed
+MANHATTAN,W. 4 STREET,45,0,167,W 4 St-Wash Sq,1.0,1,167,W 4 St-Wash Sq,A B C D E F M,0.98,<150:44 <400:1,1,proposed
+MANHATTAN,42 ST.-PORT AUTHORITY BUS TERM,41,0,611,42 St-Port Authority Bus Terminal / Times Sq-42 St,1.0,1,611,42 St-Port Authority Bus Terminal / Times Sq-42 St,1 2 3 7 A C E N Q R S W,0.98,<400:2 <50:39,1,proposed
+BRONX,161 ST.-YANKEE STADIUM,38,0,604,161 St-Yankee Stadium,1.0,1,604,161 St-Yankee Stadium,4 B D,1.0,<50:38,1,proposed
+BROOKLYN,DEKALB AVENUE,38,0,26,DeKalb Av,1.0,2,26,DeKalb Av,B Q R,0.76,<150:38,2,review
+BROOKLYN,NOSTRAND AVENUE,38,0,179,Nostrand Av,1.0,3,179,Nostrand Av,A C,0.82,400+:1 <150:31 <50:6,2,review
+QUEENS,QUEENSBORO PLAZA,36,0,461,Queensboro Plaza,1.0,1,461,Queensboro Plaza,7 N W,1.0,<150:36,1,proposed
+MANHATTAN,59 STREET,35,0,613,59 St / Lexington Av/59 St,1.0,3,613,59 St / Lexington Av/59 St,4 5 6 N R W,1.0,<50:35,1,review
+BRONX,EAST 180 STREET,35,0,426,E 180 St,1.0,1,426,E 180 St,2 5,0.97,<150:34 <50:1,2,proposed
+MANHATTAN,34 ST.-HERALD SQ.,34,0,607,34 St-Herald Sq,1.0,1,607,34 St-Herald Sq,B D F M N Q R W,1.0,<50:34,1,proposed
+MANHATTAN,BROADWAY/LAFAYETTE,34,0,619,Bleecker St / Broadway-Lafayette St,1.0,2,619,Bleecker St / Broadway-Lafayette St,6 B D F M,0.97,<150:33 <400:1,2,review
+MANHATTAN,CHAMBERS ST.-WORLD TRADE CENTE,34,0,624,Chambers St / Cortlandt St / Park Place / World Trade Center,1.0,3,624,Chambers St / Cortlandt St / Park Place / World Trade Center,2 3 A C E R W,0.97,<150:33 <50:1,4,review
+MANHATTAN,42 ST-TIMES SQUARE,34,0,611,42 St-Port Authority Bus Terminal / Times Sq-42 St,1.0,1,611,42 St-Port Authority Bus Terminal / Times Sq-42 St,1 2 3 7 A C E N Q R S W,0.76,<150:17 <400:8 <50:9,1,review
+MANHATTAN,42 STREET,33,0,609,42 St-Bryant Pk / 5 Av,1.0,3,609,42 St-Bryant Pk / 5 Av,7 B D F M,1.0,<150:33,1,review
+QUEENS,74 ST.-BROADWAY,33,0,616,74 St-Broadway / Jackson Hts-Roosevelt Av,1.0,2,616,74 St-Broadway / Jackson Hts-Roosevelt Av,7 E F M R,1.0,<150:2 <50:31,1,review
+BROOKLYN,FRANKLIN AVENUE,33,0,626,Botanic Garden / Franklin Av-Medgar Evers College,1.0,2,626,Botanic Garden / Franklin Av-Medgar Evers College,2 3 4 5 S,0.64,<150:12 <50:21,2,review
+MANHATTAN,135 STREET,32,0,438,135 St,1.0,2,438,135 St,2 3,0.72,<150:2 <400:1 <50:29,2,review
+MANHATTAN,CHAMBERS STREET,32,0,327,Chambers St,1.0,3,327,Chambers St,1 2 3,0.44,<150:9 <50:23,4,review
+BRONX,KINGSBRIDGE ROAD,32,0,212,Kingsbridge Rd,1.0,2,212,Kingsbridge Rd,B D,0.84,<150:27 <50:5,2,review
+BRONX,167 STREET,31,0,388,167 St,1.0,2,388,167 St,4,0.58,<150:11 <400:2 <50:18,2,review
+MANHATTAN,50 STREET,30,0,162,50 St,1.0,3,162,50 St,C E,0.7,<150:1 <50:29,2,review
+MANHATTAN,57 STREET,30,0,9,57 St-7 Av,1.0,2,9,57 St-7 Av,N Q R W,0.67,<150:20 <400:1 <50:9,2,review
+MANHATTAN,28 STREET,29,0,404,28 St,1.0,3,404,28 St,6,0.41,<50:29,3,review
+MANHATTAN,72 STREET,29,0,313,72 St,1.0,3,313,72 St,1 2 3,0.83,<150:3 <400:1 <50:25,3,review
+QUEENS,JUNCTION BLVD.,29,0,451,Junction Blvd,1.0,1,451,Junction Blvd,7,1.0,<50:29,1,proposed
+QUEENS,QUEENS PLAZA,29,0,273,Queens Plaza,1.0,1,273,Queens Plaza,E F R,1.0,<50:29,1,proposed
+MANHATTAN,34 ST-PENN STATION,29,0,164,34 St-Penn Station,1.0,2,164,34 St-Penn Station,A C E,0.59,<150:12 <400:2 <50:15,2,review
+BRONX,170 STREET,28,0,217,170 St,1.0,2,217,170 St,B D,0.61,<150:17 <50:11,2,review
+MANHATTAN,2 AVENUE,28,0,232,2 Av,1.0,1,232,2 Av,F,1.0,<150:28,1,proposed
+MANHATTAN,59 ST-COLUMBUS CIRCLE,28,0,614,59 St-Columbus Circle,1.0,2,614,59 St-Columbus Circle,1 A B C D,1.0,<150:28,1,review
+QUEENS,JACKSON HEIGHTS - ROOSEVELT AV,28,0,616,74 St-Broadway / Jackson Hts-Roosevelt Av,1.0,1,616,74 St-Broadway / Jackson Hts-Roosevelt Av,7 E F M R,1.0,<50:28,1,proposed
+BROOKLYN,36 STREET,27,0,32,36 St,1.0,1,32,36 St,D N R,1.0,<150:27,1,proposed
+BROOKLYN,JAY STREET-BOROUGH HALL,27,0,620,Borough Hall / Court St,1.0,1,636,Jay St-MetroTech,A C F R,1.0,400+:1 <50:26,1,review
+QUEENS,71 AVE.-FOREST HILLS,26,0,261,Forest Hills-71 Av,1.0,1,261,Forest Hills-71 Av,E F M R,0.96,400+:1 <150:25,1,proposed
+MANHATTAN,BROOKLYN BRIDGE-CITY HALL,26,0,622,Brooklyn Bridge-City Hall / Chambers St,1.0,2,622,Brooklyn Bridge-City Hall / Chambers St,4 5 6 J Z,1.0,<50:26,1,review
+MANHATTAN,ESSEX STREET,26,0,625,Delancey St-Essex St,1.0,1,625,Delancey St-Essex St,F J M Z,1.0,<50:26,1,proposed
+BRONX,FORDHAM ROAD,26,0,382,Fordham Rd,1.0,2,382,Fordham Rd,4,0.54,<50:26,2,review
+MANHATTAN,DELANCEY STREET,25,0,625,Delancey St-Essex St,1.0,1,625,Delancey St-Essex St,F J M Z,1.0,<50:25,1,proposed
+QUEENS,UNION TURNPIKE-KEW GARDENS,25,0,259,Kew Gardens-Union Tpke,1.0,1,259,Kew Gardens-Union Tpke,E F,1.0,<50:25,1,proposed
+MANHATTAN,103 STREET,24,0,395,103 St,1.0,3,395,103 St,6,0.42,<50:24,3,review
+MANHATTAN,GRAND STREET,24,0,231,Grand St,1.0,1,231,Grand St,B D,1.0,<50:24,1,proposed
+BRONX,HUNTS POINT AVENUE,24,0,371,Hunts Point Av,1.0,1,371,Hunts Point Av,6,1.0,<150:24,1,proposed
+BROOKLYN,PACIFIC STREET,24,0,,,0.0,0,617,Atlantic Av-Barclays Ctr,2 3 4 5 B D N Q R,1.0,<50:24,1,review
+MANHATTAN,UNION SQUARE,24,0,602,14 St-Union Sq,1.0,1,602,14 St-Union Sq,4 5 6 L N Q R W,1.0,<150:20 <50:4,1,proposed
+QUEENS,179 ST.-JAMAICA,23,0,254,Jamaica-179 St,1.0,1,254,Jamaica-179 St,F,1.0,<150:23,1,proposed
+MANHATTAN,47-50 STS./ROCKEFELLER CTR.,23,0,225,47-50 Sts-Rockefeller Ctr,1.0,3,225,47-50 Sts-Rockefeller Ctr,B D F M,1.0,<150:23,1,review
+MANHATTAN,49 STREET,23,0,10,49 St,1.0,1,10,49 St,N R W,1.0,<150:23,2,proposed
+MANHATTAN,51 STREET,23,0,612,51 St / Lexington Av/53 St,1.0,1,612,51 St / Lexington Av/53 St,6 E F,1.0,<50:23,1,proposed
+BROOKLYN,BEDFORD AVENUE,23,0,120,Bedford Av,1.0,2,120,Bedford Av,L,1.0,<150:23,1,review
+QUEENS,SUTPHIN BLVD.-ARCHER AVE.,23,0,279,Sutphin Blvd-Archer Av-JFK Airport,1.0,2,279,Sutphin Blvd-Archer Av-JFK Airport,E J Z,1.0,<50:23,1,review
+BROOKLYN,JAY STREET-METROTECH,23,0,636,Jay St-MetroTech,1.0,1,636,Jay St-MetroTech,A C F R,0.96,<150:1 <50:22,2,proposed
+BROOKLYN,59 STREET,22,0,35,59 St,1.0,1,35,59 St,N R,1.0,<50:22,1,proposed
+BROOKLYN,NEW LOTS AVENUE,22,0,352,New Lots Av,1.0,2,352,New Lots Av,3,0.59,<150:13 <400:1 <50:8,2,review
+BRONX,PROSPECT AVENUE,22,0,432,Prospect Av,1.0,1,432,Prospect Av,2 5,0.95,<150:1 <50:21,2,proposed
+BROOKLYN,ROCKAWAY AVENUE,22,0,183,Rockaway Av,1.0,2,183,Rockaway Av,C,0.59,<150:13 <50:9,2,review
+MANHATTAN,14 ST-UNION SQUARE,22,0,602,14 St-Union Sq,1.0,3,602,14 St-Union Sq,4 5 6 L N Q R W,0.95,400+:1 <150:7 <50:14,1,review
+QUEENS,103 ST.-CORONA PLAZA,21,0,450,103 St-Corona Plaza,1.0,1,450,103 St-Corona Plaza,7,1.0,<50:21,1,proposed
+QUEENS,21 ST.-QUEENSBRIDGE,21,0,221,21 St-Queensbridge,1.0,2,221,21 St-Queensbridge,M,1.0,<50:21,1,review
+BROOKLYN,BROADWAY-EAST NEW YORK,21,0,621,Broadway Junction,1.0,2,621,Broadway Junction,A C J L Z,1.0,<150:21,1,review
+BROOKLYN,CHURCH AVENUE,21,0,243,Church Av,1.0,3,243,Church Av,F G,0.48,<150:17 <50:4,3,review
+MANHATTAN,LEXINGTON AVE.,21,0,223,Lexington Av/63 St,1.0,3,223,Lexington Av/63 St,M Q,0.52,<50:21,2,review
+MANHATTAN,5 AVENUE,20,0,609,42 St-Bryant Pk / 5 Av,1.0,3,609,42 St-Bryant Pk / 5 Av,7 B D F M,0.5,<150:20,3,review
+BROOKLYN,BROADWAY-EASTERN PKWY,20,0,621,Broadway Junction,1.0,2,621,Broadway Junction,A C J L Z,1.0,<150:2 <50:18,1,review
+BRONX,GUN HILL ROAD,20,0,421,Gun Hill Rd,1.0,2,421,Gun Hill Rd,2 5,0.6,<150:20,2,review
+BRONX,PELHAM BAY PARK,20,0,360,Pelham Bay Park,1.0,1,360,Pelham Bay Park,6,1.0,<150:18 <400:2,1,proposed
+BROOKLYN,UTICA AVENUE,20,0,181,Utica Av,1.0,2,181,Utica Av,A C,1.0,<150:20,1,review
+MANHATTAN,7 AVENUE,19,0,277,7 Av,1.0,2,277,7 Av,B D E,0.95,<150:1 <50:18,2,review
+MANHATTAN,BROADWAY/NASSAU,19,0,234,East Broadway,1.0,1,628,Fulton St,2 3 4 5 A C J Z,1.0,<50:19,1,review
+BRONX,BURNSIDE AVENUE,19,0,384,Burnside Av,1.0,1,384,Burnside Av,4,1.0,<150:19,1,proposed
+BROOKLYN,KINGS HIGHWAY,19,0,51,Kings Hwy,1.0,3,51,Kings Hwy,B Q,0.74,<150:19,3,review
+BROOKLYN,MYRTLE AVENUE,19,0,97,Myrtle Av,1.0,3,97,Myrtle Av,J M Z,1.0,<50:19,1,review
+BROOKLYN,UTICA AVE.-CROWN HEIGHTS,19,0,345,Crown Hts-Utica Av,1.0,2,345,Crown Hts-Utica Av,3 4,0.95,<400:18 <50:1,1,review
+MANHATTAN,42 ST-GRAND CENTRAL,19,0,610,Grand Central-42 St,1.0,1,610,Grand Central-42 St,4 5 6 7 S,1.0,<50:19,1,proposed
+MANHATTAN,42 ST-PORT AUTHORITY BUS TERMI,19,0,611,42 St-Port Authority Bus Terminal / Times Sq-42 St,0.71,0,611,42 St-Port Authority Bus Terminal / Times Sq-42 St,1 2 3 7 A C E N Q R S W,0.89,<400:3 <50:16,1,review
+MANHATTAN,W 4 STREET,19,0,167,W 4 St-Wash Sq,1.0,1,167,W 4 St-Wash Sq,A B C D E F M,1.0,<150:19,1,proposed
+MANHATTAN,155 STREET,18,0,220,155 St,1.0,2,220,155 St,B D,0.61,<150:11 <50:7,2,review
+QUEENS,169 STREET,18,0,255,169 St,1.0,1,255,169 St,F,0.94,400+:1 <150:17,1,proposed
+MANHATTAN,34 STREET,18,0,607,34 St-Herald Sq,1.0,4,607,34 St-Herald Sq,B D F M N Q R W,1.0,<150:18,1,review
+BROOKLYN,RALPH AVENUE,18,0,182,Ralph Av,1.0,1,182,Ralph Av,C,1.0,<150:18,1,proposed
+QUEENS,WILLETS POINT-SHEA STADIUM,18,0,,,0.4,0,448,Mets-Willets Point,7,1.0,<400:18,0,review
+QUEENS,WOODHAVEN BLVD.,18,0,264,Woodhaven Blvd,1.0,2,264,Woodhaven Blvd,M R,0.78,<150:18,2,review
+MANHATTAN,1 AVENUE,17,0,119,1 Av,1.0,1,119,1 Av,L,0.94,<150:17,2,proposed
+BRONX,EAST 149 STREET,17,0,373,E 149 St,1.0,3,373,E 149 St,6,0.94,<150:1 <50:16,2,review
+BROOKLYN,HOYT-SCHERMERHORN,17,0,175,Hoyt-Schermerhorn Sts,1.0,2,175,Hoyt-Schermerhorn Sts,A C G,1.0,<150:17,1,review
+MANHATTAN,WALL STREET,17,0,333,Wall St,1.0,2,333,Wall St,2 3,0.53,<150:9 <50:8,3,review
+BRONX,WOODLAWN,17,0,378,Woodlawn,1.0,1,378,Woodlawn,4,1.0,<400:17,0,proposed
+BRONX,3 AVENUE-138 STREET,16,0,377,3 Av-138 St,1.0,1,377,3 Av-138 St,6,1.0,<150:16,1,proposed
+QUEENS,82 ST.-JACKSON HEIGHTS,16,0,453,82 St-Jackson Hts,1.0,1,453,82 St-Jackson Hts,7,1.0,400+:1 <50:15,1,proposed
+BROOKLYN,86 STREET,16,0,38,86 St,1.0,2,38,86 St,R,0.62,<150:5 <50:11,2,review
+BROOKLYN,BAY PARKWAY,16,0,68,Bay Pkwy,1.0,3,68,Bay Pkwy,D,0.56,<400:7 <50:9,1,review
+BROOKLYN,BERGEN STREET,16,0,236,Bergen St,1.0,2,236,Bergen St,F G,0.62,<150:10 <50:6,2,review
+BRONX,CYPRESS AVENUE,16,0,375,Cypress Av,1.0,1,375,Cypress Av,6,0.94,<150:1 <50:15,2,proposed
+QUEENS,HOWARD BEACH-JFK AIRPORT,16,0,198,Howard Beach-JFK Airport,1.0,1,198,Howard Beach-JFK Airport,A,1.0,<50:16,1,proposed
+BROOKLYN,LORIMER STREET,16,0,629,Lorimer St / Metropolitan Av,1.0,2,629,Lorimer St / Metropolitan Av,G L,0.56,<150:9 <50:7,2,review
+BROOKLYN,MARCY AVENUE,16,0,101,Marcy Av,1.0,1,101,Marcy Av,J M Z,1.0,<50:16,1,proposed
+BROOKLYN,MYRTLE/WYCKOFF AVENUES,16,0,97,Myrtle Av,1.0,1,630,Myrtle-Wyckoff Avs,L M,1.0,<150:16,1,review
+BRONX,PELHAM PKWY.,16,0,424,Pelham Pkwy,1.0,2,424,Pelham Pkwy,2 5,0.69,<150:11 <400:5,1,review
+BROOKLYN,ROCKAWAY PKWY-CANARSIE,16,0,138,Canarsie-Rockaway Pkwy,1.0,1,138,Canarsie-Rockaway Pkwy,L,1.0,<400:16,0,proposed
+BROOKLYN,VAN SICLEN AVENUE,16,0,351,Van Siclen Av,1.0,3,351,Van Siclen Av,3,0.44,<150:7 <400:1 <50:8,3,review
+MANHATTAN,34 ST-HERALD SQ,16,0,607,34 St-Herald Sq,1.0,1,607,34 St-Herald Sq,B D F M N Q R W,1.0,<50:16,1,proposed
+MANHATTAN,181 STREET,15,0,301,181 St,1.0,2,301,181 St,1,0.73,<150:4 <50:11,2,review
+QUEENS,90 ST.-ELMHURST AVE.,15,0,452,90 St-Elmhurst Av,1.0,3,452,90 St-Elmhurst Av,7,0.93,<50:15,2,review
+BRONX,BRONX PARK EAST,15,0,425,Bronx Park East,1.0,1,425,Bronx Park East,2 5,1.0,<150:11 <400:2 <50:2,1,proposed
+QUEENS,DITMARS BLVD.-ASTORIA,15,0,1,Astoria-Ditmars Blvd,1.0,2,1,Astoria-Ditmars Blvd,N W,1.0,<400:15,0,review
+MANHATTAN,EAST BROADWAY,15,0,234,East Broadway,1.0,2,234,East Broadway,F,0.93,400+:1 <50:14,1,review
+BRONX,JACKSON AVENUE,15,0,433,Jackson Av,1.0,1,433,Jackson Av,2 5,1.0,<150:13 <50:2,1,proposed
+QUEENS,SUTPHIN BLVD.,15,0,257,Sutphin Blvd,1.0,2,257,Sutphin Blvd,F,0.93,400+:1 <150:6 <400:8,1,review
+BROOKLYN,SUTTER AVENUE,15,0,134,Sutter Av,1.0,2,134,Sutter Av,L,1.0,<150:15,1,review
+MANHATTAN,110 ST.-CATHEDRAL PKWY.,14,0,308,Cathedral Pkwy (110 St),1.0,3,309,103 St,1,0.5,<400:9 <50:5,1,review
+MANHATTAN,168 ST.-WASHINGTON HTS.,14,0,605,168 St / 168 St-Washington Hts,1.0,1,605,168 St / 168 St-Washington Hts,1 A C,1.0,<50:14,1,proposed
+MANHATTAN,33 STREET,14,0,403,33 St,1.0,1,403,33 St,6,1.0,<50:14,1,proposed
+QUEENS,46 STREET,14,0,270,46 St,1.0,2,270,46 St,M R,0.5,<150:7 <400:1 <50:6,2,review
+BROOKLYN,4 AVENUE-9 STREET,14,0,608,4 Av-9 St,1.0,1,608,4 Av-9 St,F G R,1.0,<150:14,1,proposed
+MANHATTAN,6 AVENUE,14,0,601,14 St / 6 Av,1.0,1,601,14 St / 6 Av,1 2 3 F L M,1.0,<50:14,1,proposed
+BRONX,EAST 174 STREET,14,0,428,174 St,1.0,2,428,174 St,2 5,1.0,<50:14,1,review
+BRONX,EAST 177 ST.-PARKCHESTER,14,0,366,Parkchester,1.0,1,366,Parkchester,6,1.0,<150:14,1,proposed
+QUEENS,FAR ROCKAWAY-MOTT AVE.,14,0,209,Far Rockaway-Mott Av,1.0,1,209,Far Rockaway-Mott Av,A,1.0,<150:14,1,proposed
+BROOKLYN,NEWKIRK AVENUE,14,0,358,Newkirk Av-Little Haiti,1.0,1,358,Newkirk Av-Little Haiti,2 5,0.64,<150:5 <50:9,2,review
+BROOKLYN,YORK STREET,14,0,235,York St,1.0,1,235,York St,F,1.0,<400:1 <50:13,1,proposed
+QUEENS,111 STREET,13,0,449,111 St,1.0,3,449,111 St,7,0.46,<150:7 <50:6,3,review
+BRONX,182-183 STREETS,13,0,214,182-183 Sts,0.5,0,214,182-183 Sts,B D,1.0,<50:13,1,review
+BRONX,183 STREET,13,0,383,183 St,1.0,2,383,183 St,4,1.0,<50:13,1,review
+BROOKLYN,53 STREET,13,0,34,53 St,1.0,1,34,53 St,R,1.0,<50:13,1,proposed
+MANHATTAN,77 STREET,13,0,398,77 St,1.0,1,398,77 St,6,1.0,<50:13,1,proposed
+BROOKLYN,BOROUGH HALL,13,0,620,Borough Hall / Court St,1.0,1,620,Borough Hall / Court St,2 3 4 5 R,1.0,<150:13,1,proposed
+BRONX,BROOK AVENUE,13,0,376,Brook Av,1.0,1,376,Brook Av,6,0.92,<150:1 <50:12,2,proposed
+BRONX,ELDER AVENUE,13,0,369,Elder Av,1.0,1,369,Elder Av,6,1.0,<50:13,1,proposed
+BROOKLYN,EUCLID AVENUE,13,0,188,Euclid Av,1.0,1,188,Euclid Av,A C,1.0,<50:13,1,proposed
+BROOKLYN,FLUSHING AVENUE,13,0,98,Flushing Av,1.0,2,98,Flushing Av,J M,0.77,<150:10 <50:3,2,review
+BROOKLYN,NEVINS STREET,13,0,337,Nevins St,1.0,1,337,Nevins St,2 3 4 5,1.0,<150:13,1,proposed
+QUEENS,ROCKAWAY BLVD.,13,0,192,Rockaway Blvd,1.0,1,192,Rockaway Blvd,A,1.0,<150:13,1,proposed
+BRONX,TREMONT AVENUE,13,0,215,Tremont Av,1.0,3,215,Tremont Av,B D,1.0,<150:13,1,review
+QUEENS,VERNON BLVD.-JACKSON AVE.,13,0,464,Vernon Blvd-Jackson Av,1.0,1,464,Vernon Blvd-Jackson Av,7,1.0,<50:13,1,proposed
+MANHATTAN,WEST 34 STREET/HUDSON YARDS,13,0,471,34 St-Hudson Yards,1.0,1,471,34 St-Hudson Yards,7,1.0,<400:1 <50:12,1,proposed
+BRONX,161 ST-YANKEE STADIUM,13,0,604,161 St-Yankee Stadium,1.0,1,604,161 St-Yankee Stadium,4 B D,1.0,<50:13,1,proposed
+MANHATTAN,42 STREET - BRYANT PK,13,0,609,42 St-Bryant Pk / 5 Av,1.0,1,609,42 St-Bryant Pk / 5 Av,7 B D F M,1.0,<150:13,1,proposed
+MANHATTAN,110 ST.-CENTRAL PARK NORTH,12,0,308,Cathedral Pkwy (110 St),1.0,3,441,110 St-Malcolm X Plaza,2 3,0.92,<400:1 <50:11,1,review
+BRONX,138 ST.-GRAND CONCOURSE,12,0,391,138 St-Grand Concourse,1.0,1,391,138 St-Grand Concourse,4 5,1.0,<50:12,1,proposed
+BROOKLYN,18 AVENUE,12,0,74,18 Av,1.0,3,74,18 Av,N,0.5,<150:8 <50:4,3,review
+MANHATTAN,200 ST.-DYCKMAN ST.,12,0,299,Dyckman St,1.0,2,299,Dyckman St,1,0.67,<150:8 <50:4,2,review
+BROOKLYN,"AVENUE ""U""",12,0,52,Avenue U,1.0,3,52,Avenue U,Q,0.42,<150:12,3,review
+MANHATTAN,BROAD STREET,12,0,107,Broad St,1.0,1,107,Broad St,J Z,1.0,<50:12,1,proposed
+BROOKLYN,FORT HAMILTON PKWY,12,0,60,Fort Hamilton Pkwy,1.0,3,60,Fort Hamilton Pkwy,D,0.42,400+:1 <400:6 <50:5,1,review
+BROOKLYN,KOSCIUSKO STREET,12,0,,,0.33,0,96,Kosciuszko St,J,1.0,<150:12,1,review
+MANHATTAN,WHITEHALL ST.-SOUTH FERRY,12,0,635,South Ferry / Whitehall St-South Ferry,1.0,1,635,South Ferry / Whitehall St-South Ferry,1 R W,1.0,<150:12,1,proposed
+QUEENS,SUTPHIN BLVD,12,0,257,Sutphin Blvd,1.0,2,257,Sutphin Blvd,F,1.0,<150:2 <400:10,1,review
+QUEENS,SUTPHIN BLVD-ARCHER AVE,12,0,279,Sutphin Blvd-Archer Av-JFK Airport,1.0,2,279,Sutphin Blvd-Archer Av-JFK Airport,E J Z,1.0,<50:12,1,review
+MANHATTAN,14 ST.-UNION SQUARE,11,0,602,14 St-Union Sq,1.0,3,602,14 St-Union Sq,4 5 6 L N Q R W,1.0,<50:11,1,review
+BRONX,176 STREET,11,0,385,176 St,1.0,1,385,176 St,4,1.0,<50:11,1,proposed
+BRONX,205 ST.-NORWOOD,11,0,210,Norwood-205 St,1.0,1,210,Norwood-205 St,D,1.0,<150:11,1,proposed
+BRONX,ALLERTON AVENUE,11,0,423,Allerton Av,1.0,1,423,Allerton Av,2 5,1.0,<50:11,1,proposed
+BRONX,BEDFORD PK. BLVD.,11,0,211,Bedford Park Blvd,1.0,2,211,Bedford Park Blvd,B D,1.0,<150:11,1,review
+BROOKLYN,CLINTON-WASHINGTON AVENUES,11,0,177,Clinton-Washington Avs,0.5,0,177,Clinton-Washington Avs,C,0.73,<150:11,2,review
+BROOKLYN,FLATBUSH AVE.-BROOKLYN COLLEGE,11,0,359,Flatbush Av-Brooklyn College,1.0,1,359,Flatbush Av-Brooklyn College,2 5,1.0,<50:11,1,proposed
+BROOKLYN,JEFFERSON STREET,11,0,126,Jefferson St,1.0,1,126,Jefferson St,L,1.0,<150:11,1,proposed
+MANHATTAN,LEXINGTON AVENUE,11,0,612,51 St / Lexington Av/53 St,1.0,3,612,51 St / Lexington Av/53 St,6 E F,1.0,<400:11,0,review
+MANHATTAN,SOUTH FERRY,11,0,635,South Ferry / Whitehall St-South Ferry,1.0,1,635,South Ferry / Whitehall St-South Ferry,1 R W,0.91,<150:11,3,proposed
+QUEENS,STEINWAY ST.,11,0,271,Steinway St,1.0,1,271,Steinway St,M R,1.0,<50:11,1,proposed
+BRONX,WHITLOCK AVENUE,11,0,370,Whitlock Av,1.0,1,370,Whitlock Av,6,1.0,<150:11,1,proposed
+BRONX,149 ST-GRAND CONCOURSE,11,0,373,E 149 St,1.0,1,603,149 St-Hostos,2 4 5,1.0,<50:11,1,review
+QUEENS,179 ST-JAMAICA,11,0,254,Jamaica-179 St,1.0,1,254,Jamaica-179 St,F,1.0,<150:11,1,proposed
+QUEENS,MAIN ST-FLUSHING,11,0,447,Flushing-Main St,1.0,1,447,Flushing-Main St,7,1.0,<50:11,1,proposed
+MANHATTAN,137 ST.-CITY COLLEGE,10,0,305,137 St-City College,1.0,1,305,137 St-City College,1,1.0,<150:10,1,proposed
+BRONX,241 ST.-WAKEFIELD,10,0,416,Wakefield-241 St,1.0,1,416,Wakefield-241 St,2,1.0,<50:10,1,proposed
+BROOKLYN,25 STREET,10,0,31,25 St,1.0,1,31,25 St,R,1.0,<50:10,1,proposed
+QUEENS,36 AVENUE,10,0,5,36 Av,1.0,1,5,36 Av,N W,1.0,<50:10,1,proposed
+QUEENS,75 AVENUE,10,0,260,75 Av,1.0,1,260,75 Av,E F,1.0,<50:10,1,proposed
+BROOKLYN,79 STREET,10,0,65,79 St,1.0,1,65,79 St,D,1.0,<150:10,1,proposed
+MANHATTAN,79 STREET,10,0,312,79 St,1.0,1,312,79 St,1,0.9,<400:1 <50:9,1,proposed
+MANHATTAN,8 AVENUE,10,0,618,14 St / 8 Av,1.0,1,618,14 St / 8 Av,A C E L,1.0,<50:10,1,proposed
+MANHATTAN,BOWLING GREEN,10,0,414,Bowling Green,1.0,1,414,Bowling Green,4 5,1.0,<50:10,1,proposed
+QUEENS,BROAD CHANNEL,10,0,199,Broad Channel,1.0,1,199,Broad Channel,A S,1.0,<150:10,1,proposed
+BROOKLYN,CRESCENT STREET,10,0,87,Crescent St,1.0,1,87,Crescent St,J Z,1.0,<150:10,1,proposed
+QUEENS,GRAND AVE.-NEWTON,10,0,265,Grand Av-Newtown,0.5,0,265,Grand Av-Newtown,M R,1.0,<50:10,1,review
+QUEENS,HALSEY STREET,10,0,129,Halsey St,1.0,1,129,Halsey St,L,0.8,<150:8 <400:2,1,proposed
+QUEENS,JAMAICA-VAN WYCK,10,0,280,Jamaica-Van Wyck,1.0,1,280,Jamaica-Van Wyck,E,1.0,<50:10,1,proposed
+BROOKLYN,MORGAN AVENUE,10,0,125,Morgan Av,1.0,1,125,Morgan Av,L,1.0,<150:10,1,proposed
+MANHATTAN,SPRING STREET,10,0,168,Spring St,1.0,2,168,Spring St,C E,0.8,<150:8 <50:2,2,review
+BROOKLYN,WYCKOFF AVENUE,10,0,630,Myrtle-Wyckoff Avs,1.0,1,630,Myrtle-Wyckoff Avs,L M,1.0,<50:10,1,proposed
+MANHATTAN,47-50 STS ROCKEFELLER CTR,10,0,225,47-50 Sts-Rockefeller Ctr,1.0,3,225,47-50 Sts-Rockefeller Ctr,B D F M,1.0,<150:10,1,review
+BROOKLYN,BROADWAY-JUNCTION,10,0,621,Broadway Junction,1.0,2,621,Broadway Junction,A C J L Z,0.9,400+:1 <150:4 <50:5,1,review
+MANHATTAN,110 STREET,9,0,394,110 St,1.0,4,394,110 St,6,1.0,<50:9,1,review
+BRONX,174-175 STREETS,9,0,428,174 St,1.0,1,216,174-175 Sts,B D,0.89,<150:2 <400:7,1,review
+MANHATTAN,207 ST.-INWOOD,9,0,143,Inwood-207 St,1.0,2,143,Inwood-207 St,A,1.0,<150:9,1,review
+BRONX,233 STREET,9,0,418,233 St,1.0,1,418,233 St,2 5,1.0,<50:9,1,proposed
+QUEENS,23 STREET-ELY AVENUE,9,0,,,0.33,0,606,Court Sq / Court Sq-23 St,7 E F G,1.0,<150:8 <50:1,1,review
+QUEENS,36 STREET,9,0,272,36 St,1.0,2,272,36 St,M R,1.0,<150:9,1,review
+QUEENS,80 STREET,9,0,190,80 St,1.0,1,190,80 St,A,1.0,<150:9,1,proposed
+BROOKLYN,9 AVENUE,9,0,59,9 Av,1.0,1,59,9 Av,D,1.0,<150:9,1,proposed
+BROOKLYN,BRIGHTON BEACH,9,0,55,Brighton Beach,1.0,1,55,Brighton Beach,B Q,1.0,<50:9,1,proposed
+BRONX,EAST TREMONT AVE.-WEST FARMS S,9,0,215,Tremont Av,1.0,1,427,West Farms Sq-E Tremont Av,2 5,1.0,<50:9,1,review
+QUEENS,HUNTERS POINT AVENUE,9,0,463,Hunters Point Av,1.0,1,463,Hunters Point Av,7,1.0,<50:9,1,proposed
+BRONX,INTERVALE AVENUE,9,0,431,Intervale Av,1.0,1,431,Intervale Av,2 5,1.0,<50:9,1,proposed
+BROOKLYN,LIBERTY AVENUE,9,0,185,Liberty Av,1.0,1,185,Liberty Av,C,1.0,<50:9,1,proposed
+BRONX,MT. EDEN AVENUE,9,0,386,Mt Eden Av,1.0,1,386,Mt Eden Av,4,1.0,<50:9,1,proposed
+BROOKLYN,PROSPECT PARK,9,0,42,Prospect Park,1.0,2,42,Prospect Park,B Q S,1.0,<400:9,0,review
+QUEENS,71 AVE-FOREST HILLS,9,0,261,Forest Hills-71 Av,1.0,1,261,Forest Hills-71 Av,E F M R,1.0,<150:9,1,proposed
+BRONX,242 ST.-VAN CORTLANDT PARK,8,0,293,Van Cortlandt Park-242 St,1.0,1,293,Van Cortlandt Park-242 St,1,1.0,<50:8,1,proposed
+QUEENS,33 STREET,8,0,460,33 St-Rawson St,1.0,1,460,33 St-Rawson St,7,1.0,<150:8,1,proposed
+MANHATTAN,3 AVENUE,8,0,118,3 Av,1.0,1,118,3 Av,L,0.88,<150:8,2,proposed
+QUEENS,45 ROAD-COURT HOUSE SQUARE,8,0,606,Court Sq / Court Sq-23 St,1.0,1,464,Vernon Blvd-Jackson Av,7,0.88,400+:1 <400:7,0,review
+QUEENS,61 ST.-WOODSIDE,8,0,456,61 St-Woodside,1.0,1,456,61 St-Woodside,7,1.0,<50:8,1,proposed
+MANHATTAN,66 ST.-LINCOLN CENTER,8,0,314,66 St-Lincoln Center,1.0,1,314,66 St-Lincoln Center,1,1.0,<50:8,1,proposed
+MANHATTAN,96TH STREET,8,0,475,96 St,1.0,4,475,96 St,Q,1.0,<50:8,1,review
+MANHATTAN,BLEECKER STREET,8,0,619,Bleecker St / Broadway-Lafayette St,1.0,1,619,Bleecker St / Broadway-Lafayette St,6 B D F M,1.0,<50:8,1,proposed
+MANHATTAN,BOWERY,8,0,103,Bowery,1.0,1,103,Bowery,J Z,1.0,<50:8,1,proposed
+BROOKLYN,CARROLL STREET,8,0,237,Carroll St,1.0,1,237,Carroll St,F G,1.0,<150:8,1,proposed
+BROOKLYN,EAST 105 STREET,8,0,137,East 105 St,1.0,1,137,East 105 St,L,1.0,<150:8,1,proposed
+QUEENS,ELMHURST AVE.,8,0,266,Elmhurst Av,1.0,2,266,Elmhurst Av,M R,1.0,<150:8,1,review
+BROOKLYN,GRANT AVENUE,8,0,189,Grant Av,1.0,1,189,Grant Av,A,1.0,<150:8,1,proposed
+BROOKLYN,JUNIUS STREET,8,0,349,Junius St,1.0,1,349,Junius St,3,1.0,<150:8,1,proposed
+BROOKLYN,METROPOLITAN AVENUE,8,0,629,Lorimer St / Metropolitan Av,1.0,1,629,Lorimer St / Metropolitan Av,G L,1.0,<150:8,1,proposed
+QUEENS,MYRTLE/WYCKOFF AVENUES,8,0,97,Myrtle Av,1.0,0,630,Myrtle-Wyckoff Avs,L M,1.0,<150:8,1,review
+MANHATTAN,PARK PLACE,8,0,624,Chambers St / Cortlandt St / Park Place / World Trade Center,1.0,1,20,City Hall,R W,1.0,<150:8,2,review
+BROOKLYN,PRESIDENT STREET,8,0,353,President St-Medgar Evers College,1.0,1,353,President St-Medgar Evers College,2 5,1.0,<50:8,1,proposed
+BROOKLYN,SHEEPSHEAD BAY,8,0,54,Sheepshead Bay,1.0,1,54,Sheepshead Bay,B Q,1.0,<150:8,1,proposed
+BRONX,SIMPSON STREET,8,0,430,Simpson St,1.0,1,430,Simpson St,2 5,0.75,<50:8,2,review
+BROOKLYN,SMITH-9 STREETS,8,0,238,Smith-9 Sts,0.5,0,238,Smith-9 Sts,F G,1.0,<400:8,0,review
+BRONX,SOUNDVIEW AVENUE,8,0,368,Morrison Av-Soundview,1.0,1,368,Morrison Av-Soundview,6,1.0,<50:8,1,proposed
+MANHATTAN,168 ST-WASHINGTON HTS,8,0,605,168 St / 168 St-Washington Hts,1.0,1,605,168 St / 168 St-Washington Hts,1 A C,1.0,<50:8,1,proposed
+BRONX,241 ST-WAKEFIELD,8,0,416,Wakefield-241 St,1.0,1,416,Wakefield-241 St,2,1.0,<50:8,1,proposed
+MANHATTAN,LEXINGTON AVE - 63 ST,8,0,223,Lexington Av/63 St,1.0,1,223,Lexington Av/63 St,M Q,0.75,<150:2 <50:6,3,review
+MANHATTAN,175 STREET,7,0,147,175 St,1.0,1,147,175 St,A,1.0,<150:7,1,proposed
+MANHATTAN,191 STREET,7,0,300,191 St,1.0,1,300,191 St,1,1.0,<50:7,1,proposed
+MANHATTAN,207 STREET,7,0,298,207 St,1.0,2,298,207 St,1,1.0,<50:7,1,review
+BROOKLYN,20 AVENUE,7,0,75,20 Av,1.0,2,75,20 Av,N,0.71,<50:7,2,review
+BRONX,219 STREET,7,0,420,219 St,1.0,1,420,219 St,2 5,1.0,<50:7,1,proposed
+BRONX,225 STREET,7,0,419,225 St,1.0,1,419,225 St,2 5,1.0,<50:7,1,proposed
+BRONX,238 ST.-NEREID AVE.,7,0,417,Nereid Av,1.0,2,417,Nereid Av,2 5,1.0,<50:7,1,review
+QUEENS,40 STREET,7,0,459,40 St-Lowery St,1.0,1,459,40 St-Lowery St,7,1.0,<50:7,1,proposed
+BROOKLYN,45 STREET,7,0,33,45 St,1.0,1,33,45 St,R,1.0,<50:7,1,proposed
+QUEENS,63 DRIVE-REGO PARK,7,0,263,63 Dr-Rego Park,1.0,1,263,63 Dr-Rego Park,M R,1.0,<150:7,1,proposed
+QUEENS,67 AVENUE,7,0,262,67 Av,1.0,1,262,67 Av,M R,1.0,<150:7,1,proposed
+MANHATTAN,86TH STREET,7,0,476,86 St,1.0,4,476,86 St,Q,1.0,<50:7,1,review
+QUEENS,88 STREET,7,0,191,88 St,1.0,1,191,88 St,A,1.0,<150:7,1,proposed
+BROOKLYN,BAY 50 STREET,7,0,70,Bay 50 St,1.0,2,70,Bay 50 St,D,1.0,<50:7,1,review
+QUEENS,BEACH 36 STREET,7,0,272,36 St,1.0,2,209,Far Rockaway-Mott Av,A,1.0,400+:7,0,review
+QUEENS,BEACH 44 STREET,7,0,206,Beach 44 St,1.0,1,206,Beach 44 St,A,1.0,<150:7,1,proposed
+QUEENS,BEACH 67 STREET,7,0,204,Beach 67 St,1.0,1,204,Beach 67 St,A,1.0,<150:7,1,proposed
+BRONX,BURKE AVENUE,7,0,422,Burke Av,1.0,1,422,Burke Av,2 5,1.0,<50:7,1,proposed
+BROOKLYN,BUSHWICK AVE.-ABERDEEN ST.,7,0,131,Bushwick Av-Aberdeen St,1.0,1,131,Bushwick Av-Aberdeen St,L,1.0,<150:7,1,proposed
+BROOKLYN,CLARK STREET,7,0,334,Clark St,1.0,1,334,Clark St,2 3,1.0,<50:7,1,proposed
+BROOKLYN,GRAHAM AVENUE,7,0,122,Graham Av,1.0,1,122,Graham Av,L,1.0,<50:7,1,proposed
+BROOKLYN,GRAND ARMY PLAZA,7,0,340,Grand Army Plaza,1.0,1,340,Grand Army Plaza,2 3,1.0,<50:7,1,proposed
+MANHATTAN,HOUSTON STREET,7,0,324,Houston St,1.0,1,324,Houston St,1,1.0,<50:7,1,proposed
+BROOKLYN,KINGSTON-THROOP AVENUES,7,0,344,Kingston Av,1.0,1,180,Kingston-Throop Avs,C,0.86,400+:1 <50:6,1,review
+BROOKLYN,KNICKERBOCKER AVENUE,7,0,113,Knickerbocker Av,1.0,1,113,Knickerbocker Av,M,1.0,<150:7,1,proposed
+BROOKLYN,LAFAYETTE AVENUE,7,0,176,Lafayette Av,1.0,1,176,Lafayette Av,C,1.0,<50:7,2,proposed
+BROOKLYN,(NULL),7,0,,,0.0,0,58,Coney Island-Stillwell Av,D F N Q,0.29,<150:2 <400:2 <50:3,5,placeholder
+BROOKLYN,SARATOGA AVENUE,7,0,347,Saratoga Av,1.0,1,347,Saratoga Av,3,1.0,<150:7,1,proposed
+QUEENS,74 ST-BROADWAY,7,0,616,74 St-Broadway / Jackson Hts-Roosevelt Av,1.0,2,616,74 St-Broadway / Jackson Hts-Roosevelt Av,7 E F M R,1.0,<50:7,1,review
+QUEENS,82 ST-JACKSON HEIGHTS,7,0,453,82 St-Jackson Hts,1.0,1,453,82 St-Jackson Hts,7,1.0,<50:7,1,proposed
+BROOKLYN,UTICA AVE-CROWN HEIGHTS,7,0,345,Crown Hts-Utica Av,1.0,2,345,Crown Hts-Utica Av,3 4,1.0,<400:7,0,review
+MANHATTAN,18 STREET,6,0,321,18 St,1.0,1,321,18 St,1,1.0,<50:6,1,proposed
+BRONX,238 STREET,6,0,294,238 St,1.0,1,294,238 St,1,1.0,<150:6,1,proposed
+QUEENS,30 AVENUE,6,0,3,30 Av,1.0,1,3,30 Av,N W,1.0,<50:6,1,proposed
+QUEENS,52 STREET,6,0,457,52 St,1.0,1,457,52 St,7,1.0,<50:6,1,proposed
+QUEENS,65 STREET,6,0,268,65 St,1.0,1,268,65 St,M R,1.0,<150:6,1,proposed
+BROOKLYN,7TH AVENUE,6,0,41,7 Av,1.0,2,41,7 Av,B Q,1.0,<150:6,1,review
+MANHATTAN,8 ST.-NYU,6,0,16,8 St-NYU,1.0,1,16,8 St-NYU,R W,1.0,<50:6,2,proposed
+BROOKLYN,9TH STREET,6,0,608,4 Av-9 St,1.0,2,608,4 Av-9 St,F G R,1.0,<150:6,1,review
+MANHATTAN,ASTOR PLACE,6,0,407,Astor Pl,1.0,1,407,Astor Pl,6,1.0,<50:6,2,proposed
+BROOKLYN,"AVENUE ""M""",6,0,50,Avenue M,1.0,1,50,Avenue M,Q,1.0,<150:6,1,proposed
+BROOKLYN,BROADWAY,6,0,286,Broadway,1.0,2,286,Broadway,G,1.0,<150:6,1,review
+BRONX,CASTLE HILL AVENUE,6,0,365,Castle Hill Av,1.0,1,365,Castle Hill Av,6,1.0,<50:6,1,proposed
+MANHATTAN,CORTLANDT STREET,6,0,624,Chambers St / Cortlandt St / Park Place / World Trade Center,1.0,1,624,Chambers St / Cortlandt St / Park Place / World Trade Center,2 3 A C E R W,0.83,<150:1 <50:5,3,proposed
+BROOKLYN,DISTRICT 33 OFFICE,6,0,,,0.0,0,621,Broadway Junction,A C J L Z,1.0,<150:6,1,review
+BROOKLYN,DITMAS AVENUE,6,0,244,Ditmas Av,1.0,1,244,Ditmas Av,F,1.0,<150:6,1,proposed
+BRONX,DYRE AVE.-EASTCHESTER,6,0,442,Eastchester-Dyre Av,1.0,1,442,Eastchester-Dyre Av,5,1.0,<150:6,1,proposed
+BROOKLYN,EASTERN PKWY-BROOKLYN MUSEUM,6,0,341,Eastern Pkwy-Brooklyn Museum,1.0,1,341,Eastern Pkwy-Brooklyn Museum,2 3,1.0,<400:6,0,proposed
+BROOKLYN,HEWES STREET,6,0,100,Hewes St,1.0,1,100,Hewes St,J M,1.0,<50:6,1,proposed
+BROOKLYN,LAWRENCE STREET,6,0,,,0.25,0,636,Jay St-MetroTech,A C F R,1.0,<50:6,1,review
+BRONX,LONGWOOD AVENUE,6,0,372,Longwood Av,1.0,1,372,Longwood Av,6,1.0,<50:6,1,proposed
+BROOKLYN,NEPTUNE AVENUE,6,0,253,Neptune Av,1.0,1,253,Neptune Av,F,1.0,<150:6,1,proposed
+BRONX,(NULL),6,0,,,0.0,0,434,3 Av-149 St,2 5,0.17,<150:2 <50:4,6,placeholder
+MANHATTAN,(NULL),6,0,,,0.0,0,622,Brooklyn Bridge-City Hall / Chambers St,4 5 6 J Z,0.17,<150:3 <50:3,6,placeholder
+BROOKLYN,PARKSIDE AVENUE,6,0,43,Parkside Av,1.0,1,43,Parkside Av,Q,1.0,<150:6,1,proposed
+QUEENS,PARSONS BLVD.,6,0,256,Parsons Blvd,1.0,2,256,Parsons Blvd,F,1.0,<50:6,1,review
+MANHATTAN,PRINCE STREET,6,0,17,Prince St,1.0,1,17,Prince St,R W,1.0,<50:6,1,proposed
+MANHATTAN,ROOSEVELT ISLAND,6,0,222,Roosevelt Island,1.0,1,222,Roosevelt Island,M,0.5,<400:6,0,review
+QUEENS,SENECA AVENUE,6,0,111,Seneca Av,1.0,1,111,Seneca Av,M,0.83,<400:1 <50:5,1,proposed
+BRONX,ST. LAWRENCE AVENUE,6,0,367,St Lawrence Av,1.0,1,367,St Lawrence Av,6,1.0,<50:6,1,proposed
+BROOKLYN,SUTTER AVENUE-RUTLAND ROAD,6,0,346,Sutter Av-Rutland Rd,1.0,2,346,Sutter Av-Rutland Rd,3,1.0,<150:6,1,review
+QUEENS,VAN WYCK BLVD.-BRIARWOOD,6,0,258,Briarwood,1.0,1,258,Briarwood,E F,1.0,<150:6,1,proposed
+BROOKLYN,WEST 8 STREET-NY AQUARIUM,6,0,57,W 8 St-NY Aquarium,1.0,1,57,W 8 St-NY Aquarium,F Q,1.0,<150:6,1,proposed
+BROOKLYN,WINTHROP STREET,6,0,355,Winthrop St,1.0,1,355,Winthrop St,2 5,1.0,<50:6,1,proposed
+MANHATTAN,110 ST-CENTRAL PARK NORTH,6,0,308,Cathedral Pkwy (110 St),1.0,3,441,110 St-Malcolm X Plaza,2 3,1.0,<50:6,1,review
+BRONX,174 STREET,6,0,428,174 St,1.0,2,428,174 St,2 5,1.0,<50:6,1,review
+MANHATTAN,207 ST-INWOOD,6,0,143,Inwood-207 St,1.0,2,143,Inwood-207 St,A,1.0,<150:6,1,review
+BRONX,BEDFORD PK BLVD,6,0,211,Bedford Park Blvd,1.0,2,211,Bedford Park Blvd,B D,1.0,<150:6,1,review
+BRONX,DYRE AVE-EASTCHESTER,6,0,442,Eastchester-Dyre Av,1.0,1,442,Eastchester-Dyre Av,5,1.0,<150:6,1,proposed
+BRONX,EAST 177 ST-PARKCHESTER,6,0,366,Parkchester,1.0,1,366,Parkchester,6,1.0,<150:6,1,proposed
+BRONX,FORDHAM RD/GRAND CONCOURSE,6,0,213,Fordham Rd,1.0,2,213,Fordham Rd,B D,1.0,<50:6,1,review
+QUEENS,GRAND AVE-NEWTON,6,0,265,Grand Av-Newtown,0.5,0,265,Grand Av-Newtown,M R,1.0,<50:6,1,review
+QUEENS,PARSONS BLVD,6,0,256,Parsons Blvd,1.0,2,256,Parsons Blvd,F,1.0,<50:6,1,review
+MANHATTAN,190 STREET,5,0,145,190 St,1.0,1,145,190 St,A,1.0,<400:5,0,proposed
+QUEENS,21 STREET,5,0,282,21 St,1.0,2,282,21 St,G,1.0,<150:5,1,review
+BROOKLYN,55 STREET,5,0,62,55 St,1.0,1,62,55 St,D,1.0,<50:5,1,proposed
+QUEENS,75 ST.-ELDERTS LANE,5,0,85,75 St-Elderts Ln,1.0,1,85,75 St-Elderts Ln,J Z,1.0,<150:5,1,proposed
+BROOKLYN,ALABAMA AVENUE,5,0,91,Alabama Av,1.0,1,91,Alabama Av,J Z,1.0,<150:5,1,proposed
+BROOKLYN,"AVENUE ""X""",5,0,252,Avenue X,1.0,1,252,Avenue X,F,1.0,<150:5,1,proposed
+QUEENS,BEACH 60 STREET,5,0,205,Beach 60 St,1.0,1,205,Beach 60 St,A,1.0,<50:5,1,proposed
+BROOKLYN,BEDFORD-NOSTRAND AVENUES,5,0,120,Bedford Av,1.0,1,289,Bedford-Nostrand Avs,G,1.0,<150:5,1,review
+BROOKLYN,BEVERLY ROAD,5,0,357,Beverly Rd,1.0,1,357,Beverly Rd,2 5,1.0,<50:5,1,proposed
+BROOKLYN,CENTRAL AVENUE,5,0,114,Central Av,1.0,1,114,Central Av,M,1.0,<400:5,0,proposed
+MANHATTAN,CHRISTOPHER ST.-SHERIDAN SQ.,5,0,,,0.4,0,323,Christopher St-Stonewall,1,1.0,<400:1 <50:4,1,review
+BROOKLYN,CYPRESS HILLS,5,0,86,Cypress Hills,1.0,1,86,Cypress Hills,J,1.0,<150:5,1,proposed
+BRONX,EAST TREMONT AV.-WESTCHESTER S,5,0,215,Tremont Av,1.0,1,363,Westchester Sq-E Tremont Av,6,1.0,<400:1 <50:4,1,review
+BROOKLYN,HALSEY STREET,5,0,94,Halsey St,1.0,1,94,Halsey St,J,0.8,400+:1 <150:4,1,proposed
+BROOKLYN,HIGH STREET,5,0,173,High St,1.0,1,173,High St,A C,1.0,<150:5,1,proposed
+QUEENS,METROPOLITAN AVENUE,5,0,108,Middle Village-Metropolitan Av,1.0,1,109,Fresh Pond Rd,M,1.0,<400:5,0,review
+BROOKLYN,MONTROSE AVENUE,5,0,124,Montrose Av,1.0,1,124,Montrose Av,L,0.8,<150:1 <50:4,2,proposed
+BRONX,MOSHOLU PKWY.,5,0,379,Mosholu Pkwy,1.0,1,379,Mosholu Pkwy,4,1.0,<50:5,1,proposed
+BROOKLYN,NEW UTRECHT AVENUE,5,0,615,62 St / New Utrecht Av,1.0,1,615,62 St / New Utrecht Av,D N,1.0,<50:5,1,proposed
+QUEENS,NORTHERN BLVD.,5,0,269,Northern Blvd,1.0,1,269,Northern Blvd,M R,1.0,<150:5,1,proposed
+BROOKLYN,OCEAN PKWY,5,0,56,Ocean Pkwy,1.0,1,56,Ocean Pkwy,Q,1.0,<50:5,1,proposed
+BROOKLYN,PENNSYLVANIA AVENUE,5,0,350,Pennsylvania Av,1.0,1,350,Pennsylvania Av,3,1.0,<150:5,1,proposed
+MANHATTAN,RECTOR STREET,5,0,22,Rector St,1.0,2,22,Rector St,R W,0.6,<150:5,3,review
+QUEENS,ROOSEVELT ISLAND,5,0,,,0.0,0,2,Astoria Blvd,N W,0.8,400+:1 <400:4,0,review
+BROOKLYN,SHEPHERD AVENUE,5,0,187,Shepherd Av,1.0,1,187,Shepherd Av,C,1.0,<400:2 <50:3,1,proposed
+BROOKLYN,UNION STREET,5,0,28,Union St,1.0,1,28,Union St,R,1.0,<50:5,1,proposed
+BRONX,ZEREGA AVENUE,5,0,364,Zerega Av,1.0,1,364,Zerega Av,6,1.0,<50:5,1,proposed
+BRONX,205 ST-NORWOOD,5,0,210,Norwood-205 St,1.0,1,210,Norwood-205 St,D,1.0,<150:5,1,proposed
+QUEENS,23 STREET,5,0,606,Court Sq / Court Sq-23 St,1.0,1,606,Court Sq / Court Sq-23 St,7 E F G,1.0,<150:5,1,proposed
+BRONX,242 ST-VAN CORTLANDT PARK,5,0,293,Van Cortlandt Park-242 St,1.0,1,293,Van Cortlandt Park-242 St,1,1.0,<50:5,1,proposed
+BROOKLYN,AVENUE U,5,0,52,Avenue U,1.0,3,52,Avenue U,Q,0.6,<150:4 <400:1,2,review
+QUEENS,ELMHURST AVE,5,0,266,Elmhurst Av,1.0,2,266,Elmhurst Av,M R,1.0,<150:5,1,review
+QUEENS,FAR ROCKAWAY - MOTT AVE,5,0,209,Far Rockaway-Mott Av,1.0,1,209,Far Rockaway-Mott Av,A,1.0,<150:5,1,proposed
+QUEENS,JUNCTION BLVD,5,0,451,Junction Blvd,1.0,1,451,Junction Blvd,7,1.0,<50:5,1,proposed
+MANHATTAN,116 ST.-COLUMBIA UNIVERSITY,4,0,307,116 St-Columbia University,1.0,4,307,116 St-Columbia University,1,0.75,<400:1 <50:3,1,review
+MANHATTAN,157 STREET,4,0,303,157 St,1.0,1,303,157 St,1,1.0,<50:4,1,proposed
+BROOKLYN,15 ST.-PROSPECT PARK,4,0,241,15 St-Prospect Park,1.0,2,241,15 St-Prospect Park,F G,1.0,<150:4,1,review
+MANHATTAN,68 ST.-HUNTER COLLEGE,4,0,399,68 St-Hunter College,1.0,1,399,68 St-Hunter College,6,1.0,<50:4,1,proposed
+QUEENS,69 STREET,4,0,455,69 St,1.0,1,455,69 St,7,1.0,<50:4,1,proposed
+MANHATTAN,81 ST.-MUSEUM OF NATURAL HISTO,4,0,159,81 St-Museum of Natural History,0.67,0,159,81 St-Museum of Natural History,B C,1.0,<150:4,1,review
+BROOKLYN,95 STREET-BAY RIDGE,4,0,39,Bay Ridge-95 St,1.0,2,39,Bay Ridge-95 St,R,1.0,<150:4,1,review
+QUEENS,AQUEDUCT-NORTH CONDUIT AVE.,4,0,197,Aqueduct-N Conduit Av,1.0,2,197,Aqueduct-N Conduit Av,A,1.0,<150:4,1,review
+BROOKLYN,"AVENUE ""P""",4,0,249,Avenue P,1.0,1,249,Avenue P,F,1.0,<50:4,1,proposed
+BRONX,BAYCHESTER AVENUE,4,0,443,Baychester Av,1.0,1,442,Eastchester-Dyre Av,5,1.0,400+:4,0,review
+BROOKLYN,BAY RIDGE AVENUE,4,0,36,Bay Ridge Av,1.0,2,36,Bay Ridge Av,R,1.0,<50:4,1,review
+QUEENS,BEACH 90 STREET,4,0,200,Beach 90 St,1.0,2,200,Beach 90 St,A S,1.0,<150:4,1,review
+MANHATTAN,CITY HALL,4,0,20,City Hall,1.0,2,20,City Hall,R W,1.0,<50:4,2,review
+BROOKLYN,CLEVELAND STREET,4,0,89,Cleveland St,1.0,1,89,Cleveland St,J,1.0,<150:4,1,proposed
+BROOKLYN,COURT STREET,4,0,620,Borough Hall / Court St,1.0,1,620,Borough Hall / Court St,2 3 4 5 R,1.0,<150:4,1,proposed
+QUEENS,FOREST AVENUE,4,0,110,Forest Av,1.0,1,110,Forest Av,M,0.75,<150:3 <400:1,1,review
+MANHATTAN,FRANKLIN STREET,4,0,326,Franklin St,1.0,1,326,Franklin St,1,1.0,<50:4,1,proposed
+BRONX,FREEMAN STREET,4,0,429,Freeman St,1.0,1,429,Freeman St,2 5,1.0,<50:4,1,proposed
+BROOKLYN,FULTON STREET,4,0,292,Fulton St,1.0,1,292,Fulton St,G,1.0,<150:4,1,proposed
+BROOKLYN,GREENPOINT AVENUE,4,0,283,Greenpoint Av,1.0,1,283,Greenpoint Av,G,1.0,<150:4,1,proposed
+BROOKLYN,HOYT STREET,4,0,336,Hoyt St,1.0,2,336,Hoyt St,2 3,1.0,<50:4,1,review
+BROOKLYN,LIVONIA AVENUE,4,0,135,Livonia Av,1.0,1,135,Livonia Av,L,1.0,<50:4,1,proposed
+BRONX,MORRIS PARK,4,0,446,Morris Park,1.0,1,446,Morris Park,5,1.0,<50:4,1,proposed
+BROOKLYN,NORWOOD AVENUE,4,0,88,Norwood Av,1.0,1,88,Norwood Av,J Z,1.0,<150:4,1,proposed
+BROOKLYN,WILSON AVENUE,4,0,130,Wilson Av,1.0,1,130,Wilson Av,L,1.0,<150:4,1,proposed
+QUEENS,111 ST-ROOSEVELT AVE,4,0,449,111 St,1.0,3,449,111 St,7,1.0,<50:4,1,review
+BRONX,138 ST-GRAND CONCOURSE,4,0,391,138 St-Grand Concourse,1.0,1,391,138 St-Grand Concourse,4 5,1.0,<50:4,1,proposed
+QUEENS,21 ST-QUEENSBRIDGE,4,0,221,21 St-Queensbridge,1.0,2,221,21 St-Queensbridge,M,1.0,<50:4,1,review
+MANHATTAN,34 ST-HUDSON YARDS,4,0,471,34 St-Hudson Yards,1.0,1,471,34 St-Hudson Yards,7,1.0,<50:4,1,proposed
+MANHATTAN,68 ST-HUNTER COLLEGE,4,0,399,68 St-Hunter College,1.0,1,399,68 St-Hunter College,6,1.0,<50:4,1,proposed
+BROOKLYN,AVENUE M,4,0,50,Avenue M,1.0,1,50,Avenue M,Q,1.0,<150:4,1,proposed
+MANHATTAN,CHRISTOPHER ST-SHERIDAN SQ,4,0,,,0.4,0,323,Christopher St-Stonewall,1,1.0,<50:4,1,review
+BROOKLYN,NEWKIRK PLAZA,4,0,47,Newkirk Plaza,1.0,1,47,Newkirk Plaza,B Q,1.0,<150:4,1,proposed
+MANHATTAN,WHITEHALL ST-SOUTH FERRY,4,0,635,South Ferry / Whitehall St-South Ferry,1.0,1,635,South Ferry / Whitehall St-South Ferry,1 R W,1.0,<150:4,1,proposed
+QUEENS,104 STREET,3,0,193,104 St,1.0,2,193,104 St,A,0.67,<150:3,2,review
+MANHATTAN,163 ST.-AMSTERDAM AVE.,3,0,149,163 St-Amsterdam Av,1.0,1,149,163 St-Amsterdam Av,C,1.0,<150:3,1,proposed
+MANHATTAN,215 STREET,3,0,297,215 St,1.0,1,297,215 St,1,1.0,<50:3,1,proposed
+QUEENS,39 AVENUE,3,0,6,39 Av-Dutch Kills,1.0,1,6,39 Av-Dutch Kills,N W,1.0,<50:3,1,proposed
+BROOKLYN,62 STREET,3,0,615,62 St / New Utrecht Av,1.0,1,615,62 St / New Utrecht Av,D N,1.0,<50:3,1,proposed
+BROOKLYN,71 STREET,3,0,64,71 St,1.0,1,64,71 St,D,1.0,<150:3,1,proposed
+MANHATTAN,72ND STREET,3,0,477,72 St,1.0,3,477,72 St,Q,1.0,<50:3,1,review
+BROOKLYN,7 AVENUE,3,0,240,7 Av,1.0,2,240,7 Av,F G,1.0,<150:3,1,review
+BROOKLYN,"AVENUE ""H""",3,0,48,Avenue H,1.0,1,48,Avenue H,Q,1.0,<150:3,1,proposed
+BROOKLYN,"AVENUE ""J""",3,0,49,Avenue J,1.0,1,49,Avenue J,Q,1.0,<150:1 <50:2,1,proposed
+BRONX,BEDFORD PK. BLVD.-LEHMAN COLLE,3,0,211,Bedford Park Blvd,1.0,1,380,Bedford Park Blvd-Lehman College,4,1.0,<150:3,1,review
+BRONX,BUHRE AVENUE,3,0,361,Buhre Av,1.0,1,361,Buhre Av,6,1.0,<50:3,1,proposed
+BROOKLYN,CLASSON AVENUE,3,0,290,Classon Av,1.0,1,290,Classon Av,G,1.0,<50:3,1,proposed
+QUEENS,COURT SQUARE,3,0,606,Court Sq / Court Sq-23 St,1.0,1,606,Court Sq / Court Sq-23 St,7 E F G,1.0,<50:3,1,proposed
+MANHATTAN,DISTRICT 1 OFFICE,3,0,,,0.0,0,614,59 St-Columbus Circle,1 A B C D,1.0,<150:1 <50:2,1,review
+QUEENS,FRESH POND ROAD,3,0,109,Fresh Pond Rd,1.0,1,109,Fresh Pond Rd,M,1.0,<150:3,1,proposed
+BROOKLYN,GATES AVENUE,3,0,95,Gates Av,1.0,1,95,Gates Av,J Z,1.0,<50:3,1,proposed
+BROOKLYN,GRAND STREET,3,0,123,Grand St,1.0,1,123,Grand St,L,1.0,<50:3,1,proposed
+QUEENS,LEFFERTS BLVD.,3,0,195,Ozone Park-Lefferts Blvd,1.0,1,195,Ozone Park-Lefferts Blvd,A,1.0,<150:3,1,proposed
+BROOKLYN,PROSPECT AVENUE,3,0,30,Prospect Av,1.0,1,30,Prospect Av,R,1.0,<50:3,1,proposed
+QUEENS,ROCKAWAY PARK-BEACH 116 ST.,3,0,203,Rockaway Park-Beach 116 St,1.0,1,203,Rockaway Park-Beach 116 St,A S,1.0,<400:3,0,proposed
+MANHATTAN,110 ST-CATHEDRAL PKWY,3,0,308,Cathedral Pkwy (110 St),1.0,3,308,Cathedral Pkwy (110 St),1,0.67,<400:1 <50:2,1,review
+MANHATTAN,137 ST-CITY COLLEGE,3,0,305,137 St-City College,1.0,1,305,137 St-City College,1,1.0,<150:3,1,proposed
+MANHATTAN,200 ST-DYCKMAN ST,3,0,299,Dyckman St,1.0,2,299,Dyckman St,1,0.67,<150:2 <50:1,2,review
+BROOKLYN,4 AVE - 9 STREET,3,0,608,4 Av-9 St,1.0,1,608,4 Av-9 St,F G R,1.0,<150:3,1,proposed
+QUEENS,90 ST-ELMHURST AVE,3,0,452,90 St-Elmhurst Av,1.0,3,452,90 St-Elmhurst Av,7,1.0,<50:3,1,review
+QUEENS,DITMARS BLVD-ASTORIA,3,0,1,Astoria-Ditmars Blvd,1.0,2,1,Astoria-Ditmars Blvd,N W,1.0,<400:3,0,review
+BRONX,EAST TREMONT AV-WESTCHESTER SQ,3,0,363,Westchester Sq-E Tremont Av,1.0,2,363,Westchester Sq-E Tremont Av,6,1.0,<50:3,1,review
+MANHATTAN,LEXINGTON AVE - 53 ST,3,0,612,51 St / Lexington Av/53 St,1.0,1,612,51 St / Lexington Av/53 St,6 E F,1.0,<400:3,0,proposed
+MANHATTAN,LEXINGTON AVE - 59 ST,3,0,613,59 St / Lexington Av/59 St,1.0,1,613,59 St / Lexington Av/59 St,4 5 6 N R W,1.0,<50:3,1,proposed
+BRONX,PELHAM PKWY,3,0,445,Pelham Pkwy,1.0,2,445,Pelham Pkwy,5,0.67,<150:1 <400:2,1,review
+QUEENS,ROCKAWAY BLVD,3,0,192,Rockaway Blvd,1.0,1,192,Rockaway Blvd,A,1.0,<150:3,1,proposed
+BRONX,ST LAWRENCE AVENUE,3,0,367,St Lawrence Av,1.0,1,367,St Lawrence Av,6,1.0,<50:3,1,proposed
+QUEENS,102 STREET,2,0,,,0.33,0,82,104 St,J Z,1.0,<150:2,1,review
+QUEENS,121 STREET,2,0,80,121 St,1.0,1,80,121 St,J Z,1.0,<50:2,1,proposed
+BROOKLYN,25 AVENUE,2,0,69,25 Av,1.0,1,69,25 Av,D,1.0,<50:2,1,proposed
+QUEENS,85 ST.-FOREST PKWY.,2,0,84,85 St-Forest Pkwy,1.0,1,84,85 St-Forest Pkwy,J,1.0,<150:2,1,proposed
+BROOKLYN,8 AVENUE,2,0,71,8 Av,1.0,1,71,8 Av,N,1.0,<150:2,1,proposed
+QUEENS,ASTORIA BLVD.,2,0,2,Astoria Blvd,1.0,2,2,Astoria Blvd,N W,1.0,<50:2,1,review
+BROOKLYN,"AVENUE ""I""",2,0,246,Avenue I,1.0,1,246,Avenue I,F,1.0,<150:2,1,proposed
+BROOKLYN,BEVERLEY ROAD,2,0,45,Beverley Rd,1.0,1,45,Beverley Rd,Q,1.0,<150:2,1,proposed
+QUEENS,BROADWAY,2,0,4,Broadway,1.0,2,4,Broadway,N W,1.0,<50:2,1,review
+BROOKLYN,CHAUNCEY STREET,2,0,93,Chauncey St,1.0,1,93,Chauncey St,J Z,1.0,<50:2,1,proposed
+BROOKLYN,CORTELYOU ROAD,2,0,46,Cortelyou Rd,1.0,1,46,Cortelyou Rd,Q,1.0,<150:2,1,proposed
+BRONX,DISTRICT 11 OFFICE,2,0,,,0.0,0,604,161 St-Yankee Stadium,4 B D,1.0,<50:2,1,review
+QUEENS,DISTRICT 20 OFFICE,2,0,,,0.0,0,258,Briarwood,E F,1.0,<150:2,1,review
+BROOKLYN,DISTRICT 32 OFFICE,2,0,,,0.0,0,626,Botanic Garden / Franklin Av-Medgar Evers College,2 3 4 5 S,1.0,<400:2,0,review
+MANHATTAN,DISTRICT 4 OFFICE,2,0,,,0.0,0,602,14 St-Union Sq,4 5 6 L N Q R W,1.0,<150:2,1,review
+BROOKLYN,MYRTLE-WILLOUGHBY AVENUES,2,0,97,Myrtle Av,1.0,1,288,Myrtle-Willoughby Avs,G,1.0,<150:2,1,review
+BROOKLYN,NASSAU AVENUE,2,0,284,Nassau Av,1.0,1,284,Nassau Av,G,1.0,<150:2,1,proposed
+BROOKLYN,NECK ROAD,2,0,53,Neck Rd,1.0,1,53,Neck Rd,Q,1.0,<50:2,1,proposed
+BROOKLYN,STERLING STREET,2,0,354,Sterling St,1.0,1,354,Sterling St,2 5,1.0,<50:2,1,proposed
+QUEENS,103 ST-CORONA PLAZA,2,0,450,103 St-Corona Plaza,1.0,1,450,103 St-Corona Plaza,7,1.0,<50:2,1,proposed
+BRONX,238 ST-NEREID AVE,2,0,417,Nereid Av,1.0,2,417,Nereid Av,2 5,1.0,<50:2,1,review
+MANHATTAN,57 STREET - 6 AVE,2,0,224,57 St,1.0,2,224,57 St,M,1.0,<50:2,1,review
+MANHATTAN,8 ST-NYU,2,0,16,8 St-NYU,1.0,1,16,8 St-NYU,R W,1.0,<50:2,2,proposed
+BROOKLYN,AVENUE H,2,0,48,Avenue H,1.0,1,48,Avenue H,Q,1.0,<150:2,1,proposed
+BRONX,BEDFORD PK BLVD-LEHMAN COLLEGE,2,0,380,Bedford Park Blvd-Lehman College,1.0,2,380,Bedford Park Blvd-Lehman College,4,1.0,<150:2,1,review
+QUEENS,HOWARD BEACH -JFK AIRPORT,2,0,198,Howard Beach-JFK Airport,1.0,1,198,Howard Beach-JFK Airport,A,1.0,<50:2,1,proposed
+BRONX,MORRISON AVE SOUNDVIEW,2,0,368,Morrison Av-Soundview,1.0,1,368,Morrison Av-Soundview,6,1.0,<50:2,1,proposed
+QUEENS,STEINWAY ST,2,0,271,Steinway St,1.0,1,271,Steinway St,M R,1.0,<50:2,1,proposed
+MANHATTAN,WTC CORTLANDT,2,0,328,WTC Cortlandt,1.0,1,328,WTC Cortlandt,1,1.0,<150:2,1,proposed
+MANHATTAN,148 ST.-HARLEM,1,0,436,Harlem-148 St,1.0,1,436,Harlem-148 St,3,1.0,<150:1,1,proposed
+BRONX,225 ST.-MARBLE HILL,1,0,419,225 St,1.0,1,296,Marble Hill-225 St,1,1.0,<50:1,1,review
+MANHATTAN,225 ST.-MARBLE HILL,1,0,296,Marble Hill-225 St,1.0,1,296,Marble Hill-225 St,1,1.0,<50:1,1,proposed
+BRONX,231 STREET,1,0,295,231 St,1.0,1,295,231 St,1,1.0,<50:1,1,proposed
+BROOKLYN,50 STREET,1,0,61,50 St,1.0,2,61,50 St,D,1.0,<150:1,1,review
+BROOKLYN,77 STREET,1,0,37,77 St,1.0,1,37,77 St,R,1.0,<50:1,1,proposed
+(NULL),96 STREET,1,0,475,96 St,1.0,0,309,103 St,1,1.0,<400:1,0,review
+QUEENS,AQUEDUCT-RACETRACK,1,0,196,Aqueduct Racetrack,1.0,1,196,Aqueduct Racetrack,A,1.0,<150:1,1,proposed
+QUEENS,BEACH 105 STREET,1,0,202,Beach 105 St,1.0,1,202,Beach 105 St,A S,1.0,<150:1,1,proposed
+BROOKLYN,BOTANIC GARDEN,1,0,626,Botanic Garden / Franklin Av-Medgar Evers College,1.0,1,626,Botanic Garden / Franklin Av-Medgar Evers College,2 3 4 5 S,1.0,<50:1,1,proposed
+MANHATTAN,DISTRICT 2 OFFICE,1,0,,,0.0,0,169,Canal St,A C E,1.0,<50:1,1,review
+(NULL),GRAND ARMY PLAZA,1,0,340,Grand Army Plaza,1.0,0,339,Bergen St,2 3,1.0,<150:1,1,review
+BROOKLYN,KINGSTON AVENUE,1,0,344,Kingston Av,1.0,2,344,Kingston Av,3,1.0,<50:1,1,review
+BRONX,MIDDLETOWN ROAD,1,0,362,Middletown Rd,1.0,1,362,Middletown Rd,6,1.0,<150:1,1,proposed
+BROOKLYN,PARK PLACE,1,0,141,Park Pl,1.0,1,141,Park Pl,S,1.0,<150:1,1,proposed
+MANHATTAN,116 ST-COLUMBIA UNIVERSITY,1,0,307,116 St-Columbia University,1.0,4,307,116 St-Columbia University,1,1.0,<50:1,1,review
+MANHATTAN,148 ST-HARLEM,1,0,436,Harlem-148 St,1.0,1,436,Harlem-148 St,3,1.0,<150:1,1,proposed
+BROOKLYN,15 ST-PROSPECT PARK,1,0,241,15 St-Prospect Park,1.0,2,241,15 St-Prospect Park,F G,1.0,<150:1,1,review
+MANHATTAN,163 ST-AMSTERDAM AVE,1,0,149,163 St-Amsterdam Av,1.0,1,149,163 St-Amsterdam Av,C,1.0,<150:1,1,proposed
+MANHATTAN,5 AVENUE - 53 ST,1,0,276,5 Av/53 St,1.0,2,276,5 Av/53 St,E F,1.0,<150:1,1,review
+MANHATTAN,5 AVENUE - 59 ST,1,0,8,5 Av/59 St,1.0,3,8,5 Av/59 St,N R W,1.0,<150:1,1,review
+QUEENS,61 ST-WOODSIDE,1,0,456,61 St-Woodside,1.0,1,456,61 St-Woodside,7,1.0,<50:1,1,proposed
+MANHATTAN,66 ST-LINCOLN CENTER,1,0,314,66 St-Lincoln Center,1.0,1,314,66 St-Lincoln Center,1,1.0,<50:1,1,proposed
+QUEENS,85 ST-FOREST PKWY,1,0,84,85 St-Forest Pkwy,1.0,1,84,85 St-Forest Pkwy,J,1.0,<150:1,1,proposed
+BROOKLYN,AVENUE J,1,0,49,Avenue J,1.0,1,49,Avenue J,Q,1.0,<50:1,1,proposed
+BROOKLYN,AVENUE P,1,0,249,Avenue P,1.0,1,249,Avenue P,F,1.0,<50:1,1,proposed
+QUEENS,BEACH 25 STREET,1,0,208,Beach 25 St,1.0,1,208,Beach 25 St,A,1.0,<50:1,1,proposed
+BROOKLYN,BUSHWICK AVE-ABERDEEN ST,1,0,131,Bushwick Av-Aberdeen St,1.0,1,131,Bushwick Av-Aberdeen St,L,1.0,<150:1,1,proposed
+MANHATTAN,DISTRICT 3 OFFICE,1,0,,,0.0,0,151,145 St,A B C D,1.0,<150:1,1,review
+BRONX,EAST 143-ST MARY'S ST,1,0,374,E 143 St-St Mary's St,1.0,1,374,E 143 St-St Mary's St,6,1.0,<150:1,1,proposed
+BRONX,EAST TREMONT AVE-WEST FARMS SQ,1,0,427,West Farms Sq-E Tremont Av,1.0,2,427,West Farms Sq-E Tremont Av,2 5,1.0,<50:1,1,review
+BROOKLYN,FLATBUSH AVE-BROOKLYN COLLEGE,1,0,359,Flatbush Av-Brooklyn College,1.0,1,359,Flatbush Av-Brooklyn College,2 5,1.0,<50:1,1,proposed
+BRONX,MT EDEN AVENUE,1,0,386,Mt Eden Av,1.0,1,386,Mt Eden Av,4,1.0,<50:1,1,proposed
+QUEENS,NORTHERN BLVD,1,0,269,Northern Blvd,1.0,1,269,Northern Blvd,M R,1.0,<150:1,1,proposed
+QUEENS,(NULL),1,0,,,0.0,0,83,Woodhaven Blvd,J Z,1.0,<150:1,1,placeholder
+QUEENS,ROCKAWAY PARK - BEACH 116 ST,1,0,203,Rockaway Park-Beach 116 St,1.0,1,203,Rockaway Park-Beach 116 St,A S,1.0,<400:1,0,proposed
+QUEENS,VAN WYCK BLVD-BRIARWOOD,1,0,258,Briarwood,1.0,1,258,Briarwood,E F,1.0,<150:1,1,proposed
+QUEENS,VERNON BLVD-JACKSON AVE,1,0,464,Vernon Blvd-Jackson Av,1.0,1,464,Vernon Blvd-Jackson Av,7,1.0,<50:1,1,proposed
+QUEENS,WILLETS POINT-CITI FIELD,1,0,,,0.4,0,448,Mets-Willets Point,7,1.0,<400:1,0,review
+QUEENS,WOODHAVEN BLVD,1,0,83,Woodhaven Blvd,1.0,2,83,Woodhaven Blvd,J Z,1.0,<150:1,1,review
