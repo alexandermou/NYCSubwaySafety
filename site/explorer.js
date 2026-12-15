@@ -1,5 +1,5 @@
 /* Station explorer: provisional complaints by station complex and line.
-   Data contract (issue #10): stations.csv, station_complaints.csv, station_entries.csv, station_coverage.csv (optional). */
+   Data contract (issue #10): stations.csv, station_complaints.csv, station_entries.csv (optional), station_coverage.csv (optional). */
 (function () {
   "use strict";
 
@@ -507,7 +507,7 @@
   }
 
   readHash();
-  Promise.all([d3.csv("stations.csv"), d3.csv("station_complaints.csv"), d3.csv("station_entries.csv"),
+  Promise.all([d3.csv("stations.csv"), d3.csv("station_complaints.csv"), d3.csv("station_entries.csv").catch(function () { return []; }),
     d3.csv("station_coverage.csv").catch(function () { return []; })])
     .then(function (r) {
       parseAll(r[0], r[1], r[2], r[3]);
