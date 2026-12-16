@@ -391,7 +391,7 @@
 
   Promise.all([d3.csv("stations.csv"), d3.csv("station_complaints.csv"), d3.csv("station_coverage.csv").catch(function () { return []; }),
     d3.csv("transit_arrests_monthly.csv").catch(function () { return null; }), d3.csv("station_entries.csv").catch(function () { return []; }),
-    d3.json("boroughs.json").catch(function () { return null; })])
+    Promise.resolve(window.NYC_BOROUGHS || null)])
     .then(function (r) {
       var D = prepare(r[0], r[1], r[2], r[3], r[4]);
       el("app").hidden = false;
