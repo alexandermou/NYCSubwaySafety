@@ -35,6 +35,7 @@
     <section aria-labelledby="tables-h">
       <h2 id="tables-h">The numbers behind the image</h2>
       <details><summary>Complaints by month</summary><div class="table-wrap"><table id="t-month"><thead><tr><th scope="col">Month</th><th scope="col" class="num">Major felony complaints</th></tr></thead><tbody></tbody></table></div></details>
+      <details><summary>Quiet stations vs busy stations</summary><div class="table-wrap"><table id="t-tier"><thead><tr><th scope="col">Group, by entries</th><th scope="col" class="num">Stations</th><th scope="col" class="num">Complaints</th><th scope="col" class="num">Entries</th><th scope="col" class="num">Per million entries</th></tr></thead><tbody></tbody></table></div></details>
       <details><summary>Stations with the most complaints per million entries</summary><div class="table-wrap"><table id="t-station-rate"><thead><tr><th scope="col">Station</th><th scope="col">Lines</th><th scope="col" class="num">Per million entries</th><th scope="col" class="num">Complaints</th><th scope="col" class="num">Entries</th></tr></thead><tbody></tbody></table></div></details>
       <details><summary>Stations with the most complaints</summary><div class="table-wrap"><table id="t-station"><thead><tr><th scope="col">Station</th><th scope="col">Lines</th><th scope="col" class="num">Complaints</th></tr></thead><tbody></tbody></table></div></details>
       <details><summary>Complaints by offense</summary><div class="table-wrap"><table id="t-offense"><thead><tr><th scope="col">Offense</th><th scope="col" class="num">Complaints</th></tr></thead><tbody></tbody></table></div></details>
@@ -54,6 +55,8 @@
           <dd>Complaints divided by subway entries at the same stations in the same 12 months, times one million. The station ranking uses the busiest 75% of stations by entries, as the station explorer does, because a few complaints at a quiet station can produce a very high rate. One entry is one swipe or tap into a station; entries count trips, not people.</dd>
           <dt>Stations and lines</dt>
           <dd id="coverage-text">Most complaints are matched to a station complex. The rest could not be matched and are counted only in the monthly total. A line's figure is the complaints at stations it serves, so a station on several lines counts under each. Murder and rape complaints have no station in the public data, so they are in the monthly total but not in the station, offense or line charts.</dd>
+          <dt>Heat map</dt>
+          <dd>Shading is a smoothed density of complaints at matched stations, weighted by each station's count, so it shows where complaints cluster rather than exact locations. Borough borders: NYC Department of City Planning.</dd>
           <dt>Arrests</dt>
           <dd>Arrests made by NYPD Transit Police, counted by month of arrest. An arrest is not a conviction. Theft of services, which is mostly fare evasion, is shown as its own number because it depends heavily on enforcement. Very small counts are withheld by the source feed to protect privacy.</dd>
         </dl>
